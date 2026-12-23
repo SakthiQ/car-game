@@ -1,8 +1,8 @@
 # Last Exit
 
 An open-world police chase game that runs in the browser, built with Three.js. Drive across nine realms
-stitched together from dead worlds, finish a ten-mission story, and outrun a police force that escalates
-through five heat levels.
+stitched together from dead worlds, finish a 19-mission story, and outrun nine police forces that guard
+their own realms, remember you and learn your habits.
 
 ## Play
 
@@ -31,6 +31,16 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `R` | Reset car |
 | `P` / `M` | Pause / mute |
 
+## Rules
+
+- **Borders:** police never leave their realm. Your first crossing in a chase gives you 5 quiet seconds and one
+  heat level less. Crossing again in the same chase gives you nothing.
+- **Unlocking:** finishing a realm's missions opens the next realm. All locked realms share 30 seconds of free
+  visiting time, and hitting something there ends it.
+- **Memory:** wrecking three or more police cars in one chase raises that realm's grudge. Calm chases lower it.
+- **Learning:** use a trick three times in one realm and its police work out a counter. They forget it after three
+  chases without that trick.
+
 ## What is in here
 
 | Path | Contents |
@@ -39,6 +49,7 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `models/` | Draco-compressed `.glb` models |
 | `blender/` | Python scripts that generate every model in Blender |
 | `tools/` | Model compression and the standalone build |
+| `tests/` | Scripted drivers that check the rules, the borders and every mission |
 | `last-exit-standalone.html` | Generated file with the models embedded. Do not edit it by hand |
 
 If a model fails to load, the game falls back to simple built-in shapes.
@@ -54,6 +65,15 @@ After editing `index.html` or a model, rebuild the standalone file:
 npm install
 npm run standalone
 ```
+
+To run the tests, set `CHROME` to your Chrome program first:
+
+```
+npm test
+node tests/missions.mjs honest 10
+```
+
+The second command plays each mission ten times with a careless driver, to measure how hard it is.
 
 To regenerate the models, run the scripts in Blender, or without it:
 

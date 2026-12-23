@@ -1,18 +1,21 @@
 {
   "name": "last-exit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Open-world police chase game in Three.js",
   "scripts": {
     "start": "python -m http.server 8000",
     "compress": "node tools/compress_draco.mjs models/player_car.glb models/police_car.glb models/city_props.glb models/realms.glb",
-    "standalone": "node tools/build_standalone.mjs"
+    "standalone": "node tools/build_standalone.mjs",
+    "test": "node tests/rules.mjs && node tests/borders.mjs 10 && node tests/missions.mjs safe 2"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
-    "draco3dgltf": "^1.5.9"
+    "draco3dgltf": "^1.5.9",
+    "playwright-core": "1.66.1",
+    "three": "0.180.0"
   }
 }
