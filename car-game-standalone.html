@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Last Exit</title>
+<title>Car game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
@@ -67,17 +67,17 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #toast{position:fixed;top:var(--s5);right:var(--s5);max-width:340px;padding:var(--s3) var(--s4);background:var(--ink);border:1px solid var(--line);border-radius:var(--r-panel);font-size:17px;z-index:5}
 
 /* ---- screens ---- */
-#jobs{justify-content:flex-start} #jobs>div{max-width:640px;width:100%}
+#jobs{justify-content:flex-start} #jobs>div{max-width:640px;width:100%;margin-top:0}
 #jobList{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:6px}
 button.job{display:grid;grid-template-columns:28px 1fr auto;gap:0 var(--s3);width:100%;height:auto;padding:10px var(--s4);text-align:left;align-items:baseline;background:rgba(18,19,23,.72);color:var(--text);border-color:var(--line)}
 button.job:hover{background:rgba(58,58,66,.85)} button.job.next{border-color:var(--gold)}
 button.job .n{color:var(--muted)} button.job .t{font:italic 800 24px/1.1 var(--font)} button.job .w{font-size:18px;color:var(--muted)} button.job.next .w,button.job.next .n{color:var(--gold)}
 button.job .b{grid-column:2/-1;font:500 18px/1.3 var(--font);color:var(--muted);margin-top:2px}
 button.job:disabled{cursor:default;background:rgba(18,19,23,.45);border-color:transparent} button.job:disabled .t{color:var(--muted)}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto;
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto;
   padding:clamp(24px,6vw,80px);background:linear-gradient(90deg,rgba(15,15,19,.90) 0,rgba(15,15,19,.62) 42%,rgba(15,15,19,0) 78%)}
-.screen>div{max-width:560px}
-h1{margin:0;font:italic 800 clamp(64px,11vw,136px)/.84 var(--font);letter-spacing:-.02em}
+.screen>div{max-width:560px;margin-top:auto}
+h1{margin:0;padding-bottom:.1em;font:italic 800 clamp(56px,min(11vw,18vh),136px)/.92 var(--font);letter-spacing:-.02em;white-space:nowrap}
 h2{margin:0;font:italic 800 clamp(56px,8vw,96px)/.9 var(--font);letter-spacing:-.015em}
 .screen p{margin:var(--s4) 0 0;font-size:21px;line-height:1.4;max-width:30em;text-wrap:pretty}
 .btns{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
@@ -90,7 +90,7 @@ button.quiet{background:rgba(18,19,23,.6);color:var(--text);border-color:rgba(24
 kbd{font:600 16px/1 var(--font);min-width:28px;height:28px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(243,238,228,.4);border-bottom-width:2px;border-radius:6px;background:rgba(18,19,23,.6)}
 dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:var(--s4) var(--s6);margin:var(--s5) 0 0}
 #atlas{align-items:center;justify-content:center;background:rgba(15,15,19,.82);padding:var(--s5)}
-#atlas>div{max-width:none;display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
+#atlas>div{margin:auto;max-width:none;display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
 #atlas canvas{width:min(76vh,calc(100vw - 48px));height:auto;border:1px solid var(--line);border-radius:var(--r-panel);display:block}
 #atlas p{margin:0;font-size:18px;color:var(--muted)}
 dt{font-size:18px;color:var(--muted)} dd{margin:0;font:italic 800 42px/1 var(--font)}
@@ -136,10 +136,10 @@ p.touch{display:none}
 <div id="flash"></div>
 <div id="toast" role="status" hidden></div>
 
-<section class="screen" id="load"><div><h1>Last Exit</h1><div class="bar" role="progressbar" aria-label="Loading"><i id="loadBar"></i></div><p id="loadMsg">Starting up</p></div></section>
+<section class="screen" id="load"><div><h1>Car game</h1><div class="bar" role="progressbar" aria-label="Loading"><i id="loadBar"></i></div><p id="loadMsg">Starting up</p></div></section>
 
 <section class="screen" id="menu" hidden><div>
-  <h1>Last Exit</h1>
+  <h1>Car game</h1>
   <p>Nine realms from nine dead worlds, stitched into one. Each has its own police, and they never cross their border. Missions at the gold beacons unlock the realms one by one. Stay out of sight for 12 seconds to lose a chase, then reach the green safehouse to bank your score.</p>
   <div class="btns"><button id="play">Start chase</button><button class="quiet" id="jobsBtn">Missions</button></div>
   <p class="touch">You need a keyboard to drive, so open this on a computer.</p>

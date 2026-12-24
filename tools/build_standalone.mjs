@@ -1,4 +1,4 @@
-// Builds last-exit-standalone.html: index.html with the four models embedded.
+// Builds car-game-standalone.html: index.html with the four models embedded.
 // The models are stored without Draco so the page needs no decoder download and also
 // runs in sandboxed previews.   npm install && npm run standalone
 import { readFile, writeFile } from 'node:fs/promises';
@@ -20,5 +20,5 @@ for (const [key, file] of Object.entries(models)) {
 }
 const html = await readFile(`${root}index.html`, 'utf8');
 if (!html.includes('<!--EMBED-->')) throw new Error('index.html has no <!--EMBED--> marker');
-await writeFile(`${root}last-exit-standalone.html`, html.replace('<!--EMBED-->', () => `<script>window.EMBEDDED_MODELS={${parts.join(',')}}</script>`));
-console.log('Wrote last-exit-standalone.html');
+await writeFile(`${root}car-game-standalone.html`, html.replace('<!--EMBED-->', () => `<script>window.EMBEDDED_MODELS={${parts.join(',')}}</script>`));
+console.log('Wrote car-game-standalone.html');

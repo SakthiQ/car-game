@@ -1,5 +1,5 @@
 """
-LAST EXIT - modular asset pack builder (Blender 4.2+ / 5.x)
+CAR GAME - modular asset pack builder (Blender 4.2+ / 5.x)
 
 Run any of these ways:
   * Blender > Scripting tab > open this file > Run

@@ -1,5 +1,5 @@
 """
-LAST EXIT - realm pack for the Patchwork world. Writes ../models/realms.glb
+CAR GAME - realm pack for the Patchwork world. Writes ../models/realms.glb
     python blender/build_realms.py      (or run inside Blender, like build_assets.py)
 Building-sized pieces fit a 22 m lot. Everything stands on z = 0.
 """

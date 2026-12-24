@@ -1,4 +1,4 @@
-# Last Exit
+# Car game
 
 An open-world police chase game that runs in the browser, built with Three.js. Drive across nine realms
 stitched together from dead worlds, finish a 19-mission story, and outrun nine police forces that guard
@@ -6,7 +6,9 @@ their own realms, remember you and learn your habits.
 
 ## Play
 
-**Quickest:** download `last-exit-standalone.html` and open it in Chrome or Edge.
+**Online:** https://car-game-sakthi.vercel.app
+
+**Quickest:** download `car-game-standalone.html` and open it in Chrome or Edge.
 
 **From this repo:** run a local server in this folder, then open http://localhost:8000
 
@@ -50,7 +52,7 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `blender/` | Python scripts that generate every model in Blender |
 | `tools/` | Model compression and the standalone build |
 | `tests/` | Scripted drivers that check the rules, the borders and every mission |
-| `last-exit-standalone.html` | Generated file with the models embedded. Do not edit it by hand |
+| `car-game-standalone.html` | Generated file with the models embedded. Do not edit it by hand |
 
 If a model fails to load, the game falls back to simple built-in shapes.
 
