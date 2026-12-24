@@ -60,7 +60,10 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 .row em{font-style:normal;color:var(--muted);text-align:right}
 .row.ready em{color:var(--text)}
 .row.low span,.row.low em{color:var(--red)}
-#feed{position:absolute;top:27%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+#warn{position:absolute;top:172px;left:50%;transform:translateX(-50%);width:300px;display:grid;grid-template-columns:26px 1fr;column-gap:var(--s3);align-items:center;padding:var(--s2) var(--s4) var(--s3);background:var(--panel);border:1px solid var(--red);border-radius:var(--r-panel);animation:warn .18s ease-out}
+#warn svg{grid-row:1/3;fill:var(--red)} #warn b{font:italic 800 24px/1.1 var(--font);color:var(--red)} #warn span{font-size:18px;line-height:1.2} #warn .bar{grid-column:1/-1;margin-top:var(--s2);--c:var(--red)}
+@keyframes warn{from{opacity:0;transform:translate(-50%,-8px)}}
+#feed{position:absolute;top:max(27%,268px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
 #feed div{font:italic 800 28px/1.1 var(--font);text-shadow:0 2px 6px rgba(0,0,0,.6);animation:pop 1.5s ease-out forwards}
 @keyframes pop{0%{opacity:0;transform:translateY(10px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 160px 30px var(--red)}
@@ -123,6 +126,7 @@ p.touch{display:none}
     <div id="hint"></div>
     <div class="bar"><i id="statusBar"></i></div>
   </div>
+  <div id="warn" hidden><svg id="warnArrow" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2l7.5 19L12 16.5 4.5 21z"/></svg><b id="warnT"></b><span id="warnS"></span><div class="bar"><i id="warnBar"></i></div></div>
   <div id="job"><div class="h"><b id="jobT"></b><b class="num" id="jobC"></b></div><div class="o"><svg id="jobArrow" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l7.5 19L12 16.5 4.5 21z"/></svg><span id="jobO"></span><span class="num" id="jobD"></span></div><div id="jobBar" hidden><span>Cargo</span><div class="bar"><i id="barC"></i></div></div></div>
   <div id="radio" hidden><b>Juno</b><span id="radioT"></span></div>
   <div id="feed"></div>
@@ -141,7 +145,7 @@ p.touch{display:none}
 
 <section class="screen" id="menu" hidden><div>
   <h1>Car game</h1>
-  <p>Nine realms from nine dead worlds, stitched into one. Each has its own police, and they never cross their border. Missions at the gold beacons unlock the realms one by one. Stay out of sight for 12 seconds to lose a chase, then reach the green safehouse to bank your score.</p>
+  <p>Nine realms from nine dead worlds, stitched into one. Each has its own police, and they never cross their border. Three forces have their own vehicle and power, so watch for the red warning. Missions at the gold beacons unlock the realms one by one. Stay out of sight for 12 seconds to lose a chase, then reach the green safehouse to bank your score.</p>
   <div class="btns"><button id="play">Start chase</button><button class="quiet" id="jobsBtn">Missions</button></div>
   <p class="touch">You need a keyboard to drive, so open this on a computer.</p>
   <ul class="keys">
@@ -203,7 +207,8 @@ const CONFIG = {
   // borders and locked realms
   borders: [-308, 332], borderMargin: 15,          // the lines of gates (same on both axes), and how far past one counts as crossing
   quietTime: 5, visitTime: 30, visitRefill: .5, leaveTime: 10,
-  patrols: 3, grudgeWrecks: 3, lessonAfter: 3, lessonsMax: 2, forgetAfter: 3, replayPay: .25,
+  patrols: 6, chasePatrols: 2, maxChasers: 10,     // patrols on the road when it is quiet, patrols that keep circling during a chase, and the hard limit on chasers
+  grudgeWrecks: 3, lessonAfter: 3, lessonsMax: 2, forgetAfter: 3, replayPay: .25,
   coolTime: 12, bustTime: 3, bustRadius: 7,
   trackTime: 3, searchTime: 8,                     // after losing you, dispatch tracks for 3 s and sends units for 8 s
 };
@@ -215,6 +220,21 @@ const HEAT = [
   { at: 135, cops: 8,  vmax: 63, accel: 24, pit: .9,  block: 18, sight: 135, hp: 70 },
   { at: 210, cops: 10, vmax: 66, accel: 26, pit: 1,   block: 13, sight: 145, hp: 80 },
 ];
+// Police forces. A realm picks one with `force`; realms without one use the cruiser.
+//   mass, hp, vmax, accel: multipliers of a normal police car   turn, grip: handling   circ, cr: collision circles (offsets along the car, radius)
+//   gap: how close it pulls up to box you in   wheel: tyre radius of the model   power: see POWERS
+const FORCES = {
+  cruiser: { model: 'police', mass: 1, hp: 1, vmax: 1, accel: 1, turn: 2.15, grip: 8.5, circ: [1.45, 0, -1.45], cr: .98, gap: 4.6, wheel: .36, power: null },
+  harbor:  { model: 'harbor', mass: 1.05, hp: 1.05, vmax: 1, accel: 1, turn: 2.15, grip: 8.5, circ: [1.55, 0, -1.5], cr: .98, gap: 4.7, wheel: .37, power: 'backup' },
+  truck:   { model: 'scrap', mass: 2.3, hp: 1.6, vmax: .93, accel: .86, turn: 1.7, grip: 9.5, circ: [2.35, .9, -.5, -1.75], cr: 1.15, gap: 6.1, wheel: .54, power: 'ram', heavy: true },
+  metro:   { model: 'metro', mass: .95, hp: .85, vmax: 1.07, accel: 1.15, turn: 2.25, grip: 9.2, circ: [1.45, 0, -1.4], cr: 1, gap: 4.6, wheel: .36, power: 'spikes' },
+};
+// Powers. warn: seconds of warning before it hits   act: how long it lasts   cool: pause before anyone uses it again
+const POWERS = {
+  backup: { bit: 1, warn: 3.5, act: 0, cool: 34, units: 2, time: 25, title: 'Calling backup', tip: 'Break its line of sight', first: 'Harbor cruisers call for backup when they can see you. Get out of sight before the call ends, or stop it with your EMP.' },
+  ram:    { bit: 2, warn: 1, act: 1.7, cool: 9, damage: 9, title: 'Truck charging', tip: 'Turn away hard', first: 'Those trucks are built to ram. When you hear the horn, turn hard. They cannot turn with you, and a wall hurts them more than you do.' },
+  spikes: { bit: 4, warn: 1, act: 0, cool: 13, flat: 4.5, life: 16, half: 3.3, title: 'Spikes ahead', tip: 'Swerve or jump', first: 'Metro interceptors pull in front of you and drop spikes. Swerve around the strip, or jump it. Flat tyres heal in a few seconds.' },
+};
 // The Patchwork: a 3 x 3 grid of realms, each 8 x 8 blocks. Row by row from the north-west corner.
 //   sets: building pools (city realms)   feats: [model, weight] on open ground (wild realms)   plants: breakable scenery
 //   ground / road: tints   haze: fog colour   grip: tyre grip off the highway   air: weather particles
@@ -225,17 +245,17 @@ const REALMS = [
   { name: 'Dune Sea', map: '#d3a25e', ground: rgb(.90, .60, .34), road: rgb(2.4, 1.9, 1.35), haze: 0xe6b27a, k: .7, grip: .78, air: 'sand', plants: ['Cactus'], feats: [['Mesa', 3], ['Dune_House', 2], ['Rock_Arch', 2]], open: .3 },
   { name: 'Neon Ward', map: '#b03a80', city: 1, haze: 0x3a2060, k: .6, grip: 1, sets: [['Neon_Tower', 'Neon_Block'], ['Neon_Tower', 'Neon_Block', 'Building_Glass']], road: rgb(1.05, 1.05, 1.25) },
   { name: 'The Citadel', map: '#6f51b5', city: 1, haze: 0x43355f, k: .62, grip: 1, sets: [['Citadel_Tower', 'Citadel_Hall'], ['Citadel_Hall', 'Citadel_Tower']], road: rgb(1.1, 1.05, 1.25) },
-  { name: 'Old Metro', map: '#8d8a86', city: 1, haze: 0xe0a878, k: 0, grip: 1, sets: [['Building_Tower', 'Building_Glass', 'Building_Office', 'Building_Concrete'], ['Building_Brick', 'Building_Concrete', 'Building_Office']], road: rgb(1, 1, 1) },
+  { name: 'Old Metro', force: 'metro', map: '#8d8a86', city: 1, haze: 0xe0a878, k: 0, grip: 1, sets: [['Building_Tower', 'Building_Glass', 'Building_Office', 'Building_Concrete'], ['Building_Brick', 'Building_Concrete', 'Building_Office']], road: rgb(1, 1, 1) },
   { name: 'Greenmaw', map: '#4d8a46', ground: rgb(.20, .33, .12), road: rgb(.95, 1.2, .8), haze: 0x7fa070, k: .6, grip: .88, air: 'spore', plants: ['Fern_Tree', 'Palm'], feats: [['Giant_Tree', 5], ['Temple', 2]], open: .15 },
-  { name: 'Harbor City', map: '#8a7a6c', city: 1, haze: 0xe0a878, k: 0, grip: 1, sets: [['Building_Brick', 'Building_Shops', 'Building_Concrete', 'Building_Office'], ['Building_Shops', 'Building_Brick']], road: rgb(1, 1, 1) },
-  { name: 'The Scrapyard', map: '#9a6238', ground: rgb(.40, .29, .20), road: rgb(1.35, 1.1, .85), haze: 0xb07a4a, k: .5, grip: .92, air: 'dust', plants: ['Crate', 'Dumpster'], feats: [['Scrap_Heap', 3], ['Scrap_Rig', 2], ['Scrap_Wall', 2]], open: .22 },
+  { name: 'Harbor City', force: 'harbor', map: '#8a7a6c', city: 1, haze: 0xe0a878, k: 0, grip: 1, sets: [['Building_Brick', 'Building_Shops', 'Building_Concrete', 'Building_Office'], ['Building_Shops', 'Building_Brick']], road: rgb(1, 1, 1) },
+  { name: 'The Scrapyard', force: 'truck', map: '#9a6238', ground: rgb(.40, .29, .20), road: rgb(1.35, 1.1, .85), haze: 0xb07a4a, k: .5, grip: .92, air: 'dust', plants: ['Crate', 'Dumpster'], feats: [['Scrap_Heap', 3], ['Scrap_Rig', 2], ['Scrap_Wall', 2]], open: .22 },
 ];
 // Solid parts of each open-ground model: half sizes and height, or a list of legs.
 const FEATURE = {
   Mesa: { hx: 9, hz: 9, h: 20 }, Dune_House: { hx: 9, hz: 9, h: 6 }, Rock_Arch: { legs: [[-7.2, 0], [7.2, 0]], hx: 2.5, h: 9 }, Ice_Crystals: { hx: 6.6, hz: 6.6, h: 12 }, Frost_Lodge: { hx: 8.6, hz: 9.8, h: 11 },
   Basalt_Columns: { hx: 7.6, hz: 7.6, h: 11 }, Lava_Pool: { lava: 9 }, Giant_Tree: { hx: 2.2, hz: 2.2, h: 20 }, Temple: { hx: 10.6, hz: 10.6, h: 10 }, Scrap_Heap: { hx: 7.8, hz: 7.8, h: 4.5 }, Scrap_Rig: { legs: [[-7.7, -7.7], [7.7, -7.7], [-7.7, 7.7], [7.7, 7.7]], hx: .8, h: 9 }, Scrap_Wall: { hx: 10.6, hz: 1, h: 5 },
 };
-const MODELS = { player: './models/player_car.glb', police: './models/police_car.glb', props: './models/city_props.glb', realms: './models/realms.glb' };
+const MODELS = { player: './models/player_car.glb', police: './models/police_car.glb', harbor: './models/police_harbor.glb', scrap: './models/police_scrap.glb', metro: './models/police_metro.glb', props: './models/city_props.glb', realms: './models/realms.glb' };
 const DRACO_PATH = 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const QUERY = new URLSearchParams(location.search);
@@ -472,7 +492,7 @@ const textureFromBytes = parser => ({
 
 async function loadAssets(progress) {
   const draco = new DRACOLoader().setDecoderPath(DRACO_PATH), loader = new GLTFLoader().setDRACOLoader(draco).register(textureFromBytes);
-  const part = { player: 0, police: 0, props: 0, realms: 0 }, report = () => progress((part.player + part.police + part.props * 2 + part.realms * 2) / 6);
+  const weight = { props: 2, realms: 2 }, part = Object.fromEntries(Object.keys(MODELS).map(k => [k, 0])), all = Object.keys(MODELS).reduce((a, k) => a + (weight[k] || 1), 0), report = () => progress(Object.keys(part).reduce((a, k) => a + part[k] * (weight[k] || 1), 0) / all);
   const get = async key => {
     let scene = null;
     try {
@@ -485,12 +505,13 @@ async function loadAssets(progress) {
     part[key] = 1; report();
     return scene;
   };
-  const [player, police, props, realms] = await Promise.all([get('player'), get('police'), get('props'), get('realms')]);
+  const [player, police, harbor, scrap, metro, props, realms] = await Promise.all(['player', 'police', 'harbor', 'scrap', 'metro', 'props', 'realms'].map(get));
   draco.dispose();
   const need = (s, names) => s && names.every(n => s.getObjectByName(n));
   const wheels = ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'];
   assets.player = need(player, wheels) ? player : fallbackCar(false);
   assets.police = need(police, [...wheels, 'Light_Red', 'Light_Blue']) ? police : fallbackCar(true);
+  for (const [k, m] of Object.entries({ harbor, scrap, metro })) assets[k] = need(m, [...wheels, 'Light_Red', 'Light_Blue']) ? m : null;      // a missing one is drawn as the cruiser
   assets.props = fallbackProps();
   for (const n of Object.keys(assets.props)) {        // every prop falls back on its own
     const o = props?.getObjectByName(n) || realms?.getObjectByName(n);
@@ -1011,7 +1032,7 @@ const audio = {
     set(this.eng.f.frequency, 240 + rpm * 1500 + (p.in.gas ? 700 : 0)); set(this.eng.g.gain, on ? .15 + rpm * .12 + (p.in.gas ? .07 : 0) : 0, .08);
     set(this.skid.g.gain, on && p.grounded ? clamp((p.slip - .16) * 1.3, 0, 1) * clamp(sp / 14, 0, 1) * .42 : 0); set(this.skid.f.frequency, 1150 + p.slip * 900 + Math.sin(t * 31) * 60);
     set(this.wind.g.gain, on ? (sp / 84) ** 2 * .35 : 0); set(this.nos.g.gain, on && p.boost ? .26 : 0);
-    const near = police.list.filter(c => c.on && !c.wreck && c.stun <= 0 && c.mode !== 'block').map(c => [Math.hypot(c.x - p.x, c.z - p.z), c]).sort((a, b) => a[0] - b[0]);
+    const near = police.list.filter(c => c.on && !c.wreck && c.stun <= 0 && c.mode !== 'block' && !c.patrol).map(c => [Math.hypot(c.x - p.x, c.z - p.z), c]).sort((a, b) => a[0] - b[0]);
     for (const s of this.sirens) { const n = near[s.i]; const wail = s.i ? 760 + 330 * Math.sin(t * 13) : 880 + 420 * Math.sin(t * 2.1); set(s.o.frequency, wail * (.6 + .4 * ts), .02); set(s.g.gain, on && n ? .16 / (1 + (n[0] / 26) ** 1.7) : 0, .12); if (n) { const a = wrap(Math.atan2(n[1].x - p.x, n[1].z - p.z) - cam.h); set(s.p.pan, clamp(-Math.sin(a), -.85, .85), .1); } }
   },
 };
@@ -1022,7 +1043,7 @@ const audio = {
 const CIRC = [1.45, 0, -1.45], CR = .98;
 function makeVehicle(o) {
   return Object.assign({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, h: 0, yaw: 0, spin: 0, f: 0, l: 0, slip: 0, drift: 0, grounded: true, surf: null, air: 0, pitch: 0, roll: 0, gp: 0, gr: 0, vy2: 0, visY: 0, wheel: 0, steerVis: 0, rpm: .15, hitT: 0,
-    skid: [null, null], in: { gas: 0, brake: 0, steer: 0, hand: false, nitro: false }, boost: false, health: 100, mass: 1 }, o);
+    skid: [null, null], in: { gas: 0, brake: 0, steer: 0, hand: false, nitro: false }, boost: false, health: 100, mass: 1, circ: CIRC, cr: CR }, o);
 }
 function stepVehicle(v, P, dt) {
   const sh = Math.sin(v.h), ch = Math.cos(v.h), I = v.in;
@@ -1075,8 +1096,8 @@ function bounce(v, nx, nz, arm, rest = .3) {
   return -vn;
 }
 function collideWorld(v) {
-  const sh = Math.sin(v.h), ch = Math.cos(v.h);
-  for (const o of CIRC) {
+  const sh = Math.sin(v.h), ch = Math.cos(v.h), CR = v.cr;
+  for (const o of v.circ) {
     const cx = v.x + sh * o, cz = v.z + ch * o;
     const push = (px, pz, inside, b) => {
       let nx = v.x + sh * o - px, nz = v.z + ch * o - pz, d = Math.hypot(nx, nz);
@@ -1101,9 +1122,9 @@ function hitProp(v, p, cx, cz) {
   if (v === player) { audio.burst('bandpass', p.type === 'TrafficCone' ? 700 : 1500, 300, .15, clamp(s / 90, .08, .4), 2); shake(P.m * 2.5); if (P.h > 3) sparks(p.x, p.y + .5, p.z, 12); game.score += 10; }
 }
 function collideCars(a, b) {
-  if (Math.abs(a.y - b.y) > 1.5 || Math.abs(a.x - b.x) > 5 || Math.abs(a.z - b.z) > 5) return;
+  if (Math.abs(a.y - b.y) > 1.5 || Math.abs(a.x - b.x) > 6.5 || Math.abs(a.z - b.z) > 6.5) return;
   const as = Math.sin(a.h), ac = Math.cos(a.h), bs = Math.sin(b.h), bc = Math.cos(b.h); let deep = 0, N = null;
-  for (const i of CIRC) for (const j of CIRC) { const dx = a.x + as * i - b.x - bs * j, dz = a.z + ac * i - b.z - bc * j, d = Math.hypot(dx, dz), q = CR * 1.92 - d; if (q > deep) { deep = q; N = d > 1e-4 ? [dx / d, dz / d, i, j] : [1, 0, i, j]; } }
+  for (const i of a.circ) for (const j of b.circ) { const dx = a.x + as * i - b.x - bs * j, dz = a.z + ac * i - b.z - bc * j, d = Math.hypot(dx, dz), q = (a.cr + b.cr) * .96 - d; if (q > deep) { deep = q; N = d > 1e-4 ? [dx / d, dz / d, i, j] : [1, 0, i, j]; } }
   if (!N) return;
   const [nx, nz, i, j] = N, M = a.mass + b.mass, wa = b.mass / M, wb = a.mass / M;
   a.x += nx * deep * wa; a.z += nz * deep * wa; b.x -= nx * deep * wb; b.z -= nz * deep * wb;
@@ -1120,7 +1141,8 @@ function tyreFx(v, dt, strong) {
 /* =====================================================================
    8. PLAYER
    ===================================================================== */
-const player = makeVehicle({ mass: CONFIG.player.mass, nitro: 1, emp: 0 });
+const player = makeVehicle({ mass: CONFIG.player.mass, nitro: 1, emp: 0, flat: 0 });
+const flatTyres = () => { const P = CONFIG.player; return { ...P, vmax: P.vmax * .7, nitroVmax: P.nitroVmax * .68, accel: P.accel * .8, grip: P.grip * .6 }; };
 const keys = {};
 const visual = { root: new THREE.Group(), chassis: new THREE.Group(), wheels: [], tail: [] };
 function buildPlayer() {
@@ -1134,7 +1156,7 @@ function buildPlayer() {
 player.onHit = (imp, x, z, other, seg) => {
   if (other && other.home === game.here || imp > 5 && !unlocked(game.here)) provoke(other ? 'You hit a patrol' : 'They heard that');
   const k = clamp(imp / 34, .06, 1); audio.crash(k); shake(.18 + k * .7); sparks(x, player.y + .6, z, 6 + k * 22 | 0, 6 + k * 8);
-  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) : Math.max(0, imp - 10) * .52; hurt(dmg);
+  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
   if (other && seg < 0 && other.pit && !player.boost) { player.spin += Math.sign(player.spin || 1) * 1.1; player.drift = 1; feed('PIT hit', 'var(--red)'); }
 };
 function hurt(d) { if (game.state !== 'play' || d <= 0) return; player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
@@ -1218,7 +1240,7 @@ const missionAway = () => !!mission.cur && mission.cur.realm !== game.here;
 const missionHeat = () => mission.S?.heat && !missionAway() ? mission.S.heat : 1;
 const EXEMPT = { wreck: ['wreck'], lava: ['wreck'], breakers: ['wreck', 'breaker'], stations: ['emp'], gap: ['jump'], jumps: ['jump'] };      // what a job asks for is never held against you
 const exempt = k => !!EXEMPT[mission.S?.type]?.includes(k);
-function applyHeat(h) { const g = game; g.heat = h; g.heatT = HEAT[h - 1].at; g.maxHeat = Math.max(g.maxHeat, h); for (const c of police.list) if (c.on) { c.P.vmax = HEAT[h - 1].vmax; c.P.accel = HEAT[h - 1].accel; } }
+function applyHeat(h) { const g = game; g.heat = h; g.heatT = HEAT[h - 1].at; g.maxHeat = Math.max(g.maxHeat, h); for (const c of police.list) if (c.on) tune(c, HEAT[h - 1]); }
 const grudgeHeat = i => Math.min(3, 1 + law.realms[i].grudge);
 function alert() { const g = game, p = player; g.pursuit = 'hot'; g.unseen = 0; g.seenX = p.x; g.seenZ = p.z; g.seenY = p.y; police.spawnT = Math.min(police.spawnT, .3); police.fieldT = 0; fx.safe.visible = false; }
 function startChase(why) {
@@ -1227,7 +1249,7 @@ function startChase(why) {
   if (why) { feed(why, 'var(--red)'); audio.chirp(0); }
 }
 function endChase(busted = false) {         // settle what this chase taught the police
-  const g = game, C = g.chase; if (!C) return; g.chase = null; g.quiet = 0;
+  const g = game, C = g.chase; if (!C) return; g.chase = null; g.quiet = 0; for (const c of police.list) if (c.mode !== 'block') c.patrol = true;
   C.wrecks.forEach((n, i) => { if (n >= CONFIG.grudgeWrecks) law.realms[i].grudge = Math.min(3, law.realms[i].grudge + 1); });
   if (busted) law.realms[g.here].grudge = Math.max(0, law.realms[g.here].grudge - 1);
   else if (C.wrecks.every(n => n < CONFIG.grudgeWrecks) && ++law.calm >= 2) { law.calm = 0; for (const R of law.realms) R.grudge = Math.max(0, R.grudge - 1); }
@@ -1271,7 +1293,7 @@ function setTraps() {                        // counters that put a parked car s
   const g = L.find(l => l.k === 'gate');
   if (g && free.length > 1) {
     const [, ax, at, o, y] = g.id.split(':'), v = ax === 'z', A = +at, O = +o, side = (v ? R.z1 : R.x1) === A ? -1 : (v ? R.z0 : R.x0) === A ? 1 : 0, x = v ? O : A + side * 7, z = v ? A + side * 7 : O, d = Math.hypot(x - p.x, z - p.z);
-    if (side && d > 80 && d < 260 && (d > 190 || !visible(x, z))) { const w = +y ? [-3.6, 2.2] : [-5.8, .4]; w.forEach((q, i) => { initCop(free[i], v ? x + q : x, +y, v ? z : z + q, v ? Math.PI / 2 : 0, 'block'); free[i].trap = true; }); feed('They closed your gate', 'var(--red)'); police.trapT = 12; return; }
+    if (side && d > 80 && d < 260 && (d > 190 || !visible(x, z))) { const w = +y ? [-3.6, 2.2] : [-5.8, .4]; w.forEach((q, i) => { if (forceOf(game.here).heavy) q += i ? .5 : -.5; initCop(free[i], v ? x + q : x, +y, v ? z : z + q, v ? Math.PI / 2 : 0, 'block'); free[i].trap = true; }); feed('They closed your gate', 'var(--red)'); police.trapT = 12; return; }
   }
   if (L.some(l => l.k === 'jump') && free.length) for (const q of world.ramps) {
     if (q.y > 1 || realmIndex(q.x, q.z) !== game.here) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < 70 || d > 190 || Math.cos(Math.atan2(q.x - p.x, q.z - p.z) - p.h) < .6) continue;
@@ -1284,24 +1306,39 @@ const solidAt = (x, z, m = 2.6) => { for (const [a, b] of [[0, 0], [m, 0], [-m, 
 /* =====================================================================
    9. POLICE  - pooled AI cars, drawn with instancing
    ===================================================================== */
-const POOL = 16;
-const police = { list: [], body: [], wheels: [], lights: [], spawnT: 0, blockT: 18, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, cork: null, corkT: 0, cut: null };
+const POOL = 22;
+const police = { list: [], skins: {}, spawnT: 0, blockT: 18, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, cork: null, corkT: 0, cut: null, power: null, powerT: 0, backup: 0, backupT: 0, strips: [] };
+const forceOf = i => FORCES[REALMS[i].force] || FORCES.cruiser;
+const tune = (c, T, k = 1) => { const F = c.F, P = c.P; P.vmax = T.vmax * F.vmax * k; P.accel = T.accel * F.accel * k; P.nitroVmax = T.vmax * 1.32; };
+function buildSkin(root) {                   // one set of instanced meshes per vehicle model
+  root.updateMatrixWorld(true); root.traverse(o => { if (o.material?.clearcoat) o.material.clearcoatRoughness = .22; });
+  const im = (t, cast) => { const m = new THREE.InstancedMesh(t.geo, t.mat, POOL); m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = cast; m.count = 0; scene.add(m); return m; }, K = { n: 0, wheels: [], lights: [] };
+  K.body = toTemplate(root, o => partOf(o) === 'Body').map(t => im(t, true));
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) { const o = root.getObjectByName(n), off = new THREE.Vector3(); o.getWorldPosition(off); K.wheels.push({ off, front: n[6] === 'F', m: toTemplate(o).map(t => im(t, false)) }); }
+  for (const [n, c] of [['Light_Red', 0xff1010], ['Light_Blue', 0x1840ff]]) { const t = toTemplate(root, o => partOf(o) === n); K.lights.push({ c: new THREE.Color(c), m: t.map(({ geo }) => im({ geo, mat: new THREE.MeshBasicMaterial({ toneMapped: false }) }, false)) }); }
+  K.all = [...K.body, ...K.wheels.flatMap(w => w.m), ...K.lights.flatMap(l => l.m)]; return K;
+}
 function buildPolice() {
-  const root = assets.police; root.updateMatrixWorld(true); root.traverse(o => { if (o.material?.clearcoat) o.material.clearcoatRoughness = .22; });
-  const im = (t, cast) => { const m = new THREE.InstancedMesh(t.geo, t.mat, POOL); m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = cast; m.count = 0; scene.add(m); return m; };
-  police.body = toTemplate(root, o => partOf(o) === 'Body').map(t => im(t, true));
-  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) { const o = root.getObjectByName(n), off = new THREE.Vector3(); o.getWorldPosition(off); police.wheels.push({ off, front: n[6] === 'F', m: toTemplate(o).map(t => im(t, false)) }); }
-  for (const [n, c] of [['Light_Red', 0xff1010], ['Light_Blue', 0x1840ff]]) { const t = toTemplate(root, o => partOf(o) === n); police.lights.push({ c: new THREE.Color(c), m: t.map(({ geo }) => im({ geo, mat: new THREE.MeshBasicMaterial({ toneMapped: false }) }, false)) }); }
+  const base = police.skins.police = buildSkin(assets.police);
+  for (const F of Object.values(FORCES)) police.skins[F.model] ||= assets[F.model] ? buildSkin(assets[F.model]) : base;
   for (let i = 0; i < POOL; i++) {
-    const c = makeVehicle({ on: false, i, mass: 1, P: { ...CONFIG.player, accel: 18, vmax: 50, nitroVmax: 70, grip: 8.5, turn: 2.15, reverse: 12 } });
-    c.onHit = (imp, x, z, other) => { if (c.wreck || !c.on) return; if (other === player) { c.health -= Math.max(0, imp - 6) * 1.5; c.touch = 1; } else c.health -= Math.max(0, imp - 13) * (other ? .5 : .85); if (imp > 9) sparks(x, c.y + .6, z, 8); if (c.health <= 0) wreckCop(c, other === player ? 'Takedown' : 'Cop crashed'); };
+    const c = makeVehicle({ on: false, i, mass: 1, F: FORCES.cruiser, patrol: false, tired: 0, P: { ...CONFIG.player, accel: 18, vmax: 50, nitroVmax: 70, grip: 8.5, turn: 2.15, reverse: 12 } });
+    c.onHit = (imp, x, z, other) => {
+      if (c.wreck || !c.on) return; if (!other && ramMiss(c, imp)) return;
+      if (other === player) { c.health -= Math.max(0, imp - 6) * 1.5; c.touch = 1; if (c.patrol && game.chase) enlist(c); } else c.health -= Math.max(0, imp - 13) * (other ? .5 : .85);
+      if (imp > 9) sparks(x, c.y + .6, z, 8); if (c.health <= 0) wreckCop(c, other === player ? 'Takedown' : 'Cop crashed');
+    };
     police.list.push(c);
   }
+  buildPowerFx();
 }
 const activeCops = () => police.list.filter(c => c.on && !c.wreck && c.mode !== 'block' && c.home === game.here);
+const chasers = () => activeCops().filter(c => !c.patrol);
+const quota = () => Math.min(CONFIG.maxChasers, HEAT[game.heat - 1].cops * (1 - .5 * mission.mercy) + (police.backupT > 0 ? police.backup : 0));      // how many cars dispatch sends after you
+function enlist(c, max = CONFIG.maxChasers) { c.patrol = true; if (chasers().length < max) { c.patrol = false; c.node = c.next = null; } return !c.patrol; }      // a car joins the chase only while there is room
 function initCop(c, x, y, z, h, mode) {
-  const T = HEAT[game.heat - 1]; Object.assign(c, { on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: Math.random() < T.pit, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
-  c.P.vmax = T.vmax; c.P.accel = T.accel; c.in = { gas: 0, brake: 0, steer: 0, hand: false };
+  const T = HEAT[game.heat - 1], F = forceOf(game.here); Object.assign(c, { F, mass: F.mass, circ: F.circ, cr: F.cr, patrol: false, tired: 0, on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp * F.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: !F.heavy && Math.random() < T.pit, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
+  tune(c, T); c.P.turn = F.turn; c.P.grip = F.grip; c.in = { gas: 0, brake: 0, steer: 0, hand: false };
 }
 function wreckCop(c, why, blast = null) {
   if (c.wreck) return; c.wreck = true; c.dead = 0; c.sees = false; game.wrecked++; if (game.chase && !exempt('wreck')) game.chase.wrecks[c.home]++; missionEvent('wreck'); game.heatT += 6; game.score += 500; if (why) feed(why, 'var(--gold)', 500);
@@ -1312,14 +1349,14 @@ function spawnCop(patrol = false) {
   const c = police.list.find(c => !c.on); if (!c) return; const p = player, opts = [], chaser = Math.random() < .45;
   for (const n of world.nodes) { if (n.realm !== game.here || n.kind === 'alley' || n.kind === 'deck' || n.kind === 'dock') continue; const d = Math.hypot(n.x - p.x, n.z - p.z); if (d < (patrol ? 160 : 75) || d > (patrol ? 420 : 230)) continue; const behind = Math.abs(wrap(Math.atan2(n.x - p.x, n.z - p.z) - p.h)) > 1.7; if (d < 190 && visible(n.x, n.z)) continue; if (police.list.some(o => o.on && Math.hypot(o.x - n.x, o.z - n.z) < 12)) continue; opts.push([n, d + (behind === chaser ? 0 : 70) + rnd(50)]); }
   if (!opts.length) return; opts.sort((a, b) => a[1] - b[1]); const n = opts[0][0], e = n.e.map(e => world.nodes[e[0]]).filter(m => m.kind !== 'alley' && m.realm === game.here).sort((a, b) => world.field[a.id] - world.field[b.id])[0]; if (!e) return;
-  const h = Math.atan2(e.x - n.x, e.z - n.z), o = 3.2; initCop(c, n.x - Math.cos(h) * o, n.y, n.z + Math.sin(h) * o, h, 'chase'); c.node = e; c.prev = n; c.vx = Math.sin(h) * 22; c.vz = Math.cos(h) * 22;
+  const h = Math.atan2(e.x - n.x, e.z - n.z), o = 3.2; initCop(c, n.x - Math.cos(h) * o, n.y, n.z + Math.sin(h) * o, h, 'chase'); c.patrol = patrol; c.node = e; c.prev = n; const v = patrol ? 14 : 22; c.vx = Math.sin(h) * v; c.vz = Math.cos(h) * v;
 }
 function setRoadblock() {                  // follow the player's road ahead and close it
   const p = player; let n = nearestNode(p.x, p.z, p.y, q => q.realm === game.here), d = 0, h = Math.atan2(p.vx, p.vz), prev = null; if (!n || p.y > 3) return false;
   while (d < 170) { let best = null, bs = .5; for (const [id] of n.e) { const m = world.nodes[id]; if (m === prev || m.realm !== game.here || m.kind === 'alley' || m.kind === 'deck' || m.kind === 'dock') continue; const s = Math.cos(wrap(Math.atan2(m.x - n.x, m.z - n.z) - h)); if (s > bs) { bs = s; best = m; } } if (!best) return false; d += Math.hypot(best.x - n.x, best.z - n.z); prev = n; n = best; }
   if (n.kind !== 'mid') n = prev; if (n.kind !== 'mid' || Math.hypot(n.x - p.x, n.z - p.z) < 100) return false;
-  const free = police.list.filter(c => !c.on); if (free.length < 2) return false; const v = n.axis === 'z', cars = Math.min(free.length, game.heat >= 5 ? 3 : 2), gapSide = Math.random() < .5 ? 1 : -1;
-  const spots = cars === 3 ? [-7, -1.2, 4.6].map(o => o * gapSide) : [-5.8, .4].map(o => o * gapSide);
+  const free = police.list.filter(c => !c.on); if (free.length < 2) return false; const v = n.axis === 'z', big = forceOf(game.here).heavy, cars = Math.min(free.length, game.heat >= 5 && !big ? 3 : 2), gapSide = Math.random() < .5 ? 1 : -1;
+  const spots = cars === 3 ? [-7, -1.2, 4.6].map(o => o * gapSide) : (big ? [-6.3, .4] : [-5.8, .4]).map(o => o * gapSide);
   spots.forEach((o, i) => initCop(free[i], v ? n.x + o : n.x, 0, v ? n.z : n.z + o, (v ? Math.PI / 2 : 0) + rnd(-.15, .15), 'block'));
   const toward = Math.sign(v ? p.z - n.z : p.x - n.x), sp = props.spare.filter(b => b.free).slice(0, 3);
   sp.forEach((b, i) => { const o = [-7.4, -4.2, -1][i] * gapSide, a = 9 * toward; b.x = v ? n.x + o : n.x + a; b.z = v ? n.z + a : n.z + o; b.y = 0; b.ry = v ? 0 : Math.PI / 2; b.home = [b.x, 0, b.z, b.ry]; b.free = false; b.hit = false; world.props.addBox(b, b.x, b.x, b.z, b.z); writeProp(b, setMat(M4, b.x, 0, b.z, b.ry)); });
@@ -1337,21 +1374,29 @@ function think(c, dt) {
     c.sees = false; c.gateT += dt; const go = q > 9 && q < 90 && c.gateT < 8 && c.mode === 'gate' && !blocked(c.x, c.z, tx, tz, c.y + 1); I.steer = go ? clamp(a * 2.4, -1, 1) : 0; const want = go ? Math.min(26, q * .7) : 0; if (c.f < want) I.gas = .8; else if (c.f > want + .5) I.brake = 1;
     if (c.gateT > 7 && (!visible(c.x, c.z) || d > 170) || c.gateT > 30 && d > 50) c.on = false; return;
   }
-  if (c.mode === 'gate') { c.mode = 'chase'; c.node = null; } c.gateT = 0;
-  if (c.mode === 'block') { I.steer = 0; if (d < 26) c.armed = true; if (c.armed && (c.touch || d > 34)) { c.mode = 'chase'; c.armed = false; } else if (d > (c.trap ? 300 : 260)) { c.on = false; } return; }
+  if (c.mode === 'gate') { c.mode = 'chase'; c.node = null; if (game.chase) enlist(c); } c.gateT = 0;
+  if (c.mode === 'block') { I.steer = 0; if (d < 26) c.armed = true; if (c.armed && (c.touch || d > 34)) { enlist(c); c.mode = 'chase'; c.armed = false; } else if (d > (c.trap ? 300 : 260)) { c.on = false; } return; }
   // near miss reward
   if (d < 4.6) { c.nm = c.touch ? 0 : 1; } else if (d > 7) { if (c.nm && !c.touch && Math.hypot(p.vx, p.vz) > 22) { p.nitro = Math.min(1, p.nitro + CONFIG.nitro.nearMiss); feed('Near miss', 'var(--cyan)', 100); } c.nm = 0; c.touch = 0; }
-  if (d > 140 && !c.sees && game.chase && c.role !== 'cut' && game.unseen < CONFIG.searchTime || d > 480) { if ((c.far += dt) > 2.5 && !visible(c.x, c.z)) { c.on = false; return; } } else c.far = 0;
+  if (d > 140 && !c.patrol && !c.sees && game.chase && c.role !== 'cut' && game.unseen < CONFIG.searchTime || d > 480) { if ((c.far += dt) > 2.5 && !visible(c.x, c.z)) { c.on = false; return; } } else c.far = 0;
   if (c.back > 0) { c.back -= dt; I.brake = 1; I.steer = c.backS; return; }
+  if (c.patrol && c.sees && game.chase && game.quiet <= 0) enlist(c, quota());
+  const Pw = police.power?.c === c ? police.power : null; c.tired = Math.max(0, c.tired - dt);
+  if (Pw?.kind === 'ram' && Pw.phase === 'act') { I.gas = 1; c.boost = true; I.steer = clamp(wrap(Pw.aim - c.h) * 2, -.5, .5); return; }      // committed: flat out in the direction it picked, so a turn beats it
 
-  let tx, tz, catchUp = 1 + clamp((d - 45) / 150, 0, 1) * .4, want = T.vmax * catchUp; if (game.chase) { c.P.vmax = T.vmax * catchUp; c.P.accel = T.accel * catchUp; } const calm = !game.chase, cutting = c.role === 'cut' && police.cut && !(c.sees && d < 40) && !calm, direct = !calm && !cutting && c.sees && Math.abs(p.y - c.y) < 2.5 && d < 80;
+  let tx, tz, catchUp = 1 + clamp((d - 45) / 150, 0, 1) * .4, top = T.vmax * c.F.vmax, want = top * catchUp; const calm = !game.chase || c.patrol; if (!calm) tune(c, T, catchUp); const cutting = c.role === 'cut' && police.cut && !(c.sees && d < 40) && !calm, direct = !calm && !cutting && c.sees && Math.abs(p.y - c.y) < 2.5 && d < 80;
   if (direct) {
     const lead = clamp(d / 55, 0, .8); tx = p.x + p.vx * lead; tz = p.z + p.vz * lead;
     const fx_ = Math.sin(p.h), fz = Math.cos(p.h), lx = fz, lz = -fx_, ps = Math.abs(p.f);
-    if (ps < 13 && d < 34) want = Math.max(0, ps + (d - 4.6) * 1.5);          // box a slow car in rather than bulldoze it
-    if (c.role === 'side' && ps > 14 && d < 40) { const side = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 1 : -1; tx = p.x + fx_ * 5 + lx * side * 3.4 + p.vx * .3; tz = p.z + fz * 5 + lz * side * 3.4 + p.vz * .3; want = T.vmax + 8; }      // draw level and squeeze
+    if (ps < 13 && d < 34) want = Math.max(0, ps + (d - c.F.gap) * 1.5);          // box a slow car in rather than bulldoze it
+    if (c.role === 'lead' && ps > 12) {                                         // interceptor: pass you, pull in front, then use the spikes
+      const along = (c.x - p.x) * fx_ + (c.z - p.z) * fz, side = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 1 : -1;
+      if (Pw?.kind === 'spikes') { const ax = Math.sin(Pw.aim), az = Math.cos(Pw.aim), k = (c.x - Pw.x) * ax + (c.z - Pw.z) * az + 24; tx = Pw.x + ax * k; tz = Pw.z + az * k; want = ps + clamp((25 - along) * .9, -9, 9); c.boost = want > c.P.vmax; }      // the warning is on: it holds its line, so you can leave it
+      else if (along < 13) { tx = p.x + fx_ * (along + 22) + lx * side * 4.4; tz = p.z + fz * (along + 22) + lz * side * 4.4; want = ps + 22; c.boost = true; } else { tx = p.x + fx_ * (along + 24); tz = p.z + fz * (along + 24); want = ps + clamp((25 - along) * .9, -9, 9); c.boost = want > c.P.vmax; }
+    }
+    else if (c.role === 'side' && ps > 14 && d < 40) { const side = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 1 : -1; tx = p.x + fx_ * 5 + lx * side * 3.4 + p.vx * .3; tz = p.z + fz * 5 + lz * side * 3.4 + p.vz * .3; want = top + 8; }      // draw level and squeeze
     else if (d > 16) { const o = ((c.i % 3) - 1) * 2.6; tx += lx * o; tz += lz * o; }
-    else if (c.pit && ps > 14) { const side = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 1 : -1; tx = p.x - fx_ * 1.5 + lx * side * .4 + p.vx * .16; tz = p.z - fz * 1.5 + lz * side * .4 + p.vz * .16; want = T.vmax + 10; }
+    else if (c.pit && ps > 14) { const side = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 1 : -1; tx = p.x - fx_ * 1.5 + lx * side * .4 + p.vx * .16; tz = p.z - fz * 1.5 + lz * side * .4 + p.vz * .16; want = top + 10; }
     c.node = null; c.prev = null;
   } else {
     const F = cutting ? world.field2 : world.field, N = world.nodes; if (c.cutting !== cutting) { c.cutting = cutting; c.next = null; } c.reT = (c.reT || 0) - dt;
@@ -1366,6 +1411,7 @@ function think(c, dt) {
     if (bend > .5) want = Math.min(want, 20 + Math.max(0, q - 14) * .85); if (c.node.kind === 'alley' || c.prev?.kind === 'alley') want = Math.min(want, 26); if (game.pursuit !== 'hot') want = Math.min(want, calm ? 15 : 46);
     if (cutting && F[c.node.id] < 1 && q < 16) { want = police.corkT > 0 || d < 70 && Math.hypot(p.vx, p.vz) > 12 ? 0 : want; }                 // hold the spot in front of you
   }
+  if (c.tired > 0) want = Math.min(want, 9);                                    // spent after a charge
   if (direct && d < 45 && Math.cos(c.h - p.h) < -.5 && c.f > 10 && Math.abs(p.f) > 12) want = Math.min(want, 12);      // nobody wins a head-on, so they brake and block instead
   if (direct && c.hang < 5 && lesson('breaker') && Math.hypot(p.vx, p.vz) > 8) for (const b of world.breakers) if (b.alive && Math.hypot(b.x - p.x, b.z - p.z) < b.R && Math.hypot(b.x - c.x, b.z - c.z) < b.R + 26) { c.hang += dt; want = Math.min(want, Math.hypot(b.x - c.x, b.z - c.z) < b.R + 6 ? 6 : 14); break; }
   if (!calm && lesson('emp') && p.emp < 2 && c.rank > 2 && d < CONFIG.emp.radius + 8) want = Math.min(want, Math.max(0, Math.abs(p.f) - 8));   // only the front cars stay in range of a pulse
@@ -1375,7 +1421,7 @@ function think(c, dt) {
   }
   // keep apart, and feel for walls
   let diff = wrap(Math.atan2(tx - c.x, tz - c.z) - c.h);
-  for (const o of police.list) if (o !== c && o.on) { const ex = o.x - c.x, ez = o.z - c.z, q = Math.hypot(ex, ez); const sep = !calm && lesson('emp') ? 13 : 7; if (q < sep) { const a = wrap(Math.atan2(ex, ez) - c.h); if (Math.abs(a) < 1.2) diff -= Math.sign(a || c.side) * (sep - q) * (sep > 7 ? .035 : .07); } }
+  for (const o of police.list) if (o !== c && o.on) { const ex = o.x - c.x, ez = o.z - c.z, q = Math.hypot(ex, ez); const sep = !calm && lesson('emp') ? 13 : c.F.heavy ? 9 : 7; if (q < sep) { const a = wrap(Math.atan2(ex, ez) - c.h); if (Math.abs(a) < 1.2) diff -= Math.sign(a || c.side) * (sep - q) * (sep > 7 ? .035 : .07); } }
   if (Math.abs(c.f) > 8) { const L = 5 + c.f * .28, w = s => blocked(c.x, c.z, c.x + Math.sin(c.h + s) * L, c.z + Math.cos(c.h + s) * L, c.y + 1), a = w(.32), b = w(-.32); if (a !== b) diff += a ? -.35 : .35; }
   if (REALMS[c.home].name === 'Emberfall' && c.grounded && !(direct && d < 34)) { const L = 8 + Math.abs(c.f) * .5; for (const k of [.5, 1]) for (const l of world.lava.at(c.x + Math.sin(c.h) * L * k, c.z + Math.cos(c.h) * L * k)) { const ex = l.x - c.x, ez = l.z - c.z, q = Math.hypot(ex, ez), a = wrap(Math.atan2(ex, ez) - c.h); if (q < l.r + L && Math.abs(a) < 1.2 && Math.abs(Math.sin(a)) * q < l.r + 3) { diff -= Math.sign(a || c.side) * .5; break; } } }      // they know their own lava, until they are right behind you
   I.steer = clamp(diff * 2.6, -1, 1); const ad = Math.abs(diff), v = c.f;
@@ -1385,17 +1431,20 @@ function think(c, dt) {
 }
 function assignRoles(dt) {                   // from heat 2 the chasers split up: one behind you, one beside you, the rest ahead of you
   const p = player, g = game, on = r => r.realm === g.here; if (!g.chase) return;
-  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = activeCops().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 ? 'side' : i > 1 && i % 2 === 0 ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } }
+  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = chasers().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 ? 'side' : i > 1 && i % 2 === 0 ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } if (forceOf(g.here).power === 'spikes' && met('spikes') && (police.powerT < 4 || police.power) && mission.mercy < .6) { const c = police.power?.c || l.find(c => c.sees && c.d < 70 && c.stun <= 0); if (c) c.role = 'lead'; } }
   if ((police.cutT -= dt) < 0) { police.cutT = .7; const v = Math.hypot(p.vx, p.vz); police.cut = police.corkT > 0 ? police.cork : g.pursuit === 'hot' && v > 10 ? nearestNode(p.x + p.vx * 3.6, p.z + p.vz * 3.6, 0, on) : null; if (police.cut) computeField(police.cut, world.field2, 700, on); }
 }
 function updatePolice(dt) {
   const p = player, g = game, T = HEAT[g.heat - 1], hot = g.pursuit === 'hot', on = n => n.realm === g.here, quiet = g.quiet > 0, track = g.chase && !quiet && (hot || g.unseen < CONFIG.trackTime * (1 - .7 * mission.mercy)), search = g.chase && !quiet && (hot || g.unseen < CONFIG.searchTime * (1 - .8 * mission.mercy));
   if ((police.fieldT -= dt) < 0) { police.fieldT = .35; if (track) { g.seenX = p.x; g.seenZ = p.z; g.seenY = p.y; } const n = nearestNode(g.seenX, g.seenZ, g.seenY, on); if (n) computeField(n, world.field, 1200, on); }
-  assignRoles(dt);
+  assignRoles(dt); updatePowers(dt);
   for (const c of police.list) if (c.on) think(c, dt);
   for (const c of police.list) if (c.on && !c.wreck) tyreFx(c, dt, false);
   if (g.state !== 'play') return;
-  if ((police.spawnT -= dt) < 0) { police.spawnT = search ? 1 : 2.5; const n = activeCops().length; if (search) { if (n < T.cops * (1 - .5 * mission.mercy)) spawnCop(); } else if (!g.chase && n < CONFIG.patrols) spawnCop(true); }
+  if ((police.spawnT -= dt) < 0) {
+    police.spawnT = search ? 1 : 2; const all = activeCops().length, n = chasers().length;
+    if (search && n < quota()) spawnCop(); else if (all - (g.chase ? n : 0) < (g.chase ? Math.round(CONFIG.chasePatrols * (1 - mission.mercy)) : CONFIG.patrols) && !quiet) spawnCop(true);
+  }
   if (hot && g.chase && T.block && (police.blockT -= dt) < 0) police.blockT = Math.hypot(p.vx, p.vz) > 18 && !police.list.some(c => c.on && c.mode === 'block' && !c.trap) && setRoadblock() ? T.block : 3;
 }
 function confine(c) {                        // the hard rule: no police car leaves its realm, not even as a wreck
@@ -1404,18 +1453,85 @@ function confine(c) {                        // the hard rule: no police car lea
   if (c.z < R.z0 + m) { c.z = R.z0 + m; c.vz = Math.max(0, c.vz); } else if (c.z > R.z1 - m) { c.z = R.z1 - m; c.vz = Math.min(0, c.vz); }
 }
 function drawPolice(now) {
-  let n = 0, near = null; const c0 = new THREE.Color();
+  let near = null; const c0 = new THREE.Color(), W = police.power?.phase === 'warn' ? police.power.c : null; for (const k in police.skins) police.skins[k].n = 0;
   for (const c of police.list) {
-    if (!c.on) continue; M4.compose(V3.set(c.x, c.visY, c.z), Q.setFromEuler(EU.set(c.gp, c.h, 0, 'YXZ')), ONE); M4b.makeRotationFromEuler(EU.set(c.pitch, 0, c.roll, 'XYZ')); M4c.multiplyMatrices(M4, M4b);
-    for (const m of police.body) m.setMatrixAt(n, M4c);
-    for (const w of police.wheels) { M4b.compose(w.off, Q.setFromEuler(EU.set(c.wheel, w.front ? c.steerVis : 0, 0, 'YXZ')), ONE).premultiply(M4); for (const m of w.m) m.setMatrixAt(n, M4b); }
-    const live = !c.wreck && c.stun <= 0, ph = (now * 7 + c.phase) % 2;                    // red and blue alternate, each with a double blink
-    police.lights.forEach((L, k) => { const on = live && (k ? ph > 1 : ph < 1) && (ph % 1) % .5 < .36; c0.copy(L.c).multiplyScalar(on ? 3.2 : live ? .16 : .05); for (const m of L.m) { m.setMatrixAt(n, M4c); m.setColorAt(n, c0); } });
-    if (live && (!near || c.d < near.d)) near = c; n++;
+    if (!c.on) continue; const K = police.skins[c.F.model], n = K.n++; M4.compose(V3.set(c.x, c.visY, c.z), Q.setFromEuler(EU.set(c.gp, c.h, 0, 'YXZ')), ONE); M4b.makeRotationFromEuler(EU.set(c.pitch, 0, c.roll, 'XYZ')); M4c.multiplyMatrices(M4, M4b);
+    for (const m of K.body) m.setMatrixAt(n, M4c);
+    for (const w of K.wheels) { M4b.compose(w.off, Q.setFromEuler(EU.set(c.wheel * .36 / c.F.wheel, w.front ? c.steerVis : 0, 0, 'YXZ')), ONE).premultiply(M4); for (const m of w.m) m.setMatrixAt(n, M4b); }
+    const live = !c.wreck && c.stun <= 0 && !c.patrol, ph = (now * 7 + c.phase) % 2;       // red and blue alternate, each with a double blink. Patrols drive with their lights off
+    K.lights.forEach((L, k) => { const on = live && (k ? ph > 1 : ph < 1) && (ph % 1) % .5 < .36; if (c === W) c0.setRGB(...(now * 9 % 1 < .5 ? [4, 2.2, .5] : [.2, .1, .02])); else c0.copy(L.c).multiplyScalar(on ? 3.2 : live ? .16 : .05); for (const m of L.m) { m.setMatrixAt(n, M4c); m.setColorAt(n, c0); } });
+    if (live && (!near || c.d < near.d)) near = c;
   }
   EU.order = 'XYZ';
-  for (const m of [...police.body, ...police.wheels.flatMap(w => w.m), ...police.lights.flatMap(l => l.m)]) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-  const f = near ? (now * 7 + near.phase) % 2 < 1 : 0; copLights.forEach((l, i) => { l.intensity = near && (i ? !f : f) ? 42 : 0; if (near) l.position.set(near.x, near.visY + 2.2, near.z); });
+  for (const K of new Set(Object.values(police.skins))) for (const m of K.all) { m.count = K.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  const f = near ? (now * 7 + near.phase) % 2 < 1 : 0; copLights.forEach((l, i) => { l.intensity = near && (i ? !f : f) ? 42 : 0; if (near) l.position.set(near.x, near.visY + (near.F.heavy ? 3.2 : 2.2), near.z); });
+  drawPowers(now);
+}
+
+/* =====================================================================
+   9b. POWERS  - one per police force, one at a time, always with a warning
+   police.power = { kind, c, phase: 'warn' | 'act', t, len } while a car is using one. The EMP, wrecking the car or leaving the realm stops it.
+   ===================================================================== */
+const met = k => !!(store.get('v2.met') & POWERS[k].bit);
+function endPower(cool = 1) { const q = police.power; if (!q) return; police.power = null; police.powerT = POWERS[q.kind].cool * cool * (1.25 - .08 * game.heat) * (1 + 1.5 * mission.mercy); }
+function updatePowers(dt) {
+  const g = game, p = player, kind = forceOf(g.here).power, q = police.power; police.backupT = Math.max(0, police.backupT - dt); updateStrips(dt);
+  if (q) {
+    const c = q.c, K = POWERS[q.kind], hit = c.wreck || c.stun > 0;
+    if (hit || !c.on || c.home !== g.here || !g.chase || g.quiet > 0 || g.state !== 'play') { if (hit && q.phase === 'warn' && g.state === 'play') { feed(q.kind === 'backup' ? 'Backup call stopped' : 'Stopped it in time', 'var(--green)', 250); } endPower(); return; }
+    q.t -= dt;
+    if (q.phase === 'warn') {
+      if (q.kind === 'backup') { q.lost = c.sees ? 0 : q.lost + dt; if (q.lost > .7) { feed('Backup call lost', 'var(--green)', 250); audio.chirp(1); endPower(.7); return; } if ((q.beep -= dt) < 0) { q.beep = .55; audio.tone('square', 1250, 1250, .06, .1); audio.tone('square', 940, 940, .06, .1, .09); } }
+      if (q.t <= 0) { q.phase = 'act'; q.t = q.len = K.act; { const T = clamp(c.d / 45, 0, .8); q.aim = Math.atan2(p.x + p.vx * T - c.x, p.z + p.vz * T - c.z); } if (q.kind === 'backup') callBackup(); else if (q.kind === 'spikes') dropStrip(c); if (!K.act) endPower(); }
+    } else if (q.t <= 0) { c.tired = 1.4; endPower(); }
+    return;
+  }
+  if (!kind || !g.chase || g.pursuit !== 'hot' || g.quiet > 0 || g.state !== 'play' || mission.mercy > .75) return; const K = POWERS[kind], l = chasers().filter(c => c.stun <= 0 && c.mode === 'chase');
+  if (!met(kind)) {                          // Juno explains it the first time you meet this force, once the radio is free
+    if (mission.lines <= 0 && g.time > 5 && l.some(c => c.sees && c.d < 90)) { store.set('v2.met', store.get('v2.met') | K.bit); say(K.first); police.powerT = 6; } return;
+  }
+  if ((police.powerT -= dt) > 0) return; const v = Math.hypot(p.vx, p.vz), off = c => Math.abs(wrap(Math.atan2(p.x - c.x, p.z - c.z) - c.h)), ahead = c => Math.abs(wrap(Math.atan2(c.x - p.x, c.z - p.z) - Math.atan2(p.vx, p.vz)));
+  const ok = { backup: c => c.sees && c.d < 100 && l.length < CONFIG.maxChasers && police.backupT <= 0, ram: c => c.sees && c.d > 13 && c.d < 52 && off(c) < .45 && Math.abs(c.y - p.y) < 1.5 && c.f > 4 && c.tired <= 0, spikes: c => v > 14 && c.d > 11 && c.d < 48 && ahead(c) < .42 && Math.abs((c.x - p.x) * Math.cos(p.h) - (c.z - p.z) * Math.sin(p.h)) < 1.6 && Math.cos(c.h - p.h) > .6 && c.grounded && Math.abs(c.y - p.y) < 1.5 }[kind];
+  const c = l.filter(ok).sort((a, b) => a.d - b.d)[0]; if (!c) return;
+  police.power = { kind, c, phase: 'warn', t: K.warn, len: K.warn, lost: 0, beep: 0, x: c.x, z: c.z, aim: c.h }; if (kind === 'spikes') { c.role = 'lead'; const a = Math.round(p.h / (Math.PI / 2)) * Math.PI / 2; police.power.aim = Math.abs(wrap(a - p.h)) < .35 ? a : p.h; } if (kind === 'ram') { audio.tone('sawtooth', 185, 175, .75, .4); audio.tone('sawtooth', 233, 221, .75, .32); } else if (kind === 'spikes') for (let i = 0; i < 4; i++) audio.tone('square', 1500, 1100, .07, .16, i * .14);
+}
+function callBackup() {
+  const K = POWERS.backup; police.backup = K.units; police.backupT = K.time; for (let i = 0; i < K.units && chasers().length < quota(); i++) spawnCop(); feed('Backup is on the way', 'var(--red)'); audio.chirp(0);
+}
+const ramming = c => police.power?.c === c && police.power.kind === 'ram' && police.power.phase === 'act';
+function ramHit(c) {                         // a charge that lands: extra damage and a hard shove
+  if (!ramming(c)) return 0; const h = c.h, k = 1 - .5 * mission.mercy; player.vx += Math.sin(h) * 7 * k; player.vz += Math.cos(h) * 7 * k; player.spin += (Math.random() < .5 ? -1 : 1) * 1.3 * k; shake(.7); feed('Rammed', 'var(--red)'); c.tired = 2; endPower(); return POWERS.ram.damage * k;
+}
+function ramMiss(c, imp) {                   // a charge that ends in a wall: it hurts and stuns the truck
+  if (!ramming(c) || imp < 8) return false; endPower(); c.stun = 2.6; c.health -= 34; audio.crash(.6); sparks(c.x + Math.sin(c.h) * 3, c.y + .9, c.z + Math.cos(c.h) * 3, 26, 11); if (c.health <= 0) wreckCop(c, 'Truck hit the wall'); else feed('It missed you', 'var(--green)', 200); return true;
+}
+function dropStrip(c) {
+  const K = POWERS.spikes, sh = Math.sin(c.h), ch = Math.cos(c.h), x = c.x - sh * 3.4, z = c.z - ch * 3.4; if (police.strips.length >= 3) police.strips.shift();
+  police.strips.push({ x, z, y: groundAt(x, z, c.y + .5), h: c.h, t: K.life, used: false }); c.tired = 0; audio.burst('bandpass', 5200, 2600, .3, .4, 3);
+}
+function updateStrips(dt) {
+  const p = player, K = POWERS.spikes; if (p.flat > 0) { p.flat = Math.max(0, p.flat - dt); if (p.grounded && Math.abs(p.f) > 6 && Math.random() < dt * 40) { const o = Math.random() < .5 ? .85 : -.85; sparks(p.x - Math.sin(p.h) * 1.4 + Math.cos(p.h) * o, p.y + .1, p.z - Math.cos(p.h) * 1.4 - Math.sin(p.h) * o, 2, 4, 1, .7, .3); } if (p.flat === 0) feed('Tyres are good again', 'var(--green)'); }
+  for (let i = police.strips.length - 1; i >= 0; i--) {
+    const s = police.strips[i]; if ((s.t -= dt) <= 0) { police.strips.splice(i, 1); continue; } if (s.used || game.state !== 'play' || !p.grounded && p.y > s.y + .5 || Math.abs(p.y - s.y) > 1) continue;
+    const dx = p.x - s.x, dz = p.z - s.z, sh = Math.sin(s.h), ch = Math.cos(s.h), side = Math.abs(dx * ch - dz * sh), along = Math.abs(dx * sh + dz * ch); if (along > 2 || side > K.half + .8) continue;
+    s.used = true; s.t = Math.min(s.t, 1.2); p.flat = K.flat * (1 - .5 * mission.mercy); p.spin += (Math.random() < .5 ? -1 : 1) * .8; hurt(3); shake(.35); audio.burst('highpass', 1800, 500, .7, .5); feed('Tyres punctured', 'var(--red)');
+  }
+}
+function buildPowerFx() {
+  const K = POWERS.spikes, g = [], add = (geo, c) => g.push({ geo, matrix: new THREE.Matrix4(), tint: new THREE.Color(...c) });
+  add(new THREE.BoxGeometry(K.half * 2, .05, .62).translate(0, .06, 0), [.05, .05, .06]); for (const z of [-.33, .33]) add(new THREE.BoxGeometry(K.half * 2, .07, .07).translate(0, .08, z), [1, .12, .06]);
+  for (let i = 0; i < 22; i++) for (const z of [-.15, .15]) add(new THREE.ConeGeometry(.055, .3, 4).translate(-K.half + .15 + i * (K.half * 2 - .3) / 21, .23, z), [.95, .96, 1]);
+  fx.strips = new THREE.InstancedMesh(mergeParts(g), new THREE.MeshBasicMaterial({ vertexColors: true }), 3); fx.strips.frustumCulled = false; fx.strips.count = 0; scene.add(fx.strips);
+  fx.mark = new THREE.Mesh(new THREE.ConeGeometry(.55, .95, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xff3a2c, fog: false, toneMapped: false })); fx.mark.visible = false; scene.add(fx.mark);      // hovers over the car that is about to use its power
+}
+function drawPowers(now) {
+  const S = police.strips, q = police.power; S.forEach((s, i) => fx.strips.setMatrixAt(i, setMat(M4, s.x, s.y, s.z, s.h, Math.min(1, s.t * 1.5), 1, Math.min(1, s.t * 1.5)))); fx.strips.count = S.length; fx.strips.instanceMatrix.needsUpdate = true;
+  fx.mark.visible = !!q && game.state === 'play'; if (q) { fx.mark.position.set(q.c.x, q.c.visY + (q.c.F.heavy ? 4 : 2.7) + Math.sin(now * 12) * .15, q.c.z); fx.mark.rotation.y = now * 4; }
+}
+function updateWarning() {                   // the banner under the heat stars: who, what to do, how long you have
+  const q = police.power, p = player, on = q || p.flat > 0; if (hud.warn !== !!on) { hud.warn = !!on; $('warn').hidden = !on; } if (!on) return;
+  const K = q && POWERS[q.kind]; hud.set('warnT', q ? K.title : 'Tyres punctured'); hud.set('warnS', q ? K.tip : 'Less grip and speed'); hud.bar('warnBar', q ? q.t / q.len : p.flat / POWERS.spikes.flat);
+  $('warnArrow').style.visibility = q ? 'visible' : 'hidden'; if (q) $('warnArrow').style.transform = `rotate(${(-wrap(Math.atan2(q.c.x - p.x, q.c.z - p.z) - cam.h)).toFixed(3)}rad)`;
 }
 
 /* ---- pursuit breakers ---- */
@@ -1466,7 +1582,7 @@ function feed(text, color = 'var(--text)', pts = 0) { if (game.state !== 'play')
 function updateHud() {
   const p = player, g = game; hud.set('mph', String(Math.round(Math.abs(p.f) * 2.237))); hud.set('gear', String(p.gear || 1)); hud.bar('barN', p.nitro); hud.set('txtN', Math.round(p.nitro * 100) + '%');
   hud.bar('barE', 1 - p.emp / CONFIG.emp.cooldown); hud.set('txtE', p.emp > 0 ? Math.ceil(p.emp) + ' s' : 'Ready'); $('rowE').classList.toggle('ready', p.emp <= 0); hud.bar('barH', p.health / 100); hud.set('txtH', Math.ceil(p.health) + '%'); $('rowH').classList.toggle('low', p.health < 30);
-  updateMissionHud(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', REALMS[realm.i]?.name || '');
+  updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', REALMS[realm.i]?.name || '');
   if (hud.heat !== g.heat) { [...$('stars').children].forEach((s, i) => { s.classList.toggle('on', i < g.heat); if (i === g.heat - 1) { s.classList.add('new'); setTimeout(() => s.classList.remove('new'), 350); } }); hud.heat = g.heat; }
   const bust = g.bust > .15, lock = !unlocked(g.here) && !g.chase, quiet = g.chase && g.quiet > 0, S = bust ? 'hot' : quiet ? 'cool' : lock ? 'lock' : g.pursuit === 'free' ? 'free' : g.pursuit === 'cool' ? 'cool' : 'hot'; if (hud.s !== S) { $('top').dataset.s = S; hud.s = S; }
   hud.set('status', bust ? 'BUSTED?' : quiet ? 'OVER THE BORDER' : lock ? 'LOCKED REALM' : { hot: 'PURSUIT', cool: 'COOLING DOWN', free: 'NOT WANTED' }[g.pursuit]);
@@ -1492,7 +1608,7 @@ function drawAtlas() {                     // full world map, north up; the chas
     if (sub) { g.font = '600 50px "Barlow Condensed", "Arial Narrow", sans-serif'; g.strokeText(sub, x, z + 78); g.fillStyle = !open ? '#f7b516' : n ? '#ff4a3d' : '#3ddc84'; g.fillText(sub, x, z + 78); } });
   g.strokeStyle = '#c9a5ff'; g.lineWidth = 5; g.setLineDash([22, 16]); g.beginPath(); for (const b of CONFIG.borders) { g.moveTo(b, -EDGE); g.lineTo(b, CONFIG.dockZ); g.moveTo(-EDGE, b); g.lineTo(EDGE, b); } g.stroke(); g.setLineDash([]);
   for (const b of world.breakers) if (b.alive) { g.fillStyle = '#ff7a2e'; g.save(); g.translate(b.x, b.z); g.rotate(Math.PI / 4); g.fillRect(-9, -9, 18, 18); g.restore(); }
-  for (const o of police.list) if (o.on && !o.wreck) { g.fillStyle = o.i % 2 ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(o.x, o.z, 13, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); }
+  for (const o of police.list) if (o.on && !o.wreck) { g.fillStyle = o.patrol ? '#5b9bff' : '#ff4a3d'; g.beginPath(); g.arc(o.x, o.z, 13, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); }
   if (game.safe && (!mission.cur || mission.S.type === 'safe')) { g.beginPath(); g.arc(game.safe.x, game.safe.z, 24, 0, 7); g.lineWidth = 9; g.strokeStyle = '#3ddc84'; if (game.pursuit === 'free') { g.fillStyle = '#3ddc84'; g.fill(); } g.stroke(); }
   drawMarks(g, 26); g.translate(player.x, player.z); g.rotate(Math.PI - player.h); g.fillStyle = '#f7b516'; g.strokeStyle = '#15161a'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -38); g.lineTo(26, 28); g.lineTo(0, 14); g.lineTo(-26, 28); g.closePath(); g.stroke(); g.fill();
 }
@@ -1501,8 +1617,9 @@ function drawRadar(now) {
   const c = $('radar'), px = Math.round(c.clientWidth * Math.min(devicePixelRatio, 2)); if (!px) return; if (c.width !== px) c.width = c.height = px; const g = c.getContext('2d'), R = px / 2, range = 150, s = R / range, p = player;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#17323b'; g.fillRect(0, 0, px, px); g.translate(R, R); g.rotate(p.h + Math.PI); g.scale(s, s); g.translate(-p.x, -p.z); g.drawImage(radar.cv, -EDGE, -EDGE, radar.cv.width / radar.k, radar.cv.height / radar.k); drawRoute(g, 6);
   for (const b of world.breakers) if (b.alive) { g.fillStyle = '#ff7a2e'; g.save(); g.translate(b.x, b.z); g.rotate(-p.h - Math.PI + Math.PI / 4); g.fillRect(-4.5, -4.5, 9, 9); g.restore(); }
-  const fl = now * 4 % 1 < .5;
-  for (const q of police.list) if (q.on && !q.wreck) { if (q.stun <= 0 && q.mode !== 'block') { const a = Math.PI / 2 - q.h; g.fillStyle = q.sees ? 'rgba(255,74,61,.26)' : 'rgba(91,155,255,.18)'; g.beginPath(); g.moveTo(q.x, q.z); g.arc(q.x, q.z, 62, a - .6, a + .6); g.fill(); } g.fillStyle = q.stun > 0 ? '#9aa0aa' : (q.i % 2 ? fl : !fl) ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(q.x, q.z, 5.5, 0, 7); g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.stroke(); }
+  const fl = now * 4 % 1 < .5; g.strokeStyle = '#ff4a3d'; g.lineWidth = 3; for (const q of police.strips) { const a = Math.cos(q.h) * 5, b = -Math.sin(q.h) * 5; g.beginPath(); g.moveTo(q.x - a, q.z - b); g.lineTo(q.x + a, q.z + b); g.stroke(); }
+  if (police.power) { const c = police.power.c; g.beginPath(); g.arc(c.x, c.z, 9 + now * 3 % 1 * 9, 0, 7); g.stroke(); }
+  for (const q of police.list) if (q.on && !q.wreck) { if (q.stun <= 0 && q.mode !== 'block') { const a = Math.PI / 2 - q.h; g.fillStyle = q.sees ? 'rgba(255,74,61,.26)' : 'rgba(91,155,255,.18)'; g.beginPath(); g.moveTo(q.x, q.z); g.arc(q.x, q.z, 62, a - .6, a + .6); g.fill(); } g.fillStyle = q.stun > 0 ? '#9aa0aa' : !q.patrol && (q.i % 2 ? fl : !fl) ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(q.x, q.z, 5.5, 0, 7); g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.stroke(); }
   if (game.safe && (!mission.cur || mission.S.type === 'safe')) { let dx = game.safe.x - p.x, dz = game.safe.z - p.z; const d = Math.hypot(dx, dz), m = range - 13; if (d > m) { dx *= m / d; dz *= m / d; } const on = game.pursuit === 'free'; g.beginPath(); g.arc(p.x + dx, p.z + dz, on ? 9 + Math.sin(now * 6) * 1.5 : 7, 0, 7); g.lineWidth = 3; g.strokeStyle = '#3ddc84'; if (on) { g.fillStyle = '#3ddc84'; g.fill(); } else g.stroke(); }
   drawMarks(g, 8, range - 12); g.setTransform(s, 0, 0, s, R, R); g.fillStyle = '#fff'; g.strokeStyle = '#15161a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8); g.lineTo(0, 4); g.lineTo(-7.5, 8); g.closePath(); g.stroke(); g.fill();
 }
@@ -1521,10 +1638,10 @@ function pickSafehouse(fixed = false) {      // always in a realm that is open t
 }
 function resetRun() {
   Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false }); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
-  Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, boost: false, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
+  Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
   for (const c of police.list) c.on = false; for (const p of props.active) if (p.spare) { p.hit = false; p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); } else restoreProp(p); props.active.length = 0; for (const p of props.spare) if (!p.free) { p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); }
   for (const b of world.breakers) if (!b.alive) { b.alive = true; drawBreaker(b); }
-  Object.assign(police, { spawnT: 2, blockT: 14, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, corkT: 0, cut: null }); game.here = realmIndex(player.x, player.z); pickSafehouse(); fx.safe.visible = false; resetMissions(); cam.snap = true; cam.trauma = 0; setSky(.3); const R = realmAt(player.x, player.z); realm.c.setHex(R.haze); realm.k = R.k;
+  Object.assign(police, { spawnT: 2, blockT: 14, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, corkT: 0, cut: null, power: null, powerT: 7, backup: 0, backupT: 0, strips: [] }); game.here = realmIndex(player.x, player.z); pickSafehouse(); fx.safe.visible = false; resetMissions(); cam.snap = true; cam.trauma = 0; setSky(.3); const R = realmAt(player.x, player.z); realm.c.setHex(R.haze); realm.k = R.k;
 }
 function placeAt(n) { Object.assign(player, { x: n.x - 3, z: n.z + 4, y: 0, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, drift: 0, grounded: true, surf: null, skid: [null, null] }); game.here = realmIndex(n.x, n.z); const R = REALMS[game.here]; realm.c.setHex(R.haze); realm.k = R.k; cam.snap = true; }
 function startRun(M = null) {                 // M: jump straight into that mission
@@ -1547,7 +1664,7 @@ function updatePursuit(dt) {
     g.unseen += dt; if (g.unseen > .8) g.pursuit = 'cool'; if (!unlocked(g.here) && g.visit <= 0) g.unseen = Math.min(g.unseen, CONFIG.coolTime - .5);              // out of time in a locked realm: no hiding here
     if (g.unseen >= CONFIG.coolTime) { g.pursuit = 'free'; endChase(); if (!mission.cur) { if (!g.safe || !unlocked(realmIndex(g.safe.x, g.safe.z))) pickSafehouse(); feed('Lost them. Get to the safehouse', 'var(--green)'); audio.star(); } else if (mission.S.type !== 'lose') feed('Lost them', 'var(--green)'); }
   }
-  if (g.pursuit === 'hot') { g.heatT += dt; g.score += 10 * g.heat * dt; const h = HEAT.filter(l => g.heatT >= l.at).length; if (h > g.heat) { g.heat = h; g.maxHeat = Math.max(g.maxHeat, h); feed(`Heat ${h}`, 'var(--gold)'); audio.star(); for (const c of police.list) if (c.on) { c.P.vmax = HEAT[h - 1].vmax; c.P.accel = HEAT[h - 1].accel; } } }
+  if (g.pursuit === 'hot') { g.heatT += dt; g.score += 10 * g.heat * dt; const h = HEAT.filter(l => g.heatT >= l.at).length; if (h > g.heat) { g.heat = h; g.maxHeat = Math.max(g.maxHeat, h); feed(`Heat ${h}`, 'var(--gold)'); audio.star(); for (const c of police.list) if (c.on) tune(c, HEAT[h - 1]); } }
   const boxed = Math.hypot(p.vx, p.vz) < 4 && police.list.some(c => c.on && !c.wreck && c.stun <= 0 && c.home === g.here && Math.abs(c.y - p.y) < 3 && Math.hypot(c.x - p.x, c.z - p.z) < CONFIG.bustRadius) && !!g.chase;
   g.bust = boxed ? g.bust + dt : Math.max(0, g.bust - dt * 1.5); if (g.bust >= CONFIG.bustTime) endGame(false, 'The police boxed you in.', true);
   if (g.pursuit === 'free' && !mission.cur && Math.hypot(g.safe.x - p.x, g.safe.z - p.z) < 8) endGame(true, 'Score banked. The city has already put out another call.');
@@ -1571,8 +1688,8 @@ const MISSIONS = [
     { type: 'goto', realm: HARBOR, pace: 23, text: 'Deliver the parcel', say: 'Got it? Good. The buyer is not patient.' }] },
   { title: 'Low Tide', realm: HARBOR, reward: 1200, brief: 'Jump three dock channels, heading west.', steps: [
     { type: 'jumps', n: 3, time: 120, ease: .3, text: 'Jump the dock channels', say: 'Three channels, three ramps, all pointing west. Hit each one above seventy and do not lift.' }] },
-  { title: 'Wrecking Crew', realm: SCRAP, reward: 1600, brief: 'Take five police cars off the road.', steps: [
-    { type: 'wreck', n: 5, time: 170, heat: 2, text: 'Wreck police cars', say: 'They have been leaning on my people. Lean back. Ramming, traps, tankers, I do not mind how.' }] },
+  { title: 'Wrecking Crew', realm: SCRAP, reward: 1600, brief: 'Take four armoured trucks off the road.', steps: [
+    { type: 'wreck', n: 4, time: 170, heat: 2, ease: .5, text: 'Wreck police trucks', say: 'Those trucks have been leaning on my people. Do not out-muscle them. Make them charge, turn away, and let a wall do the work.' }] },
   { title: 'Heavy Load', realm: SCRAP, reward: 1800, brief: 'Bring a fragile engine past the police in one piece.', steps: [
     { type: 'goto', realm: SCRAP, text: 'Collect the engine', say: 'There is an engine in this heap worth more than your car. Go and get it.' },
     { type: 'goto', realm: SCRAP, pace: 21, cargo: true, heat: 2, text: 'Deliver the engine', say: 'It is strapped down. Mostly. Keep it off the walls.' }] },
@@ -1583,7 +1700,7 @@ const MISSIONS = [
   { title: 'Dune Run', realm: DUNE, reward: 2600, brief: 'Ten rings over loose sand, and faster this time.', steps: [
     { type: 'rings', n: 10, pace: 22, heat: 2, text: 'Drive through the rings', say: 'Ten rings, less time, no grip. Enjoy the view.' }] },
   { title: 'Buried Parts', realm: DUNE, reward: 2900, brief: 'Find five parts in the sand before time runs out.', steps: [
-    { type: 'collect', n: 5, time: 110, heat: 2, text: 'Find the buried parts', say: 'A convoy lost five crates out here. Finders keepers, if you are quick.' }] },
+    { type: 'collect', n: 5, time: 110, heat: 2, ease: .2, text: 'Find the buried parts', say: 'A convoy lost five crates out here. Finders keepers, if you are quick.' }] },
   { title: 'Ember Stones', realm: EMBER, reward: 3200, brief: 'Six stones lie among the lava. Bring them all.', steps: [
     { type: 'collect', n: 6, time: 120, heat: 2, text: 'Collect the ember stones', say: 'Six stones. They hold this patch of the world together, so naturally we are stealing them.' }] },
   { title: 'Playing with Fire', realm: EMBER, reward: 3500, brief: 'Lure three police cars into the lava.', steps: [
@@ -1598,7 +1715,7 @@ const MISSIONS = [
   { title: 'Blackout', realm: NEON, reward: 5000, brief: 'Knock out four power stations with your EMP.', steps: [
     { type: 'stations', n: 4, time: 160, heat: 3, ease: .3, text: 'EMP the power stations', say: 'Four stations keep this place glowing. I have overcharged your EMP. Get close, press E, keep moving.' }] },
   { title: 'Last Stand', realm: MAW, reward: 5500, brief: 'Keep every patrol busy in Greenmaw for 60 seconds.', steps: [
-    { type: 'survive', time: 60, heat: 3, text: 'Stay alive', say: 'I need every patrol looking at you while my crew gets near the Citadel. Sixty seconds.' }] },
+    { type: 'survive', time: 60, heat: 3, ease: .3, text: 'Stay alive', say: 'I need every patrol looking at you while my crew gets near the Citadel. Sixty seconds.' }] },
   { title: 'Temple Run', realm: MAW, reward: 6000, brief: 'Take a relic from four temples.', steps: [
     { type: 'collect', n: 4, time: 130, heat: 3, from: 'temples', text: 'Take the temple relics', say: 'Four temples, four relics. They open the seals under the spire, so do not drop them.' }] },
   { title: 'Mind the Gap', realm: CITADEL, reward: 6500, brief: 'Jump the broken highway, then vanish.', steps: [
@@ -1791,8 +1908,8 @@ let last = 0, hudT = 0, envT = 0;
 function simulate(raw) {
   const g = game; g.slow = Math.max(0, g.slow - raw); g.timeScale = damp(g.timeScale, g.slow > 0 ? .22 : 1, g.slow > 0 ? 14 : 5, raw); const dt = raw * g.timeScale;
   readInput(dt); updateBorders(dt); if (g.state === 'play') updatePursuit(dt); updatePolice(dt);
-  const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n, cars = police.list;
-  for (let s = 0; s < n; s++) { stepVehicle(player, CONFIG.player, h); for (const c of cars) if (c.on) { stepVehicle(c, c.P, h); collideCars(player, c); } for (let i = 0; i < POOL; i++) if (cars[i].on) for (let j = i + 1; j < POOL; j++) if (cars[j].on) collideCars(cars[i], cars[j]); for (const c of cars) if (c.on) confine(c); }
+  const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n, cars = police.list, tyres = player.flat > 0 ? flatTyres() : CONFIG.player;
+  for (let s = 0; s < n; s++) { stepVehicle(player, tyres, h); for (const c of cars) if (c.on) { stepVehicle(c, c.P, h); collideCars(player, c); } for (let i = 0; i < POOL; i++) if (cars[i].on) for (let j = i + 1; j < POOL; j++) if (cars[j].on) collideCars(cars[i], cars[j]); for (const c of cars) if (c.on) confine(c); }
   updatePlayer(dt); updateRealm(dt); updateMission(dt); updateBreakers(dt); updateProps(dt); return dt;
 }
 function frame(t) {
@@ -1825,7 +1942,7 @@ async function boot() {
   quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildPlayer(); buildPolice(); buildRadar(); law.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
   game.state = 'menu'; updateCamera(0, 0, 0); renderer.compile(scene, camera); bar(1); await rest(); show('menu');
   if (assets.failed.length) { const local = location.protocol === 'file:'; $('toast').textContent = `Could not load ${assets.failed.join(', ')}. Using simple built-in models instead.${local ? ' Run a local server from this folder to see the real ones.' : ''}`; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 9000); }
-  window.lastExit = { law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
+  window.lastExit = { FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); $('loadMsg').textContent = 'The game could not start. Check that WebGL is enabled and you are online, then reload.'; });

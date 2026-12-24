@@ -9,7 +9,7 @@ import draco3d from 'draco3dgltf';
 import { build } from 'esbuild';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const models = { player: 'player_car', police: 'police_car', props: 'city_props', realms: 'realms' };
+const models = { player: 'player_car', police: 'police_car', harbor: 'police_harbor', scrap: 'police_scrap', metro: 'police_metro', props: 'city_props', realms: 'realms' };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
 

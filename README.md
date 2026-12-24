@@ -37,6 +37,17 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 
 - **Borders:** police never leave their realm. Your first crossing in a chase gives you 5 quiet seconds and one
   heat level less. Crossing again in the same chase gives you nothing.
+- **Police powers:** three realms have their own vehicle, each with one power. A red banner warns you first, only one
+  car uses its power at a time, and your EMP stops any of them during the warning.
+
+  | Realm | Vehicle | Power | How to beat it |
+  |---|---|---|---|
+  | Harbor City | Patrol cruiser | Calls two more cars | Break its line of sight before the call ends |
+  | The Scrapyard | Armoured truck | Rams at full speed | Turn hard, and let it hit a wall |
+  | Old Metro | Interceptor | Drops spike strips in front of you | Swerve or jump |
+
+- **Patrols:** police without flashing lights are only on patrol. They join the chase if they see you and there is room.
+  At most ten cars chase you at once.
 - **Unlocking:** finishing a realm's missions opens the next realm. All locked realms share 30 seconds of free
   visiting time, and hitting something there ends it.
 - **Memory:** wrecking three or more police cars in one chase raises that realm's grudge. Calm chases lower it.
@@ -59,7 +70,8 @@ If a model fails to load, the game falls back to simple built-in shapes.
 ## Changing the game
 
 Most settings sit at the top of the script in `index.html`: `CONFIG` (car handling, nitro, EMP), `HEAT`
-(police levels) and `REALMS`. Missions are entries in the `MISSIONS` list in section 13.
+(police levels), `FORCES` (police vehicles), `POWERS` and `REALMS`. To give a realm its own police, add an entry to
+`FORCES`, a model to `MODELS`, and `force` to the realm. Missions are entries in the `MISSIONS` list in section 13.
 
 After editing `index.html` or a model, rebuild the offline file:
 
