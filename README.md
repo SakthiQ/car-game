@@ -82,6 +82,7 @@ To regenerate the models, run the scripts in Blender, or without it:
 ```
 pip install bpy
 python blender/build_assets.py
+python blender/build_police.py
 python blender/build_realms.py
 npm run compress
 ```
