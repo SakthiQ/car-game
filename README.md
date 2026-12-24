@@ -8,7 +8,7 @@ their own realms, remember you and learn your habits.
 
 **Online:** https://car-game-ten-gamma.vercel.app
 
-**Quickest:** download `car-game-standalone.html` and open it in Chrome or Edge.
+**Offline:** download `car-game-offline.html` and open it in Chrome or Edge. It needs no internet and no server.
 
 **From this repo:** run a local server in this folder, then open http://localhost:8000
 
@@ -50,9 +50,9 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `index.html` | The whole game: world, physics, police, missions, audio and HUD in numbered sections |
 | `models/` | Draco-compressed `.glb` models |
 | `blender/` | Python scripts that generate every model in Blender |
-| `tools/` | Model compression and the standalone build |
+| `tools/` | Model compression and the offline build |
 | `tests/` | Scripted drivers that check the rules, the borders and every mission |
-| `car-game-standalone.html` | Generated file with the models embedded. Do not edit it by hand |
+| `car-game-offline.html` | Generated file with the models embedded. Do not edit it by hand |
 
 If a model fails to load, the game falls back to simple built-in shapes.
 
@@ -61,11 +61,11 @@ If a model fails to load, the game falls back to simple built-in shapes.
 Most settings sit at the top of the script in `index.html`: `CONFIG` (car handling, nitro, EMP), `HEAT`
 (police levels) and `REALMS`. Missions are entries in the `MISSIONS` list in section 13.
 
-After editing `index.html` or a model, rebuild the standalone file:
+After editing `index.html` or a model, rebuild the offline file:
 
 ```
 npm install
-npm run standalone
+npm run offline
 ```
 
 To run the tests, set `CHROME` to your Chrome program first:
