@@ -6,7 +6,7 @@ their own realms, remember you and learn your habits.
 
 ## Play
 
-**Online:** https://car-game-sakthi.vercel.app
+**Online:** https://car-game-ten-gamma.vercel.app
 
 **Quickest:** download `car-game-standalone.html` and open it in Chrome or Edge.
 
