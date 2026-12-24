@@ -155,7 +155,7 @@ p.touch{display:none}
     <li><kbd>Tab</kbd> World map</li><li><kbd>R</kbd> Reset car</li>
     <li><kbd>T</kbd> Retry mission</li><li><kbd>P</kbd> Pause, <kbd>M</kbd> mute</li>
   </ul>
-  <a class="offline" href="car-game-offline.html" download>Download the offline version (3 MB)</a></div>
+  <a class="offline" href="car-game-offline.html" download>Download the offline version (4 MB)</a></div>
 </section>
 
 <section class="screen" id="pause" hidden><div><h2>Paused</h2>
@@ -1717,10 +1717,10 @@ const MISSIONS = [
   { title: 'Last Stand', realm: MAW, reward: 5500, brief: 'Keep every patrol busy in Greenmaw for 60 seconds.', steps: [
     { type: 'survive', time: 60, heat: 3, ease: .3, text: 'Stay alive', say: 'I need every patrol looking at you while my crew gets near the Citadel. Sixty seconds.' }] },
   { title: 'Temple Run', realm: MAW, reward: 6000, brief: 'Take a relic from four temples.', steps: [
-    { type: 'collect', n: 4, time: 130, heat: 3, from: 'temples', text: 'Take the temple relics', say: 'Four temples, four relics. They open the seals under the spire, so do not drop them.' }] },
+    { type: 'collect', n: 4, time: 130, heat: 3, ease: .2, from: 'temples', text: 'Take the temple relics', say: 'Four temples, four relics. They open the seals under the spire, so do not drop them.' }] },
   { title: 'Mind the Gap', realm: CITADEL, reward: 6500, brief: 'Jump the broken highway, then vanish.', steps: [
-    { type: 'gap', heat: 3, text: 'Jump the broken highway', say: 'There is a side ramp up to the highway. The span is out, so hit it at over ninety and you will fly.' },
-    { type: 'lose', ease: .4, text: 'Lose the police', say: 'Beautiful. Now disappear.' }] },
+    { type: 'gap', heat: 3, ease: .2, text: 'Jump the broken highway', say: 'There is a side ramp up to the highway. The span is out, so hit it at over ninety and you will fly.' },
+    { type: 'lose', ease: .55, text: 'Lose the police', say: 'Beautiful. Now disappear.' }] },
   { title: 'Four Seals', realm: CITADEL, reward: 7000, brief: 'Break the seal on each leg of the spire.', steps: [
     { type: 'collect', n: 4, time: 130, heat: 3, ease: .35, from: 'seals', text: 'Break the seals', say: 'One seal on each leg of the spire. Drive through them. He will notice.' }] },
   { title: 'The Crown Job', realm: CITADEL, reward: 12000, brief: 'Take the crown from under the Citadel and get out alive.', steps: [
