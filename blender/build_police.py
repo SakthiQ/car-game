@@ -1,6 +1,7 @@
 """
-CAR GAME - one police vehicle per realm. Writes ../models/police_harbor.glb, police_scrap.glb, police_metro.glb
-    python blender/build_police.py [harbor|scrap|metro ...]
+CAR GAME - one police vehicle per realm. Writes ../models/police_<name>.glb
+    python blender/build_police.py [harbor|scrap|metro|dune|ember|frost|neon|maw|citadel ...]
+    then: npm run compress
 Each file has the same part names as police_car.glb (Body, Details, Wheel_FL/FR/RL/RR, Light_Red, Light_Blue),
 so the game can draw any of them the same way. Original designs, no real makes or brands.
 """
@@ -320,6 +321,357 @@ def metro():
     export("police_metro.glb")
 
 
+# ---- helpers for the open-frame vehicles
+def tube(b, pts, r, m, n=6, caps=True):
+    for p, q in zip(pts, pts[1:]):
+        b.cyl(p, q, r, r, m, n=n, caps=caps)
+
+
+def ring(b, c, R, r, m, axis="f", n=16):
+    """A hoop of round tube. axis: the direction it faces."""
+    P = []
+    for i in range(n + 1):
+        a = 2 * math.pi * i / n; u, v = math.cos(a) * R, math.sin(a) * R
+        P.append({"f": (c[0] + u, c[1], c[2] + v), "z": (c[0] + u, c[1] + v, c[2]), "x": (c[0], c[1] + u, c[2] + v)}[axis])
+    tube(b, P, r, m, 4, caps=False)
+
+
+def flares(d, s, x, axles, z, R, w, m):
+    for f in axles:
+        for a0, a1 in ((-1.35, -.62), (-.62, .62), (.62, 1.35)):
+            p = lambda a: (s * x, f + math.sin(a) * R, z + math.cos(a) * R)
+            d.beam(p(a0), p(a1), .06, w, m, up=(s, 0, 0))
+
+
+def name_flat(d, x, f, z, h, m, lean=0.0):
+    lettering(d, "POLICE", h, lambda u, v: (x - v * lean, f - u, z + v), m)
+    lettering(d, "POLICE", h, lambda u, v: (-(x - v * lean), f + u, z + v), m)
+
+
+# ------------------------------------------------------- Dune Sea: buggy, raises a sandstorm
+def dune():
+    reset(); M = police_mats(); trim, steel = M["trim"], M["steel"]
+    sand = mat("Paint_Sand", (.62, .40, .17), .1, .5); wht = mat("Paint_White", (.80, .79, .74), .1, .4)
+    turq = mat("Stripe_Turquoise", (.01, .40, .42), .1, .4); cage = mat("Cage", (.05, .052, .055), .6, .4)
+    root, axles = empty("PoliceDune"), (1.42, -1.22)
+    b = Build("Body")
+    block(b, sand, .40, .80, (-1.05, 1.02, .60, .56), (-1.05, .98, .70, .62))
+    shell = b.finish(root, recalc=True); add_bevel(shell, .03); shade(shell, 30)
+    d = Build("Details")
+    block(d, sand, .46, .84, (1.00, 2.12, .54, .30), (.98, 1.98, .60, .22))                    # wedge nose
+    d.poly([(-.13, 1.02, .852), (.13, 1.02, .852), (.09, 1.96, .852), (-.09, 1.96, .852)][::1], turq)
+    block(d, trim, .34, .42, (-1.5, 2.02, .56, .28), (-1.5, 2.05, .58, .30))                    # skid plate
+    block(d, trim, .80, .86, (-.55, .55, .56, .52), (-.55, .55, .50, .46))
+    for s in (1, -1):
+        # side pods, seats
+        d.hull8(*[[(s * .84 - .16, -.62, z), (s * .84 + .16, -.62, z), (s * .84 + .16, .62, z), (s * .84 - .16, .62, z)] for z in (.44, .74)], sand)
+        d.box((s * .30, -.42, .98), (.42, .14, .56), trim); d.box((s * .30, -.18, .84), (.42, .46, .12), trim)
+        # cage
+        a, c, e, g = (s * .60, .92, .82), (s * .50, .30, 1.58), (s * .50, -.62, 1.62), (s * .58, -1.42, .86)
+        tube(d, [a, c, e, g], .034, cage, 8); tube(d, [(s * .64, -.60, .76), e], .034, cage, 8)
+        tube(d, [(s * .62, .30, .78), (s * .56, -.55, 1.18)], .026, cage)
+        # arms, springs, mud flaps over the front wheels
+        for f, x in ((axles[0], .30), (axles[1], .46)):
+            for df in (-.20, .20):
+                tube(d, [(s * x, f + df, .50), (s * .82, f, .44)], .028, steel)
+            tube(d, [(s * .72, f, .50), (s * .42, f - .06, 1.04)], .055, turq, 8)
+        d.box((s * .90, axles[0] - .06, .92), (.30, .62, .035), sand); tube(d, [(s * .60, 1.2, .74), (s * .88, 1.36, .90)], .022, cage)
+        d.box((s * .92, axles[1] - .04, 1.06), (.36, .74, .035), sand); tube(d, [(s * .60, -.96, .74), (s * .90, -1.16, 1.04)], .022, cage)
+        d.cyl((s * .20, 2.02, .70), (s * .20, 2.12, .69), .085, .085, trim, n=10); d.cyl((s * .20, 2.11, .69), (s * .20, 2.135, .69), .07, .065, M["head"], n=10)
+        d.box((s * .46, -1.80, .80), (.16, .05, .10), M["tail"])
+        # sand hoppers feeding the fan
+        d.cyl((s * .46, -1.20, .86), (s * .46, -1.20, 1.30), .17, .20, wht, n=12); d.cyl((s * .46, -1.20, 1.30), (s * .46, -1.20, 1.36), .20, .12, trim, n=12)
+    for f, z in ((.30, 1.58), (-.62, 1.62)):
+        tube(d, [(-.50, f, z), (.50, f, z)], .034, cage, 8)
+    tube(d, [(-.50, -.62, 1.62), (.58, -1.42, .86)], .024, cage); tube(d, [(.30, .88, .84), (-.30, .88, .84)], .03, cage)
+    block(d, wht, 1.63, 1.67, (-.60, .30, .52, .52), (-.58, .27, .50, .50))                      # roof panel
+    d.box((0, -1.02, .84), (.62, .64, .36), trim); d.box((0, -1.02, 1.06), (.44, .46, .10), steel)     # engine
+    # the sand fan
+    c = (0, -1.70, 1.10); ring(d, c, .56, .05, cage, n=20); ring(d, (0, -1.60, 1.10), .56, .03, turq, n=20)
+    d.cyl((0, -1.58, 1.10), (0, -1.78, 1.10), .12, .09, steel, n=10)
+    for i in range(7):
+        a = 2 * math.pi * i / 7; u = (math.cos(a), math.sin(a))
+        d.beam((u[0] * .10, -1.68, 1.10 + u[1] * .10), (u[0] * .50, -1.68, 1.10 + u[1] * .50), .15, .02, steel, up=(-u[1] * .5, 1, u[0] * .5))
+    for x in (-.3, 0, .3):
+        h = math.sqrt(.54 ** 2 - x * x); tube(d, [(x, -1.76, 1.10 - h), (x, -1.76, 1.10 + h)], .012, cage, 4)
+    tube(d, [(-.40, -1.42, .70), (-.40, -1.70, .74)], .035, cage); tube(d, [(.40, -1.42, .70), (.40, -1.70, .74)], .035, cage)
+    for x in (-.36, -.12, .12, .36):
+        d.cyl((x, .30, 1.73), (x, .38, 1.73), .075, .08, trim, n=10); d.cyl((x, .375, 1.73), (x, .39, 1.73), .065, .06, M["head"], n=10)
+    d.box((0, -.20, 1.69), (1.0, .22, .04), trim)
+    name_flat(d, 1.006, .0, .505, .17, trim)
+    d.finish(root, smooth=30)
+    lights(root, M, .26, -.20, 1.755, (.42, .20, .09))
+    wheels(root, M, .46, .36, axles, .98, steel, turq, 6)
+    export("police_dune.glb")
+
+
+# ------------------------------------------------------- Emberfall: fire truck, leaves burning trails
+def ember():
+    reset(); M = police_mats(); trim, steel, glass = M["trim"], M["steel"], M["glass"]
+    red = mat("Paint_Fire", (.50, .018, .012), .2, .3, coat=1.0); wht = mat("Paint_White", (.80, .80, .78), .1, .35)
+    hot = mat("Burner_Glow", (1, .30, .02), 0, .4, (1, .28, .02), 5); yel = mat("Stripe_Yellow", (.82, .55, .02), .1, .4)
+    root, axles = empty("PoliceEmber"), (1.86, -1.60)
+    b = Build("Body")
+    block(b, red, .46, 1.28, (-2.90, 2.92, 1.08, 1.06), (-2.90, 2.92, 1.10, 1.08))
+    A.WHEEL_R = .50; shell = b.finish(root, recalc=True); cut_arches(shell, axles, .62, trim); add_bevel(shell, .03); shade(shell, 30)
+    d = Build("Details")
+    # cab over the engine, big windscreen
+    block(d, glass, 1.27, 2.02, (1.02, 2.90, 1.06, 1.04), (1.06, 2.66, .98, .94))
+    block(d, wht, 2.01, 2.12, (.98, 2.74, 1.02, .98), (1.02, 2.68, .96, .92))
+    for s in (1, -1):
+        for f, g in ((2.90, 2.66), (1.90, 1.86), (1.02, 1.06)):
+            d.beam((s * 1.055, f, 1.26), (s * .965, g, 2.04), .11, .06, red, up=(s, 0, .2))
+        d.box((s * 1.09, 1.46, 1.05), (.03, .72, .035), steel); d.box((s * 1.10, 1.66, 1.16), (.03, .16, .03), steel)
+        d.box((s * 1.20, 2.72, 1.72), (.10, .10, .34), trim); d.beam((s * 1.0, 2.70, 1.80), (s * 1.18, 2.72, 1.80), .04, .04, trim)
+        d.cyl((s * .78, 2.90, .84), (s * .78, 2.965, .84), .13, .12, steel, n=12); d.cyl((s * .78, 2.95, .84), (s * .78, 2.98, .84), .10, .09, M["head"], n=12)
+        # lockers with roller shutters, stripe, steps
+        d.box((s * 1.075, -.95, 1.66), (.05, 3.60, .72), red)
+        for f in (-.02, -1.02, -2.06):
+            d.box((s * 1.105, f, 1.66), (.03, .84, .56), steel)
+            for z in (1.50, 1.60, 1.70, 1.80):
+                d.box((s * 1.122, f, z), (.01, .84, .014), trim)
+        d.box((s * 1.098, .02, .98), (.02, 1.50, .10), yel); d.box((s * 1.105, -2.55, .98), (.02, .58, .10), yel)
+        flares(d, s, 1.09, axles, .52, .67, .16, trim)
+        d.box((s * 1.02, .14, .42), (.22, 2.0, .07), trim)
+        d.box((s * .94, -2.93, 1.02), (.18, .05, .34), trim); d.box((s * .94, -2.96, 1.02), (.12, .02, .28), M["tail"])
+        # the burners: two glowing nozzles behind the rear wheels
+        d.box((s * .74, -2.98, .50), (.30, .26, .26), trim); d.cyl((s * .74, -3.02, .48), (s * .74, -3.26, .34), .10, .15, steel, n=12); d.cyl((s * .74, -3.20, .375), (s * .74, -3.262, .34), .12, .135, hot, n=12)
+        tube(d, [(s * .74, -2.95, .62), (s * .74, -2.95, 1.20), (s * .40, -2.95, 1.40)], .035, steel)
+        # ladder rails
+        d.box((s * .34, -.72, 2.30), (.06, 4.10, .10), steel)
+    block(d, red, 1.27, 2.06, (-2.88, .98, 1.05, 1.05), (-2.88, .98, 1.05, 1.05)); block(d, trim, 2.05, 2.09, (-2.80, .90, .98, .98), (-2.80, .90, .98, .98))
+    for i in range(13):
+        d.box((0, -2.62 + .32 * i, 2.30), (.64, .05, .05), steel)
+    for f in (-2.3, .5):
+        d.box((0, f, 2.17), (1.0, .12, .16), trim)
+    # water cannon turned fuel cannon
+    d.cyl((0, .55, 2.36), (0, .55, 2.52), .18, .15, trim, n=12); d.cyl((0, .42, 2.58), (0, 1.50, 2.70), .075, .055, steel, n=10); d.cyl((0, 1.46, 2.695), (0, 1.60, 2.71), .085, .09, hot, n=10)
+    d.cyl((-.62, -2.2, 2.30), (-.62, -1.0, 2.30), .20, .20, wht, n=14); d.cyl((.62, -2.2, 2.30), (.62, -1.0, 2.30), .20, .20, wht, n=14)
+    d.box((0, 2.95, .86), (1.02, .07, .40), trim)
+    for z in (.74, .86, .98):
+        d.box((0, 2.995, z), (.92, .02, .035), steel)
+    d.box((0, 3.0, .54), (2.12, .20, .22), wht); d.box((0, -2.94, .66), (2.1, .10, .14), wht)
+    d.box((0, -2.915, 1.60), (1.10, .05, .80), steel)
+    for z in (1.36, 1.50, 1.64, 1.78):
+        d.box((0, -2.945, z), (1.10, .012, .016), trim)
+    name_flat(d, 1.106, .12, .62, .25, wht)
+    d.box((0, 1.90, 2.15), (1.60, .30, .06), trim); d.box((0, 1.90, 2.23), (.20, .26, .12), steel)
+    d.finish(root, smooth=30)
+    lights(root, M, .46, 1.90, 2.25, (.62, .28, .15))
+    wheels(root, M, .50, .34, axles, .94, steel, red, 8)
+    export("police_ember.glb")
+
+
+# ------------------------------------------------------- Frosthold: snow crawler, ices the road
+def frost():
+    reset(); M = police_mats(); trim, steel, glass = M["trim"], M["steel"], M["glass"]
+    org = mat("Paint_Orange", (.80, .20, .012), .2, .35, coat=.6); wht = mat("Paint_White", (.82, .84, .86), .1, .35)
+    rub = mat("Track", (.022, .022, .025), 0, .9); ice = mat("Ice_Glow", (.35, .80, 1), .1, .15, (.30, .75, 1), 2.2)
+    root, axles = empty("PoliceFrost"), (1.24, -1.24)
+    b = Build("Body")
+    block(b, org, .52, 1.10, (-1.95, 1.90, .66, .64), (-1.98, 1.72, .78, .70))
+    shell = b.finish(root, recalc=True); add_bevel(shell, .04); shade(shell, 30)
+    d = Build("Details")
+    # tall cab
+    block(d, glass, 1.09, 1.86, (-.20, 1.42, .92, .84), (-.10, 1.00, .84, .74)); block(d, wht, 1.85, 1.97, (-.24, 1.14, .92, .82), (-.20, 1.06, .84, .74))
+    for s in (1, -1):
+        for f, g, x0, x1 in ((1.42, 1.00, .845, .745), (.62, .50, .885, .80), (-.20, -.10, .925, .845)):
+            d.beam((s * x0, f, 1.08), (s * x1, g, 1.88), .10, .06, wht, up=(s, 0, .2))
+        d.box((s * .86, .22, 1.02), (.18, 2.3, .16), org)
+        # tracks: belt, cleats, frame
+        x, R, L = s * .98, .46, 1.24; prof = [(L * k + math.sin(a) * (R + .04), R + .02 + math.cos(a) * (R + .02)) for k, a in [(1, .0), (1, .52), (1, 1.05), (1, 1.57), (1, 2.09), (1, 2.62), (1, 3.14), (-1, 3.14), (-1, 3.67), (-1, 4.19), (-1, 4.71), (-1, 5.24), (-1, 5.76), (-1, 6.283)]]
+        P = prof + [prof[0]]
+        for (f0, z0), (f1, z1) in zip(P, P[1:]):
+            n = max(1, round(math.hypot(f1 - f0, z1 - z0) / .24)); nx = (z1 - z0, f0 - f1); q = math.hypot(*nx); nx = (nx[0] / q, nx[1] / q)
+            d.beam((x, f0, z0), (x, f1, z1), .46, .045, rub, up=(0, nx[0], nx[1]))
+            for i in range(n):
+                t = (i + .5) / n; f, z = f0 + (f1 - f0) * t, z0 + (z1 - z0) * t
+                if z > .05 or abs(f) < L + .1: d.beam((x - .23, f + nx[0] * -.03, max(z + nx[1] * -.03, .02)), (x + .23, f + nx[0] * -.03, max(z + nx[1] * -.03, .02)), .05, .04, steel, up=(0, nx[0], nx[1]))
+        d.box((s * .80, 0, .50), (.10, 2.30, .16), trim)
+        for f in (-.62, 0, .62):
+            d.cyl((s * .84, f, .27), (s * 1.17, f, .27), .20, .20, trim, n=12); d.cyl((s * 1.165, f, .27), (s * 1.185, f, .27), .13, .11, org, n=10)
+        d.box((s * .99, 0, 1.01), (.54, 3.36, .045), org)
+        d.box((s * .99, 1.74, .93), (.54, .05, .20), org); d.box((s * .99, -1.74, .93), (.54, .05, .20), org)
+        d.cyl((s * .44, 1.80, .88), (s * .44, 1.87, .87), .12, .12, trim, n=12); d.cyl((s * .44, 1.865, .87), (s * .44, 1.885, .87), .095, .09, M["head"], n=12)
+        d.box((s * .56, -2.0, .92), (.20, .04, .12), M["tail"])
+        d.box((s * .98, 1.06, 1.60), (.09, .09, .28), trim); d.beam((s * .80, 1.04, 1.62), (s * .96, 1.06, 1.62), .035, .035, trim)
+    # snow blade
+    for s in (1, -1):
+        tube(d, [(s * .46, 1.80, .60), (s * .46, 2.28, .42)], .06, trim)
+        lo = [(0, 2.40, .10), (s * 1.18, 2.18, .10), (s * 1.18, 2.26, .10), (0, 2.48, .10)]; hi = [(0, 2.34, .74), (s * 1.18, 2.10, .74), (s * 1.18, 2.20, .74), (0, 2.44, .74)]
+        if s < 0: lo, hi = [lo[1], lo[0], lo[3], lo[2]], [hi[1], hi[0], hi[3], hi[2]]
+        d.hull8(lo, hi, org)
+        d.beam((0, 2.44, .115), (s * 1.18, 2.22, .115), .12, .07, steel)
+    # ice tank and the sprayer bar at the back
+    d.box((0, -1.14, 1.16), (1.50, 1.60, .12), trim)
+    d.cyl((0, -1.86, 1.56), (0, -.34, 1.56), .40, .40, wht, n=16); d.cyl((0, -1.96, 1.56), (0, -1.86, 1.56), .24, .40, wht, n=16)
+    for f in (-1.62, -1.10, -.58):
+        ring(d, (0, f, 1.56), .405, .03, ice, n=16)
+    tube(d, [(0, -1.94, 1.50), (0, -2.24, 1.10), (0, -2.24, .42)], .06, steel, 8); d.cyl((-1.05, -2.24, .40), (1.05, -2.24, .40), .06, .06, steel, n=8)
+    for i in range(7):
+        x = -.96 + .32 * i; d.cyl((x, -2.24, .38), (x, -2.30, .24), .035, .06, ice, n=8)
+    for x in (-.45, -.15, .15, .45):
+        d.box((x, 1.04, 2.05), (.22, .12, .14), trim); d.box((x, 1.105, 2.05), (.17, .02, .10), M["head"])
+    d.beam((-.62, -.10, 1.94), (-.66, -.34, 2.86), .018, .018, trim, up=(0, 1, 0))
+    for s in (1, -1):
+        d.box((s * .77, -1.12, 1.36), (.03, 1.24, .30), wht)
+    name_flat(d, .79, -1.12, 1.275, .17, org)
+    d.box((0, .36, 1.99), (1.26, .28, .05), trim); d.box((0, .36, 2.05), (.18, .24, .10), steel)
+    d.finish(root, smooth=30)
+    lights(root, M, .37, .36, 2.07, (.50, .26, .12))
+    wheels(root, M, .44, .34, axles, 1.02, org, trim, 6)
+    export("police_frost.glb")
+
+
+# ------------------------------------------------------- Neon Ward: riderless electric bike, drains nitro
+def neon():
+    reset(); M = police_mats(); trim, steel = M["trim"], M["steel"]
+    blk = mat("Paint_Black", (.014, .014, .022), .6, .22, coat=1.0); wht = mat("Paint_White", (.80, .81, .84), .2, .25, coat=1.0)
+    pink = mat("Neon_Pink", (1, .05, .45), 0, .3, (1, .04, .42), 5); cy = mat("Neon_Cyan", (.05, .8, 1), 0, .3, (.04, .75, 1), 5)
+    root, axles = empty("PoliceNeon"), (.98, -.92)
+    st = [(.98, .10, .78, .92, .96), (.72, .20, .60, .90, 1.04), (.36, .27, .42, .86, 1.12), (0, .27, .34, .80, 1.06), (-.34, .24, .36, .78, .92), (-.72, .20, .60, .90, 1.0), (-1.16, .12, .86, .98, 1.10), (-1.36, .06, .98, 1.04, 1.12)]
+    b = Build("Body")
+    loft(b, st, lambda f0, f1, j: trim if j == 11 else wht if f0 is not None and max(f0, f1) <= .37 and min(f0, f1) >= -.35 and j in (1, 2, 8, 9) else blk)
+    shell = b.finish(root, recalc=True); add_bevel(shell, .012); shade(shell, 40); at = skin(shell)
+    d = Build("Details")
+    # front fairing with a visor where a rider would look out: this one drives itself
+    d.hull8([(-.24, .60, .98), (.24, .60, .98), (.13, 1.14, .86), (-.13, 1.14, .86)], [(-.19, .34, 1.40), (.19, .34, 1.40), (.12, .60, 1.34), (-.12, .60, 1.34)], blk)
+    d.hull8([(-.15, .985, 1.02), (.15, .985, 1.02), (.14, 1.02, 1.01), (-.14, 1.02, 1.01)], [(-.13, .66, 1.31), (.13, .66, 1.31), (.12, .69, 1.32), (-.12, .69, 1.32)], M["glass"])
+    d.box((0, 1.135, .92), (.20, .03, .035), M["head"])
+    for s in (1, -1):
+        # fork blades and swing arm
+        d.beam((s * .13, .70, .98), (s * .25, axles[0], .44), .10, .05, steel, up=(s, 0, 0)); d.cyl((s * .22, axles[0], .44), (s * .285, axles[0], .44), .08, .06, steel, n=10)
+        d.beam((s * .18, -.10, .48), (s * .25, axles[1], .44), .12, .05, steel, up=(0, 0, 1)); d.cyl((s * .22, axles[1], .44), (s * .285, axles[1], .44), .08, .06, steel, n=10)
+        # neon lines along the flank
+        for f0, f1, z0, z1, m in ((.34, .10, .70, .60, pink), (.10, -.40, .60, .60, pink), (-.40, -1.10, .62, .99, pink)):
+            p, q = at(s, f0, z0), at(s, f1, z1); d.beam((p[0], f0, z0), (q[0], f1, z1), .03, .03, m, up=(s, 0, 0))
+        # drain arms with coils, folded forward
+        d.beam((s * .22, .30, .66), (s * .46, .74, .60), .07, .07, trim)
+        d.cyl((s * .46, .70, .60), (s * .46, 1.22, .60), .055, .055, trim, n=8)
+        for f in (.78, .92, 1.06, 1.18):
+            ring(d, (s * .46, f, .60), .085, .018, cy, n=10)
+        d.cyl((s * .46, 1.22, .60), (s * .46, 1.32, .60), .05, .012, steel, n=8)
+        d.box((s * .30, .52, 1.22), (.16, .06, .05), trim)
+        d.box((s * .20, -.08, .33), (.12, .50, .06), trim)
+        for f in axles:
+            ring(d, (s * .205, f, .44), .345, .014, cy if f > 0 else pink, axis="x", n=18)
+    # battery instead of a seat, mudguard, tail
+    d.hull8([(-.17, -.62, .95), (.17, -.62, .95), (.20, .24, 1.05), (-.20, .24, 1.05)], [(-.12, -.56, 1.12), (.12, -.56, 1.12), (.15, .20, 1.20), (-.15, .20, 1.20)], trim)
+    for f in (-.40, -.20, 0):
+        d.box((0, f, 1.155 + f * .10), (.26, .05, .05), cy)
+    d.box((0, -1.365, 1.06), (.14, .03, .05), M["tail"])
+    d.beam((0, -.86, 1.08), (0, -1.10, 1.66), .02, .02, trim, up=(0, 1, 0))
+    name_on(d, "POLICE", .10, lambda x, y: at(1, .06 - x * .8, y + .68), trim, rows=4); name_on(d, "POLICE", .10, lambda x, y: at(-1, x * .8 + .06, y + .68), trim, rows=4)
+    d.box((0, -.92, 1.16), (.42, .16, .04), trim)
+    d.finish(root, smooth=30)
+    lights(root, M, .115, -.92, 1.21, (.20, .14, .08))
+    wheels(root, M, .44, .15, axles, .10, steel, blk, 9)          # split wheels: two thin tyres side by side
+    export("police_neon.glb")
+
+
+# ------------------------------------------------------- Greenmaw: off-roader, waits in ambush
+def maw():
+    reset(); M = police_mats(); trim, steel, glass = M["trim"], M["steel"], M["glass"]
+    grn = mat("Paint_Jungle", (.045, .115, .035), .1, .6); tan = mat("Camo_Tan", (.26, .21, .09), .1, .7); drk = mat("Camo_Dark", (.016, .040, .018), .1, .7)
+    leaf = mat("Leaves", (.055, .20, .025), 0, .8); wood = mat("Vine", (.10, .055, .02), 0, .85); wht = mat("Stencil_White", (.66, .66, .58), 0, .7)
+    root, axles = empty("PoliceMaw"), (1.42, -1.34)
+    b = Build("Body")
+    block(b, grn, .56, 1.16, (-2.05, 1.98, .90, .88), (-2.05, 1.94, .94, .90))
+    A.WHEEL_R = .54; shell = b.finish(root, recalc=True); cut_arches(shell, axles, .66, trim); add_bevel(shell, .03); shade(shell, 30); at = skin(shell, .008)
+    d = Build("Details")
+    block(d, grn, 1.15, 1.30, (.62, 1.94, .82, .78), (.62, 1.86, .78, .72))                       # bonnet
+    block(d, glass, 1.15, 1.80, (-1.10, .70, .90, .86), (-1.02, .42, .80, .78))
+    block(d, grn, 1.79, 1.89, (-1.14, .50, .86, .84), (-1.10, .44, .80, .78))
+    block(d, trim, 1.15, 1.18, (-2.0, -1.12, .84, .84), (-2.0, -1.12, .84, .84))                    # bed
+    for s in (1, -1):
+        for f, g, x in ((.70, .42, .87), (-.20, -.24, .895), (-1.10, -1.02, .905)):
+            d.beam((s * x, f, 1.14), (s * (x - .085), g, 1.82), .10, .06, grn, up=(s, 0, .2))
+        flares(d, s, 1.0, axles, .56, .72, .26, trim)
+        # camouflage patches
+        for f0, f1, z0, z1, m in ((.62, .10, .72, 1.06, tan), (.0, -.42, .84, 1.12, drk), (-.40, -.66, .64, .84, tan)):
+            band(d, at, s, f1, f0, z0, z1, m, 1)
+        # sill tube, snorkel, bumper horns, bull bar
+        tube(d, [(s * .98, .70, .50), (s * 1.04, .60, .48), (s * 1.04, -.60, .48), (s * .98, -.70, .50)], .055, trim, 8)
+        d.cyl((s * .62, 1.94, .98), (s * .62, 2.02, .98), .13, .13, steel, n=12); d.cyl((s * .62, 2.015, .98), (s * .62, 2.035, .98), .105, .10, M["head"], n=12)
+        tube(d, [(s * .52, 2.02, .60), (s * .52, 2.30, .62), (s * .50, 2.24, 1.22)], .045, trim, 8)
+        d.box((s * .84, -2.07, .96), (.12, .04, .24), M["tail"])
+        d.box((s * 1.04, .56, 1.38), (.10, .08, .20), trim); d.beam((s * .86, .56, 1.34), (s * 1.02, .56, 1.36), .035, .035, trim)
+        d.box((s * .74, -.36, 1.99), (.05, 1.50, .05), trim)
+        # hanging branches down the sides of the roof
+        for i, f in enumerate((.26, -.10, -.52, -.92)):
+            z = 1.90 - .05 * (i % 2); d.beam((s * .62, f, 1.98), (s * .97, f - .08, z), .03, .03, wood)
+            for k, (dx, df, dz) in enumerate(((.02, .10, -.10), (.10, -.06, -.20), (-.04, -.16, -.06), (.04, .02, -.34))):
+                c = (s * (.90 + dx), f + df, z + dz); d.hull8([(c[0] - .10, c[1] - .13, c[2]), (c[0] + .10, c[1] - .13, c[2]), (c[0] + .10, c[1] + .13, c[2] + .02), (c[0] - .10, c[1] + .13, c[2] + .02)],
+                    [(c[0] - .02, c[1] - .04, c[2] + .12), (c[0] + .02, c[1] - .04, c[2] + .12), (c[0] + .02, c[1] + .04, c[2] + .13), (c[0] - .02, c[1] + .04, c[2] + .13)], leaf if k % 2 else drk)
+    tube(d, [(-.52, 2.29, .72), (.52, 2.29, .72)], .045, trim, 8); tube(d, [(-.50, 2.24, 1.20), (.50, 2.24, 1.20)], .045, trim, 8)
+    d.box((0, 2.05, .66), (1.72, .20, .20), trim); d.cyl((-.20, 2.20, .66), (.20, 2.20, .66), .08, .08, steel, n=10); d.box((0, 2.32, .60), (.10, .07, .12), steel)
+    d.box((0, 1.965, .96), (.76, .05, .30), trim)
+    for i in range(6):
+        d.box((-.30 + .12 * i, 1.995, .96), (.045, .02, .28), grn)
+    tube(d, [(.92, .92, 1.16), (.96, .78, 1.24), (.93, .52, 1.88), (.93, .52, 2.06)], .05, trim, 8); d.cyl((.93, .50, 2.06), (.93, .66, 2.12), .08, .09, trim, n=10)
+    # roof rack: camouflage net over kit
+    for f in (-1.04, -.36, .32):
+        d.box((0, f, 1.98), (1.50, .05, .05), trim)
+    for x, f, w, l, h, m in ((-.34, -.72, .60, .52, .24, drk), (.34, -.66, .56, .62, .30, leaf), (.0, -.14, .84, .40, .20, tan), (-.10, -.98, .9, .20, .16, leaf)):
+        d.box((x, f, 2.0 + h / 2), (w, l, h), m, taper=.62)
+    # bed: spare wheel, canisters
+    d.cyl((0, -1.62, 1.18), (0, -1.62, 1.42), .46, .46, M["tyre"], n=18); d.cyl((0, -1.62, 1.42), (0, -1.62, 1.44), .25, .23, steel, n=12)
+    for x in (-.62, .62):
+        d.box((x, -1.86, 1.36), (.30, .16, .40), tan); d.box((x, -1.86, 1.58), (.14, .08, .05), trim)
+    d.box((0, -2.07, .62), (1.7, .14, .16), trim)
+    name_flat(d, at(1, .1, .95)[0] + .012, .08, .885, .17, wht, lean=-.06)
+    d.box((0, .30, 1.93), (1.16, .24, .05), trim)
+    d.finish(root, smooth=30)
+    lights(root, M, .34, .30, 2.0, (.44, .22, .10))
+    wheels(root, M, .54, .38, axles, .90, steel, trim, 6)
+    export("police_maw.glb")
+
+
+# ------------------------------------------------------- The Citadel: black elite car, EMP
+def citadel():
+    reset(); M = police_mats(); trim, steel = M["trim"], M["steel"]
+    blk = mat("Paint_Obsidian", (.008, .008, .012), .7, .16, coat=1.0); gold = mat("Royal_Gold", (.72, .46, .12), 1.0, .28)
+    vio = mat("Violet_Glow", (.45, .15, 1), 0, .3, (.42, .12, 1), 5)
+    root, axles = empty("PoliceCitadel"), (1.74, -1.58)
+    st = [(2.78, .82, .30, .60, .70), (2.66, .92, .22, .72, .82), (2.20, .97, .19, .84, .92), (1.74, .99, .19, .90, .96), (1.16, .97, .18, .91, .985),
+          (0, .965, .18, .92, .97), (-1.0, .97, .18, .93, .975), (-1.58, .995, .20, .96, .99), (-2.20, .97, .26, .95, .985), (-2.62, .92, .34, .92, .95), (-2.70, .86, .46, .86, .90)]
+    b = Build("Body")
+    top = loft(b, st, lambda f0, f1, j: trim if j == 11 else blk); shell = b.finish(root, recalc=True); cut_arches(shell, axles, .455, trim); add_bevel(shell, .016); shade(shell, 32); at = skin(shell)
+    d = Build("Details")
+    greenhouse(d, (1.10, -2.10), (.36, -1.24), .955, 1.36, .82, .62, blk, M["glass"], sail=.30, pillar=.07, bpil=(-.42,))
+    # face: tall split grille with gold bars, one violet blade of light
+    for s in (1, -1):
+        d.hull8([(s * .22 - .15, 2.72, .34), (s * .22 + .15, 2.72, .34), (s * .22 + .15, 2.80, .34), (s * .22 - .15, 2.80, .34)], [(s * .20 - .13, 2.62, .66), (s * .20 + .13, 2.62, .66), (s * .20 + .13, 2.80, .66), (s * .20 - .13, 2.80, .66)], trim)
+        for i in range(4):
+            x = s * (.10 + .08 * i); d.beam((x, 2.812, .36), (x * .94, 2.812, .64), .018, .02, gold, up=(0, 1, 0))
+        d.box((s * .57, 2.785, .575), (.36, .03, .11), trim); d.box((s * .57, 2.805, .60), (.32, .02, .03), M["head"]); d.box((s * .57, 2.805, .548), (.32, .02, .018), vio)
+        d.box((s * .60, 2.755, .39), (.26, .07, .09), trim)
+        # flanks: gold sill line, violet underglow, flush handles
+        d.box((s * .93, .06, .20), (.12, 2.40, .08), trim); d.box((s * .945, .06, .155), (.03, 2.36, .02), vio)
+        band(d, at, s, -1.08, 1.20, .50, .52, gold, 12)
+        for f in (1.02, -.38, -1.06):
+            shut(d, at, s, f, .32, .86, trim)
+        for f in (.10, -.62):
+            d.box((s * .972, f, .80), (.02, .17, .02), gold)
+        d.box((s * .99, .86, 1.03), (.17, .13, .09), blk); d.beam((s * .84, .88, .96), (s * .95, .86, 1.0), .04, .025, trim)
+        d.box((s * .60, -2.44, .30), (.30, .40, .08), trim); d.cyl((s * .60, -2.5, .36), (s * .60, -2.74, .36), .06, .065, gold, n=10)
+    block(d, blk, .93, .975, (-2.70, -2.52, .84, .86), (-2.76, -2.60, .82, .84)); d.box((0, -2.735, .968), (1.56, .012, .014), gold)
+    d.box((0, -2.70, .76), (1.60, .04, .10), trim); d.box((0, -2.725, .77), (1.54, .02, .035), M["tail"])
+    # the pulse emitter: a crown of coils on the boot
+    zt = top(-2.28, 0); d.cyl((0, -2.26, zt - .02), (0, -2.26, zt + .06), .40, .36, trim, n=20)
+    for i, (R, z) in enumerate(((.34, .10), (.27, .18), (.20, .26))):
+        ring(d, (0, -2.26, zt + z), R, .026, vio if i % 2 == 0 else gold, axis="z", n=20)
+    d.cyl((0, -2.26, zt + .05), (0, -2.26, zt + .36), .07, .045, steel, n=10); d.cyl((0, -2.26, zt + .36), (0, -2.26, zt + .44), .06, .012, vio, n=10)
+    for i in range(6):
+        a = i * math.pi / 3 + .3; u = (math.cos(a), math.sin(a)); d.beam((u[0] * .36, -2.26 + u[1] * .36, zt + .02), (u[0] * .20, -2.26 + u[1] * .20, zt + .30), .025, .025, gold)
+    name_on(d, "POLICE", .15, lambda x, y: at(1, .33 - x, y + .60), gold); name_on(d, "POLICE", .15, lambda x, y: at(-1, x + .33, y + .60), gold)
+    d.box((0, -.34, 1.402), (1.04, .16, .025), trim)
+    d.finish(root, smooth=30)
+    lights(root, M, .26, -.34, 1.43, (.48, .14, .045))
+    wheels(root, M, .38, .29, axles, .85, gold, trim, 12)
+    export("police_citadel.glb")
+
+
 if __name__ == "__main__":
-    for k in sys.argv[1:] or ("harbor", "scrap", "metro"):
+    for k in sys.argv[1:] or ("harbor", "scrap", "metro", "dune", "ember", "frost", "neon", "maw", "citadel"):
         globals()[k]()
