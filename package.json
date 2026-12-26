@@ -1,13 +1,13 @@
 {
   "name": "car-game",
-  "version": "2.0.0-a",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Open-world police chase game in Three.js",
   "scripts": {
     "start": "python -m http.server 8000",
     "compress": "node tools/compress_draco.mjs models/player_car.glb models/police_car.glb models/police_harbor.glb models/police_scrap.glb models/police_metro.glb models/city_props.glb models/realms.glb",
-    "test": "node tests/rules.mjs && node tests/forces.mjs && node tests/offline.mjs && node tests/borders.mjs 10 && node tests/missions.mjs safe 2",
+    "test": "node tests/rules.mjs && node tests/driver.mjs && node tests/forces.mjs && node tests/offline.mjs && node tests/borders.mjs 10 && node tests/missions.mjs safe 2",
     "offline": "node tools/build_offline.mjs"
   },
   "devDependencies": {

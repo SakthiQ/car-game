@@ -41,7 +41,9 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #score span{display:block;font-size:18px;line-height:1.25;color:var(--text)}
 #score #realmN{margin-top:2px;font:italic 700 22px/1.15 var(--font)}
 #score #lawN{font-size:16px;color:var(--red)} #score #lawN:empty{display:none}
-#job{position:absolute;top:176px;left:var(--s5);width:296px;padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)}
+#score .lvl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2);align-items:center;margin-top:var(--s1);font-weight:600} #score .lvl .bar{height:6px;border-radius:3px;--c:var(--violet)} #score .lvl .bar>i{border-radius:3px}
+.row.tow span,.row.tow em{color:var(--cyan)}
+#job{position:absolute;top:204px;left:var(--s5);width:296px;padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)}
 #job .h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font:italic 800 23px/1.1 var(--font);color:var(--gold)}
 #job #jobC{color:var(--text)} #job #jobC.low{color:var(--red)}
 #job .o{display:grid;grid-template-columns:22px 1fr auto;gap:var(--s2);align-items:center;margin-top:6px;font-size:18px;line-height:1.2}
@@ -77,6 +79,14 @@ button.job:hover{background:rgba(58,58,66,.85)} button.job.next{border-color:var
 button.job .n{color:var(--muted)} button.job .t{font:italic 800 24px/1.1 var(--font)} button.job .w{font-size:18px;color:var(--muted)} button.job.next .w,button.job.next .n{color:var(--gold)}
 button.job .b{grid-column:2/-1;font:500 18px/1.3 var(--font);color:var(--muted);margin-top:2px}
 button.job:disabled{cursor:default;background:rgba(18,19,23,.45);border-color:transparent} button.job:disabled .t{color:var(--muted)}
+ #garage{justify-content:flex-start} #garage>div{max-width:600px;width:100%;margin-top:0} #garage{padding-top:clamp(20px,5vh,56px)} .gTop{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)} .gTop h2{font-size:clamp(48px,6vw,76px)}
+.who{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s4);align-items:center;margin-top:var(--s4)} .who b{font:italic 800 32px/1 var(--font);white-space:nowrap} #gLevel{color:var(--violet)} .who span{display:block;font-size:17px;line-height:1.2;color:var(--muted)} .who #gXp{margin-top:6px} .cash{text-align:right}
+#gTabs{display:flex;gap:4px;margin-top:var(--s5);padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} #gTabs button{flex:1;height:44px;padding:0 var(--s3);border-radius:7px;background:transparent;color:var(--text);font-size:20px} #gTabs button:hover{background:rgba(243,238,228,.1)} #gTabs button[aria-selected=true]{background:var(--text);color:var(--ink)}
+#gBody{margin-top:var(--s3)} .up{display:grid;grid-template-columns:1fr auto 104px;gap:var(--s4);align-items:center;padding:var(--s2) var(--s2) var(--s2) var(--s4);margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)}
+.up .h{display:flex;align-items:center;gap:var(--s3)} .up b,.parts b{font:italic 800 24px/1.1 var(--font)} .up span,.parts span{display:block;font-size:18px;line-height:1.3} .up .d,.parts .w{color:var(--muted)} .up .pips{display:flex;gap:4px} .pips i{width:16px;height:8px;border-radius:2px;background:var(--track)} .pips i.on{background:var(--gold)}
+.up .v{white-space:nowrap} .up button{height:48px;padding:0;border-radius:8px} #garage button:disabled{cursor:default;background:transparent;color:var(--muted);border-color:var(--line)}
+.paints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} button.paint{display:grid;grid-template-columns:44px 1fr;column-gap:var(--s3);align-items:center;height:auto;min-height:62px;padding:8px var(--s3) 8px 8px;text-align:left;border-radius:var(--r-panel);background:var(--panel);color:var(--text);border-color:var(--line)} button.paint:hover:enabled{background:rgba(58,58,66,.85)} button.paint i{grid-row:1/3;width:44px;height:44px;border-radius:7px;border:1px solid rgba(243,238,228,.25)} button.paint b{font:italic 800 21px/1.1 var(--font)} button.paint span{font:500 17px/1.2 var(--font);color:var(--muted)} button.paint[aria-pressed=true]{border-color:var(--gold)} button.paint[aria-pressed=true] span{color:var(--gold)} button.paint:disabled i{opacity:.35}
+#garage .lead{font-size:20px;margin:var(--s2) 0 var(--s4)} .parts{list-style:none;margin:0;padding:0;display:grid;gap:6px} .parts li{display:grid;grid-template-columns:1fr auto;gap:0 var(--s3);align-items:baseline;padding:10px var(--s4);background:rgba(18,19,23,.5);border:1px solid var(--line);border-radius:var(--r-panel)} .parts li.on{background:var(--panel)} .parts li:not(.on) b{color:var(--muted)} .parts .d{grid-column:1/-1;color:var(--muted)} .parts .v{grid-column:1/-1;color:var(--gold)}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto;
   padding:clamp(24px,6vw,80px);background:linear-gradient(90deg,rgba(15,15,19,.90) 0,rgba(15,15,19,.62) 42%,rgba(15,15,19,0) 78%)}
 .screen>div{max-width:560px;margin-top:auto}
@@ -96,14 +106,14 @@ dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:v
 #atlas{align-items:center;justify-content:center;background:rgba(15,15,19,.82);padding:var(--s5)}
 #atlas>div{margin:auto;max-width:none;display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
 #atlas canvas{width:min(76vh,calc(100vw - 48px));height:auto;border:1px solid var(--line);border-radius:var(--r-panel);display:block}
-#atlas p{margin:0;font-size:18px;color:var(--muted)}
+#atlas p{margin:0;font-size:18px;color:var(--muted)} #atlas .key{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s5);color:var(--text)} .key span{display:flex;align-items:center;gap:var(--s2)} .key i{width:16px;height:16px;border-radius:4px} .key i.p{background:var(--text);color:var(--ink);font:800 14px/16px var(--font);text-align:center}
 dt{font-size:18px;color:var(--muted)} dd{margin:0;font:italic 800 42px/1 var(--font)}
 #load{background:var(--ink)}
 #load .bar{width:min(420px,80vw);margin-top:var(--s5)}
 #load p{font-size:18px;color:var(--muted);margin-top:var(--s2)}
 p.touch{display:none}
 @media (hover:none) and (pointer:coarse){p.touch{display:block;color:var(--gold)}}
-@media (max-width:760px){dl{grid-template-columns:repeat(2,auto)}.screen{background:linear-gradient(0deg,rgba(15,15,19,.94) 0,rgba(15,15,19,.8) 55%,rgba(15,15,19,0) 90%)}#map{width:140px;height:140px}#dash{width:196px}#speed b{font-size:52px}#score{top:132px}#job{top:260px;width:236px}#radio{bottom:180px;width:calc(100vw - 48px)}#top{width:260px}}
+@media (max-width:760px){dl{grid-template-columns:repeat(2,auto)}.screen{background:linear-gradient(0deg,rgba(15,15,19,.94) 0,rgba(15,15,19,.8) 55%,rgba(15,15,19,0) 90%)}#map{width:140px;height:140px}#dash{width:196px}#speed b{font-size:52px}#score{top:132px}#job{top:290px;width:236px}#garage{background:rgba(15,15,19,.88)}.up{grid-template-columns:minmax(0,1fr) 104px;gap:0 var(--s3)}.up .v{grid-area:2/1}.up button{grid-area:1/2/3/3}.who{grid-template-columns:auto minmax(0,1fr) auto}#radio{bottom:216px;width:calc(100vw - 48px)}#top{width:260px}}
 @media (max-height:640px){.keys{margin-top:var(--s4)}h1{font-size:72px}#map{width:150px;height:150px}}
 @media (prefers-reduced-motion:reduce){#feed div{animation-timing-function:step-end}#stars svg{transition:none}}
 </style>
@@ -119,7 +129,7 @@ p.touch{display:none}
 <canvas id="view" aria-label="Game view"></canvas>
 
 <div id="hud" aria-hidden="true">
-  <div id="score"><b class="num" id="scoreN">0</b><span class="num" id="timeN">0:00</span><span id="realmN"></span><span id="lawN"></span></div>
+  <div id="score"><b class="num" id="scoreN">0</b><span class="num" id="timeN">0:00</span><span id="realmN"></span><span id="lawN"></span><span class="lvl"><span id="lvlN"></span><span class="bar"><i id="lvlBar"></i></span></span></div>
   <div id="top" data-s="hot">
     <div id="stars"></div>
     <div id="status">PURSUIT</div>
@@ -133,8 +143,9 @@ p.touch{display:none}
   <div id="map"><canvas id="radar"></canvas></div>
   <div id="dash">
     <div id="speed"><span id="gear">1</span><b class="num" id="mph">0</b><span>MPH</span></div>
-    <div class="row" id="rowN"><span>Nitro</span><div class="bar" style="--c:var(--cyan)"><i id="barN"></i></div><em class="num" id="txtN"></em></div>
+    <div class="row" id="rowN"><span>Boost</span><div class="bar" style="--c:var(--cyan)"><i id="barN"></i></div><em class="num" id="txtN"></em></div>
     <div class="row" id="rowE"><span>EMP</span><div class="bar" style="--c:var(--blue)"><i id="barE"></i></div><em class="num" id="txtE"></em></div>
+    <div class="row" id="rowT"><span>Tyres</span><div class="bar" style="--c:var(--violet)"><i id="barT"></i></div><em class="num" id="txtT"></em></div>
     <div class="row" id="rowH"><span>Car</span><div class="bar" style="--c:var(--text)"><i id="barH"></i></div><em class="num" id="txtH"></em></div>
   </div>
 </div>
@@ -145,12 +156,12 @@ p.touch{display:none}
 
 <section class="screen" id="menu" hidden><div>
   <h1>Car game</h1>
-  <p>Nine realms from nine dead worlds, stitched into one. Each has its own police, and they never cross their border. Three forces have their own vehicle and power, so watch for the red warning. Missions at the gold beacons unlock the realms one by one. Stay out of sight for 12 seconds to lose a chase, then reach the green safehouse to bank your score.</p>
-  <div class="btns"><button id="play">Start chase</button><button class="quiet" id="jobsBtn">Missions</button></div>
+  <p>Nine realms from nine dead worlds, stitched into one. Each has its own police, and they never cross their border. Three forces have their own vehicle and power, so watch for the red warning. Missions at the gold beacons unlock the realms one by one. Stay out of sight for 12 seconds to lose a chase, then reach the green safehouse to bank your score. Spend it on your car in the garage.</p>
+  <div class="btns"><button id="play">Start chase</button><button class="quiet" id="jobsBtn">Missions</button><button class="quiet" id="garageBtn">Garage</button></div>
   <p class="touch">You need a keyboard to drive, so open this on a computer.</p>
   <ul class="keys">
     <li><kbd>W</kbd><kbd>S</kbd> Gas, brake</li><li><kbd>A</kbd><kbd>D</kbd> Steer</li>
-    <li><kbd>Space</kbd> Handbrake drift</li><li><kbd>Shift</kbd> Nitro</li>
+    <li><kbd>Space</kbd> Handbrake drift</li><li><kbd>Shift</kbd> Boost</li>
     <li><kbd>E</kbd> EMP pulse</li><li><kbd>C</kbd> Look back</li>
     <li><kbd>Tab</kbd> World map</li><li><kbd>R</kbd> Reset car</li>
     <li><kbd>T</kbd> Retry mission</li><li><kbd>P</kbd> Pause, <kbd>M</kbd> mute</li>
@@ -164,7 +175,15 @@ p.touch{display:none}
 
 <section class="screen" id="jobs" hidden><div><h2>Missions</h2><p id="jobSum"></p><ol id="jobList"></ol><div class="btns"><button class="quiet" id="jobsBack">Back</button></div></div></section>
 
-<section class="screen" id="atlas" aria-label="World map" hidden><div><canvas id="atlasC"></canvas><p>Press Tab to get back to the chase</p></div></section>
+<section class="screen" id="garage" aria-label="Garage" hidden><div>
+  <div class="gTop"><h2>Garage</h2><button class="quiet" id="gBack">Back</button></div>
+  <div class="who"><b id="gLevel"></b><div><div class="bar" style="--c:var(--violet)"><i id="gBar"></i></div><span class="num" id="gXp"></span></div><div class="cash"><b class="num" id="gMoney"></b><span>Money</span></div></div>
+  <div id="gTabs" role="tablist"><button role="tab" id="gt-up" data-t="up" aria-controls="gBody">Upgrades</button><button role="tab" id="gt-paint" data-t="paint" aria-controls="gBody">Paint</button><button role="tab" id="gt-story" data-t="story" aria-controls="gBody">Story</button></div>
+  <div id="gBody" role="tabpanel"></div>
+</div>
+</section>
+
+<section class="screen" id="atlas" aria-label="World map" hidden><div><canvas id="atlasC"></canvas><p class="key"><span><i class="p">P</i>Pit stop</span><span><i style="background:#7fdcf5"></i>Boost pad</span><span><i style="background:var(--green)"></i>Safehouse</span><span><i style="background:var(--gold)"></i>Mission</span></p><p>Press Tab to get back to the chase</p></div></section>
 
 <section class="screen" id="over" hidden><div>
   <h2 id="overT">Busted</h2><p id="overP"></p>
@@ -173,11 +192,12 @@ p.touch{display:none}
     <div><dt>Cops wrecked</dt><dd class="num" id="oCops"></dd></div>
     <div><dt>Max heat</dt><dd class="num" id="oHeat"></dd></div>
     <div><dt>Realms crossed</dt><dd class="num" id="oRealms"></dd></div>
+    <div><dt>XP earned</dt><dd class="num" id="oXp"></dd></div>
     <div><dt>Score</dt><dd class="num" id="oScore"></dd></div>
     <div><dt>Banked total</dt><dd class="num" id="oBank"></dd></div>
     <div><dt>Best run</dt><dd class="num" id="oBest"></dd></div>
   </dl>
-  <div class="btns"><button id="again">Restart chase</button><button class="quiet" id="fresh" hidden>New chase</button><button class="quiet" id="overJobs">Missions</button></div></div>
+  <div class="btns"><button id="again">Restart chase</button><button class="quiet" id="fresh" hidden>New chase</button><button class="quiet" id="overJobs">Missions</button><button class="quiet" id="overGarage">Garage</button></div></div>
 </section>
 
 <script type="module">
@@ -202,7 +222,11 @@ const CONFIG = {
   tankers: 46, scaffolds: 22,
   realmBonus: 500, lavaDamage: 15, lavaCopDamage: 110,
   player: { accel: 21, vmax: 62, nitroAccel: 27, nitroVmax: 84, brake: 40, reverse: 16, turn: 2.05, grip: 10, driftGrip: 1.7, mass: 1.2, health: 100 },
-  nitro: { drain: .30, regen: .045, drift: .16, nearMiss: .16 },
+  // boost works like a race car's battery: it refills when you brake, drift, sit in a slipstream or cross a boost pad
+  nitro: { drain: .30, regen: .045, drift: .16, nearMiss: .16, brake: .13, tow: .07, pad: .25, padTime: 1.1 },
+  tow: { near: 6, far: 28, speed: 24, accel: .22, vmax: .06 },        // slipstream: how far behind a car, how fast, and what it gives
+  tyres: { wear: .014, loss: .25 },                                  // wear per second of hard sliding, and the grip lost when they are worn out
+  pads: 3, pitRadius: 7,                                             // boost pads per realm, size of a pit stop
   emp: { radius: 48, stun: 4.5, cooldown: 14 },
   // borders and locked realms
   borders: [-308, 332], borderMargin: 15,          // the lines of gates (same on both axes), and how far past one counts as crossing
@@ -540,7 +564,7 @@ const realmIndex = (x, z) => third(z) * 3 + third(x);
 const SPAN = [[-1e6, BORDER_A], [BORDER_A, BORDER_B], [BORDER_B, 1e6]];
 const realmRect = i => ({ x0: SPAN[i % 3][0], x1: SPAN[i % 3][1], z0: SPAN[i / 3 | 0][0], z1: SPAN[i / 3 | 0][1] });
 const realmAt = (x, z) => REALMS[realmIndex(x, z)];
-const world = { lava: new Grid(12), chunks: [], streams: [], boxes: new Grid(20), surfs: new Grid(20), props: new Grid(12), tall: [], nodes: [], breakers: [], blocks: [], containers: [], safeSpots: [], ramps: [], temples: [], pools: [], stations: [] };
+const world = { lava: new Grid(12), chunks: [], streams: [], boxes: new Grid(20), surfs: new Grid(20), props: new Grid(12), tall: [], nodes: [], breakers: [], blocks: [], containers: [], safeSpots: [], ramps: [], temples: [], pools: [], stations: [], pits: [], pads: [] };
 
 const addBox = (x, z, hx, hz, y0 = 0, y1 = 100, tall = true) => {
   const b = { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, y0, y1, tall };
@@ -1058,9 +1082,9 @@ function stepVehicle(v, P, dt) {
     v.slip = Math.abs(f) > 3 || Math.abs(l) > 3 ? Math.abs(Math.atan2(l, Math.abs(f) + .01)) : 0;
     const hold = v.slip > .22 && I.gas && Math.abs(I.steer) > .1;                       // power keeps a slide alive
     v.drift = I.hand && Math.abs(f) > 7 ? Math.min(1, v.drift + 6 * dt) : Math.max(0, v.drift - (hold ? .55 : 2.6) * dt);
-    const grip = lerp(P.grip, P.driftGrip, v.drift) * (v.surf ? 1 : realmAt(v.x, v.z).grip), l1 = l * Math.exp(-grip * dt);
+    const land = v.surf ? 1 : realmAt(v.x, v.z).grip, grip = lerp(P.grip, P.driftGrip, v.drift) * (land + (1 - land) * (P.terrain || 0)) * (1 + (P.down || 0) * Math.abs(f) / 60), l1 = l * Math.exp(-grip * dt);
     if (I.gas && f > 0) f = Math.min(Math.hypot(f, l), f + Math.abs(l - l1) * .42); l = l1;                            // carry speed out of a drift
-    const sp = Math.abs(f), turn = Math.min(sp * .17, P.turn - sp * .0125) * (1 + .5 * v.drift);
+    const sp = Math.abs(f), turn = Math.min(sp * .17, P.turn - sp * .0125) * (1 + .5 * v.drift) * (1 + (P.trail || 0) * I.brake * clamp(sp / 30, 0, 1));      // braking into a corner turns the nose in
     v.yaw = damp(v.yaw, I.steer * turn * (f < -1 ? -1 : 1), v.drift > .3 ? 6 : 10, dt);
   } else { v.yaw = damp(v.yaw, I.steer * .7, 2, dt); }
   v.spin *= Math.exp(-3.2 * dt); v.h += (v.yaw + v.spin) * dt;
@@ -1141,8 +1165,8 @@ function tyreFx(v, dt, strong) {
 /* =====================================================================
    8. PLAYER
    ===================================================================== */
-const player = makeVehicle({ mass: CONFIG.player.mass, nitro: 1, emp: 0, flat: 0 });
-const flatTyres = () => { const P = CONFIG.player; return { ...P, vmax: P.vmax * .7, nitroVmax: P.nitroVmax * .68, accel: P.accel * .8, grip: P.grip * .6 }; };
+const player = makeVehicle({ mass: CONFIG.player.mass, nitro: 1, emp: 0, flat: 0, tyre: 1, padT: 0, draft: 0 });
+const flatTyres = P => { return { ...P, vmax: P.vmax * .7, nitroVmax: P.nitroVmax * .68, accel: P.accel * .8, grip: P.grip * .6 }; };
 const keys = {};
 const visual = { root: new THREE.Group(), chassis: new THREE.Group(), wheels: [], tail: [] };
 function buildPlayer() {
@@ -1159,7 +1183,7 @@ player.onHit = (imp, x, z, other, seg) => {
   const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
   if (other && seg < 0 && other.pit && !player.boost) { player.spin += Math.sign(player.spin || 1) * 1.1; player.drift = 1; feed('PIT hit', 'var(--red)'); }
 };
-function hurt(d) { if (game.state !== 'play' || d <= 0) return; player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
+function hurt(d) { if (game.state !== 'play' || d <= 0) return; d *= drive.damage; player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
 function readInput(dt) {
   const p = player, I = p.in, live = game.state === 'play';
   const k = (...a) => live && a.some(c => keys[c]), s = (k('KeyA', 'ArrowLeft') ? 1 : 0) - (k('KeyD', 'ArrowRight') ? 1 : 0);
@@ -1167,12 +1191,14 @@ function readInput(dt) {
   I.gas = k('KeyW', 'ArrowUp') ? 1 : 0; I.brake = k('KeyS', 'ArrowDown') ? 1 : 0; I.hand = k('Space'); if (!live) { I.brake = p.f > 1 ? .5 : 0; }
   const want = k('ShiftLeft', 'ShiftRight') && I.gas && p.nitro > 0 && (p.boost || p.nitro > .08);
   if (want && !p.boost) { audio.burst('highpass', 900, 3800, .4, .35); shake(.2); }
-  p.boost = !!want;
+  p.boost = !!want || p.padT > 0 && !!I.gas;
 }
 function updatePlayer(dt) {
-  const p = player, N = CONFIG.nitro, sp = Math.abs(p.f);
-  if (p.boost) p.nitro = Math.max(0, p.nitro - N.drain * dt); else p.nitro = Math.min(1, p.nitro + N.regen * dt);
-  if (p.slip > .25 && sp > 12 && p.grounded) { p.nitro = Math.min(1, p.nitro + N.drift * dt * (p.boost ? .3 : 1)); game.driftT += dt; game.score += 60 * dt; } else { if (game.driftT > 1) feed(`Drift ${game.driftT.toFixed(1)} s`, 'var(--text)', game.driftT * 100); game.driftT = 0; }
+  const p = player, N = CONFIG.nitro, sp = Math.abs(p.f), charge = (k, t = dt) => { p.nitro = Math.min(1, p.nitro + k * drive.charge * t); }; updateDriver(dt);
+  if (p.padT > 0) p.padT -= dt; else if (p.boost) p.nitro = Math.max(0, p.nitro - drive.drain * dt); else charge(N.regen);
+  if (p.in.brake && p.f > 14 && p.grounded) charge(N.brake); if (p.draft > .3) charge(N.tow * p.draft);
+  if (p.slip > .25 && sp > 12 && p.grounded) p.tyre = Math.max(0, p.tyre - CONFIG.tyres.wear * drive.wear * dt); if (p.tyre < .4 && !game.tyreTold) { game.tyreTold = true; say('Your tyres are nearly gone. Lose the police, then stop at a P on your map for a new set.'); }
+  if (p.slip > .25 && sp > 12 && p.grounded) { charge(N.drift * (p.boost ? .3 : 1)); game.driftT += dt; game.score += 60 * dt; } else { if (game.driftT > 1) feed(`Drift ${game.driftT.toFixed(1)} s`, 'var(--text)', game.driftT * 100); game.driftT = 0; }
   p.emp = Math.max(0, p.emp - dt * (mission.S?.type === 'stations' ? 1.8 : 1));
   // gears are only for sound and the dash
   const G = [0, 13, 24, 36, 49, 63, 90]; let g = 1; while (g < 6 && sp > G[g]) g++; p.gear = p.f < -1 ? 'R' : g; p.rpm = damp(p.rpm, p.f < -1 ? .4 : .28 + .72 * (sp - G[g - 1]) / (G[g] - G[g - 1]) * (p.in.gas ? 1 : .8), 12, dt);
@@ -1198,12 +1224,12 @@ function updateRealm(dt) {                 // haze, weather, hazards and discove
     else if (R.air === 'spore') fx.fire.add(x, rnd(.5, 7), z, rnd(-.6, .6), rnd(-.2, .5), rnd(-.6, .6), 3, .22, .12, .5, 1, .3, .5, 0);
     else fx.smoke.add(x, rnd(.2, 2.5), z, rnd(5, 9), rnd(0, .5), rnd(-1, 1), 1.8, 2, 6, .82, .6, .4, R.air === 'sand' ? .13 : .07, 0);
   }
-  if (p.grounded && inLava(p)) { for (let q = 0; q < 3; q++) fx.fire.add(p.x + rnd(-1, 1), p.y + .3, p.z + rnd(-1.5, 1.5), p.vx * .3, rnd(2, 5), p.vz * .3, .5, 1.6, .4, 1, .35, .05, .5, 1); if ((realm.lavaT -= dt) < 0) { realm.lavaT = .3; hurt(CONFIG.lavaDamage * .3); audio.burst('highpass', 2600, 900, .25, .3); } }
+  if (p.grounded && inLava(p)) { for (let q = 0; q < 3; q++) fx.fire.add(p.x + rnd(-1, 1), p.y + .3, p.z + rnd(-1.5, 1.5), p.vx * .3, rnd(2, 5), p.vz * .3, .5, 1.6, .4, 1, .35, .05, .5, 1); if ((realm.lavaT -= dt) < 0) { realm.lavaT = .3; hurt(CONFIG.lavaDamage * .3 * drive.lava); audio.burst('highpass', 2600, 900, .25, .3); } }
   for (const o of police.list) if (o.on && !o.wreck && o.grounded && inLava(o)) { o.health -= CONFIG.lavaCopDamage * dt; if (o.health <= 0) { wreckCop(o, 'Cop burned up'); missionEvent('lava'); } }
 }
 function rescue() { const n = nearestNode(player.x, player.z, 0, q => q.realm === game.here); const m = n.e.map(e => world.nodes[e[0]]).sort((a, b) => a.z - b.z)[0]; Object.assign(player, { x: n.x, z: n.z, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.atan2(m.x - n.x, m.z - n.z), grounded: true, drift: 0, skid: [null, null] }); player.visY = n.y; player.y = n.y; cam.snap = true; }
 function fireEmp() {
-  if (game.state !== 'play' || player.emp > 0) return; if (mission.S?.noEmp && !missionAway()) { feed('No EMP on this job', 'var(--blue)'); return; } player.emp = CONFIG.emp.cooldown; audio.emp(); shake(.35); fx.ringT = 0; fx.ring.position.set(player.x, player.y, player.z); let n = 0;
+  if (game.state !== 'play' || player.emp > 0) return; if (mission.S?.noEmp && !missionAway()) { feed('No EMP on this job', 'var(--blue)'); return; } player.emp = drive.emp; audio.emp(); shake(.35); fx.ringT = 0; fx.ring.position.set(player.x, player.y, player.z); let n = 0;
   for (const c of police.list) if (c.on && !c.wreck && Math.hypot(c.x - player.x, c.z - player.z) < CONFIG.emp.radius) { c.stun = CONFIG.emp.stun; n++; sparks(c.x, c.y + 1.2, c.z, 18, 6, .4, .7, 1); }
   if (n) { trick('emp'); provoke('You hit a patrol'); } missionEvent('emp');
   feed(n ? `EMP: ${n} stunned` : 'EMP: no one in range', 'var(--blue)', n * 100);
@@ -1218,6 +1244,101 @@ function drawPlayer(dt) {
   if (p.boost && Math.random() < dt * 90) fx.fire.add(p.x - sh * 2.7, p.visY + .3, p.z - ch * 2.7, p.vx * .5 + rnd(-1, 1), rnd(0, 1), p.vz * .5 + rnd(-1, 1), .2, .3, .06, .35, .65, 1, .6, 1);
   headlight.position.set(p.x + sh * 2.3, p.visY + .8, p.z + ch * 2.3); headlight.target.position.set(p.x + sh * 22, p.visY - .6, p.z + ch * 22); headlight.intensity = headlight.userData.k;
 }
+
+/* =====================================================================
+   8a. THE DRIVER  - level, money, upgrades, paint, the car's story, pit stops, boost pads
+   With no upgrades and no parts the car drives exactly like CONFIG.player.
+   ===================================================================== */
+const mphOf = v => Math.round(v * 2.237), pct = v => `${Math.round(v * 100)}%`;
+// Five steps each. `show` is what the garage prints for a step.
+const UPGRADES = {
+  engine:  { name: 'Engine', does: 'Top speed and pull', show: t => `${mphOf(CONFIG.player.vmax * (1 + .03 * t))} mph` },
+  battery: { name: 'Boost battery', does: 'Longer boost, faster refill', show: t => `${(1 / (CONFIG.nitro.drain * (1 - .07 * t))).toFixed(1)} s` },
+  tyres:   { name: 'Tyres', does: 'More grip, slower wear', show: t => pct(1 + .05 * t) },
+  brakes:  { name: 'Brakes', does: 'Stop shorter, charge more boost', show: t => pct(1 + .08 * t) },
+  aero:    { name: 'Wings', does: 'High-speed grip, better slipstream', show: t => `+${pct(.06 * t)}` },
+  armour:  { name: 'Armour', does: 'Less damage from every hit', show: t => pct(1 - .08 * t) },
+};
+const UP_COST = [1500, 4000, 8000, 15000, 26000], UP_LEVEL = [1, 3, 6, 10, 15], MAX_LEVEL = 30;
+// The car's story: the Warden took it apart, and every finished realm gives one part back.
+const STORY = { name: 'Patch', intro: 'You found the car in a flooded garage in Harbor City. Juno says it was built to drive between worlds, so the Warden took it apart and hid nine pieces, one in every realm. She calls it Patch. Finish a realm and you bring one piece home.' };
+const PARTS = [                             // same order as REALMS
+  { part: 'Winter tread', text: 'Rubber that remembers snow. It was frozen inside a lodge wall.', gives: 'Tyres wear 25% slower', paint: ['Glacier', 0xbfe4f5] },
+  { part: 'Heat shield', text: 'It sat under the lava for years and never melted.', gives: 'Lava does half the damage', paint: ['Ember red', 0xb3200e] },
+  { part: 'Sand filter', text: 'The convoy was not carrying crates. It was carrying this.', gives: 'Better grip on sand and ice', paint: ['Dune', 0xc08a4a] },
+  { part: 'Light battery', text: 'The whole Neon Ward ran on it. Now the lights are out and Patch is awake.', gives: 'Boost lasts 10% longer', paint: ['Neon pink', 0xe0127a] },
+  { part: 'The heart', text: 'The crown was never a crown. It is what makes Patch cross between worlds, and it is home again.', gives: '3% more top speed', paint: ['Royal violet', 0x4a1fb0] },
+  { part: 'Race gearbox', text: 'Old Metro raced at night. Patch won most of it.', gives: '3% more pull', paint: ['Metro silver', 0xaeb4bd] },
+  { part: 'Root harness', text: 'Vines grew around the wiring. Juno says to leave them, they help.', gives: 'EMP recharges 2 s sooner', paint: ['Jungle', 0x1f6b2a] },
+  { part: 'Starter coil', text: 'The engine turned over on the first try. Juno did not say anything for a while.', gives: 'Boost refills 10% faster', paint: ['Harbor teal', 0x0b7f86] },
+  { part: 'Steel spine', text: 'Someone at the Scrapyard had been keeping it dry.', gives: '5% less damage', paint: ['Primer black', 0x1a1b1f] },
+];
+const driver = { xp: 0, level: 1, up: {}, paint: -1, seen: 0, saveT: 0, load() { const o = store.json('v3.driver') || { xp: MISSIONS.slice(0, missionsDone()).reduce((a, M) => a + M.reward, 0) / 10 }; this.xp = +o.xp || 0;      // an older save starts with the XP its missions were worth
+    this.up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, clamp(o.up?.[k] | 0, 0, 5)])); this.paint = PARTS[o.paint] ? o.paint | 0 : -1; this.level = levelAt(this.xp); refit(); }, save() { store.set('v3.driver', JSON.stringify({ xp: Math.round(this.xp), up: this.up, paint: this.paint })); } };
+const xpFor = l => Math.round(200 * (l - 1) ** 1.7), levelAt = x => { let l = 1; while (l < MAX_LEVEL && x >= xpFor(l + 1)) l++; return l; };
+const drive = {}, hands = {};                // drive: the car as it is built. hands: the same, with worn tyres and slipstream mixed in
+function refit() {
+  const B = CONFIG.player, N = CONFIG.nitro, u = driver.up, has = i => finished(i), k = (i, v) => has(i) ? v : 1;
+  Object.assign(drive, B, { vmax: B.vmax * (1 + .03 * u.engine) * k(CITADEL, 1.03), nitroVmax: B.nitroVmax * (1 + .025 * u.engine) * k(CITADEL, 1.03), accel: B.accel * (1 + .05 * u.engine) * k(METRO, 1.03), nitroAccel: B.nitroAccel * (1 + .04 * u.battery),
+    brake: B.brake * (1 + .08 * u.brakes), grip: B.grip * (1 + .05 * u.tyres), down: .06 * u.aero, trail: .15, tow: 1 + .15 * u.aero, terrain: has(DUNE) ? .15 : 0, wear: (1 - .12 * u.tyres) * k(FROST, .75), damage: (1 - .08 * u.armour) * k(SCRAP, .95), lava: k(EMBER, .5),
+    drain: N.drain * (1 - .07 * u.battery) * k(NEON, .9), charge: (1 + .06 * u.battery + .05 * u.brakes) * k(HARBOR, 1.1), emp: CONFIG.emp.cooldown - (has(MAW) ? 2 : 0) });
+  if (driver.paint >= 0 && !has(driver.paint)) driver.paint = -1; if (visual.paint) visual.paint.color.setHex(driver.paint < 0 ? visual.gold : PARTS[driver.paint].paint[1]);
+}
+function handling() {
+  const p = player, T = CONFIG.tow; Object.assign(hands, drive); hands.grip *= 1 - CONFIG.tyres.loss * (1 - p.tyre); if (p.draft > 0) { const q = p.draft * drive.tow; hands.accel *= 1 + T.accel * q; hands.vmax *= 1 + T.vmax * q; hands.nitroVmax *= 1 + T.vmax * .5 * q; }
+  return p.flat > 0 ? flatTyres(hands) : hands;
+}
+function updateDriver(dt) {
+  const p = player, g = game, T = CONFIG.tow, sh = Math.sin(p.h), ch = Math.cos(p.h); if (g.state !== 'play') return;
+  // slipstream behind any car ahead that is going your way
+  let best = 0; if (p.f > T.speed) for (const c of police.list) { if (!c.on || c.wreck || Math.abs(c.y - p.y) > 2) continue; const dx = c.x - p.x, dz = c.z - p.z, a = dx * sh + dz * ch, l = Math.abs(dx * ch - dz * sh); if (a > T.near && a < T.far && l < 2.6 && Math.cos(c.h - p.h) > .85 && Math.hypot(c.vx, c.vz) > T.speed * .7) best = Math.max(best, 1 - (a - T.near) / (T.far - T.near) * .5); }
+  p.draft = damp(p.draft, best, best ? 5 : 3, dt); if (p.draft > .5 && !g.towed) { g.towed = true; feed('Slipstream', 'var(--cyan)', 50); } else if (p.draft < .1) g.towed = false;
+  for (const q of world.pads) if (p.grounded && !p.surf && p.f > 6 && Math.abs(q.axis === 'x' ? p.x - q.x : p.z - q.z) < 7.5 && Math.abs(q.axis === 'x' ? p.z - q.z : p.x - q.x) < 6) { if (p.padT < .5) { p.nitro = Math.min(1, p.nitro + CONFIG.nitro.pad); feed('Boost pad', 'var(--cyan)', 50); audio.burst('highpass', 900, 3800, .4, .35); } p.padT = CONFIG.nitro.padTime; }
+  // every 10 points of score are 1 XP, and you keep them even when you are busted
+  if (g.score > driver.seen) { driver.xp += (g.score - driver.seen) / 10; driver.seen = g.score; const l = levelAt(driver.xp); if (l > driver.level) { let pay = 0; while (driver.level < l) pay += ++driver.level * 250; g.bank += pay; store.set('bank', g.bank); feed(`Level ${l}: ${fmt(pay)} money`, 'var(--violet)'); audio.star(); driver.save(); } }
+  if ((driver.saveT += dt) > 10) { driver.saveT = 0; driver.save(); }
+  const q = world.pits[g.here], d = q ? Math.hypot(q.x - p.x, q.z - p.z) : 1e9; if (d > CONFIG.pitRadius + 5) g.pitReady = true;
+  if (d < CONFIG.pitRadius && g.pitReady && pitOpen()) { if (Math.hypot(p.vx, p.vz) < 3) enterPit(); else if (!g.pitTold) { g.pitTold = true; feed('Stop here for the pit crew', 'var(--text)'); } } else if (d > 40) g.pitTold = false;
+}
+const pitOpen = () => !game.chase && !mission.cur && unlocked(game.here);
+function enterPit() { const p = player; game.pitReady = false; Object.assign(p, { health: 100, tyre: 1, nitro: 1, flat: 0, vx: 0, vz: 0 }); p.in.gas = p.in.brake = 0; p.boost = false; audio.chirp(1); game.state = 'pit'; openGarage(); }
+function buyUpgrade(k) {
+  const t = driver.up[k], c = UP_COST[t]; if (t >= 5 || driver.level < UP_LEVEL[t] || game.bank < c) return false;
+  game.bank -= c; store.set('bank', game.bank); driver.up[k]++; driver.save(); refit(); audio.chirp(1); return true;
+}
+function buildDriver() {                    // places are chosen by a rule, not by the seeded random numbers, so the city stays the same
+  const near = (l, x, z) => l.reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), free = world.nodes.filter(n => n.kind === 'mid' && n.y < 1 && Math.abs(n.x) < HALF - 30 && Math.abs(n.z) < HALF - 30 && Math.abs(n.x - CONFIG.highway.nsX) > 90 && Math.abs(n.z - CONFIG.highway.ewZ) > 30 && !solidAt(n.x, n.z, 5) && world.breakers.every(b => Math.hypot(b.x - n.x, b.z - n.z) > 26));
+  const begin = MISSIONS.map(giverOf); world.pits = REALMS.map((_, i) => { const S = HALF * 2 / 3; return near(world.safeSpots.filter(q => q.y !== 1 && begin.every(n => Math.hypot(n.x - q.x, n.z - q.z) > 60) && realmIndex(q.x, q.z) === i && !solidAt(q.x, q.z)), (i % 3 - 1) * S + 150, ((i / 3 | 0) - 1) * S - 150); });
+  world.pads = REALMS.flatMap((_, i) => { const S = HALF * 2 / 3, cx = (i % 3 - 1) * S, cz = ((i / 3 | 0) - 1) * S, l = free.filter(n => n.realm === i), out = []; for (let k = 0; k < CONFIG.pads; k++) { const a = k * 2.094 + i * .7, c = l.filter(n => out.every(o => Math.hypot(o.x - n.x, o.z - n.z) > 120)); if (c.length) out.push(near(c, cx + Math.cos(a) * 200, cz + Math.sin(a) * 200)); } return out.map(n => ({ x: n.x, z: n.z, axis: n.axis })); });
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 17; g.lineJoin = 'round'; for (const y of [52, 128, 204]) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(128 + s * 18, y + s * 16); g.lineTo(128 + s * 66, y - s * 16); g.lineTo(128 + s * 114, y + s * 16); g.stroke(); }   // each side of the road points its own way
+  const m = fx.pads = new THREE.InstancedMesh(new THREE.PlaneGeometry(11, 15).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: 0x59d8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2 }), world.pads.length); m.frustumCulled = false; world.pads.forEach((q, i) => m.setMatrixAt(i, setMat(M4, q.x, .19, q.z, q.axis === 'x' ? Math.PI / 2 : 0))); scene.add(m);
+  const beam = fx.ring.material.clone(); beam.uniforms = { a: { value: .1 }, c: { value: new THREE.Color(.9, .9, .95) } }; fx.pit = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 5, 36, 1, true).translate(0, 2.5, 0), beam); c.renderOrder = 7; fx.pit.add(c, new THREE.Mesh(new THREE.RingGeometry(6.3, 7, 44).rotateX(-Math.PI / 2).translate(0, .24, 0), new THREE.MeshBasicMaterial({ color: 0xf3eee4, fog: false }))); fx.pit.visible = false; scene.add(fx.pit);
+  visual.root.traverse(o => { if (o.isMesh && /^Paint/.test(o.material.name)) { visual.paint = o.material; visual.gold ??= o.material.color.getHex(); } });
+}
+function drawPitMark(g, r, lim, turn = 0) {   // white square with a P, on both maps
+  const q = world.pits[game.here], p = player; if (!q || !unlocked(game.here)) return; const dx = q.x - p.x, dz = q.z - p.z; if (Math.hypot(dx, dz) > lim) return;
+  g.save(); g.translate(q.x, q.z); g.rotate(turn); g.globalAlpha = pitOpen() ? 1 : .45; g.fillStyle = '#f3eee4'; g.strokeStyle = '#15161a'; g.lineWidth = r * .25; g.beginPath(); g.roundRect(-r, -r, r * 2, r * 2, r * .45); g.stroke(); g.fill(); g.fillStyle = '#15161a'; g.font = `800 ${r * 1.7}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P', 0, r * .12); g.restore();
+}
+
+/* ---- the garage screen ---- */
+let gTab = 'up';
+function openGarage(tab = gTab) {
+  gTab = tab; const L = driver.level, a = xpFor(L), b = xpFor(L + 1), body = $('gBody'), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  $('gLevel').textContent = `Level ${L}`; $('gXp').textContent = L >= MAX_LEVEL ? 'Top level' : `${fmt(b - driver.xp)} XP to level ${L + 1}`; $('gBar').style.transform = `scaleX(${L >= MAX_LEVEL ? 1 : clamp((driver.xp - a) / (b - a), 0, 1)})`; $('gMoney').textContent = fmt(game.bank); $('gBack').textContent = game.state === 'pit' ? 'Back to the road' : 'Back';
+  for (const t of document.querySelectorAll('#gTabs button')) { const on = t.dataset.t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; } body.textContent = ''; body.setAttribute('aria-labelledby', `gt-${tab}`);
+  if (tab === 'up') for (const [k, U] of Object.entries(UPGRADES)) {
+    const t = driver.up[k], c = UP_COST[t], row = el('div', 'up'), txt = el('div'), pips = el('span', 'pips'); pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', `Step ${t} of 5`); for (let i = 0; i < 5; i++) pips.append(el('i', i < t ? 'on' : ''));
+    const h = el('div', 'h'); h.append(el('b', '', U.name), pips); txt.append(h, el('span', 'd', U.does)); const v = el('span', 'v num', t < 5 ? `${U.show(t)} → ${U.show(t + 1)}` : U.show(t));
+    const lock = t < 5 && L < UP_LEVEL[t], poor = t < 5 && !lock && game.bank < c, B = el('button', lock || poor || t >= 5 ? 'quiet' : '', t >= 5 ? 'Maxed' : lock ? `Level ${UP_LEVEL[t]}` : fmt(c)); B.disabled = t >= 5 || lock || poor; B.setAttribute('aria-label', t >= 5 ? `${U.name} is maxed` : lock ? `${U.name} needs level ${UP_LEVEL[t]}` : `Upgrade ${U.name} for ${fmt(c)}${poor ? ', not enough money' : ''}`);
+    B.onclick = () => { if (buyUpgrade(k)) { openGarage('up'); const n = $('gBody').querySelector(`[data-k=${k}]`); (n.disabled ? $('gBack') : n).focus(); } }; B.dataset.k = k; row.append(txt, v, B); body.append(row);
+  } else if (tab === 'paint') {
+    const grid = el('div', 'paints'); [[-1, 'Patch gold', visual.gold], ...realmOrder().map(i => [i, ...PARTS[i].paint])].forEach(([i, n, c]) => { const ok = i < 0 || finished(i), B = el('button', 'paint'), w = el('i'); w.style.background = `#${new THREE.Color(c).getHexString()}`; B.append(w, el('b', '', n), el('span', '', driver.paint === i ? 'On the car' : ok ? 'Use this' : `Finish ${REALMS[i].name}`)); B.disabled = !ok; B.setAttribute('aria-pressed', driver.paint === i); B.onclick = () => { driver.paint = i; driver.save(); refit(); openGarage('paint'); $('gBody').querySelector('[aria-pressed=true]').focus(); }; grid.append(B); }); body.append(grid);
+  } else {
+    body.append(el('p', 'lead', STORY.intro)); const l = el('ol', 'parts'); realmOrder().forEach(i => { const ok = finished(i), P = PARTS[i], li = el('li', ok ? 'on' : ''); li.append(el('b', '', ok ? P.part : 'Missing part'), el('span', 'w', REALMS[i].name), el('span', 'd', ok ? P.text : `Finish ${REALMS[i].name} to bring it home.`)); if (ok) li.append(el('span', 'v', P.gives)); l.append(li); }); body.append(l);
+  }
+  show('garage'); $(`gt-${tab}`).focus();
+}
+function closeGarage() { if (game.state === 'pit') { game.state = 'play'; cam.snap = true; show(null); document.activeElement?.blur(); } else show(game.state === 'over' ? 'over' : 'menu'); }
 
 /* =====================================================================
    8b. THE LAW  - realm borders, chases, police memory and learning
@@ -1559,7 +1680,7 @@ const cam = { h: 0, trauma: 0, x: 0, y: 4, z: 0, fov: 64, snap: true, dist: 7 };
 function shake(k) { cam.trauma = Math.min(1, cam.trauma + k * (REDUCED ? .2 : 1)); }
 function updateCamera(dt, raw, now) {
   const p = player;
-  if (game.state === 'menu') { const a = now * .12 + .6, x = p.x + Math.sin(a) * 8.5, z = p.z + Math.cos(a) * 8.5; camera.position.set(x, 2.1, z); const r = V3.set(p.x - x, 0, p.z - z).normalize(); camera.lookAt(p.x + r.z * 2.6, 1.1, p.z - r.x * 2.6); camera.fov = 46; camera.updateProjectionMatrix(); cam.h = Math.atan2(p.x - x, p.z - z); return; }
+  if (game.state === 'menu' || game.state === 'pit') { const a = now * .12 + .6, x = p.x + Math.sin(a) * 8.5, z = p.z + Math.cos(a) * 8.5; camera.position.set(x, 2.1, z); const r = V3.set(p.x - x, 0, p.z - z).normalize(); camera.lookAt(p.x + r.z * 2.6, 1.1, p.z - r.x * 2.6); camera.fov = 46; camera.updateProjectionMatrix(); cam.h = Math.atan2(p.x - x, p.z - z); return; }
   const sp = Math.hypot(p.vx, p.vz), back = keys.KeyC && game.state === 'play';
   let th = p.h; if (sp > 6 && p.f > 0) th = p.h + clamp(wrap(Math.atan2(p.vx, p.vz) - p.h), -.7, .7) * .55; if (game.state === 'over') th = cam.h + .5;
   if (back) cam.h = p.h + Math.PI; else if (cam.back || cam.snap) cam.h = p.h; else cam.h += wrap(th - cam.h) * (1 - Math.exp(-6.5 * dt)); cam.back = back;
@@ -1581,7 +1702,8 @@ const fmt = n => Math.round(n).toLocaleString('en-US'), clock = t => `${t / 60 |
 function feed(text, color = 'var(--text)', pts = 0) { if (game.state !== 'play') return; if (pts && !/Takedown|breaker|crashed|down$|wiped|burned/.test(text)) game.score += pts; if ($('feed').lastChild?.textContent === text) return; const d = document.createElement('div'); d.textContent = pts ? `${text} +${fmt(pts)}` : text; d.style.color = color; const f = $('feed'); f.append(d); while (f.children.length > 3) f.firstChild.remove(); d.onanimationend = () => d.remove(); }
 function updateHud() {
   const p = player, g = game; hud.set('mph', String(Math.round(Math.abs(p.f) * 2.237))); hud.set('gear', String(p.gear || 1)); hud.bar('barN', p.nitro); hud.set('txtN', Math.round(p.nitro * 100) + '%');
-  hud.bar('barE', 1 - p.emp / CONFIG.emp.cooldown); hud.set('txtE', p.emp > 0 ? Math.ceil(p.emp) + ' s' : 'Ready'); $('rowE').classList.toggle('ready', p.emp <= 0); hud.bar('barH', p.health / 100); hud.set('txtH', Math.ceil(p.health) + '%'); $('rowH').classList.toggle('low', p.health < 30);
+  hud.bar('barE', 1 - p.emp / drive.emp); hud.set('txtE', p.emp > 0 ? Math.ceil(p.emp) + ' s' : 'Ready'); $('rowE').classList.toggle('ready', p.emp <= 0); hud.bar('barH', p.health / 100); hud.set('txtH', Math.ceil(p.health) + '%'); $('rowH').classList.toggle('low', p.health < 30); hud.bar('barT', p.tyre); hud.set('txtT', Math.ceil(p.tyre * 100) + '%'); $('rowT').classList.toggle('low', p.tyre < .3); $('rowN').classList.toggle('tow', p.draft > .4 || p.padT > 0);
+  hud.set('lvlN', `Level ${driver.level}`); hud.bar('lvlBar', driver.level >= MAX_LEVEL ? 1 : (driver.xp - xpFor(driver.level)) / (xpFor(driver.level + 1) - xpFor(driver.level)));
   updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', REALMS[realm.i]?.name || '');
   if (hud.heat !== g.heat) { [...$('stars').children].forEach((s, i) => { s.classList.toggle('on', i < g.heat); if (i === g.heat - 1) { s.classList.add('new'); setTimeout(() => s.classList.remove('new'), 350); } }); hud.heat = g.heat; }
   const bust = g.bust > .15, lock = !unlocked(g.here) && !g.chase, quiet = g.chase && g.quiet > 0, S = bust ? 'hot' : quiet ? 'cool' : lock ? 'lock' : g.pursuit === 'free' ? 'free' : g.pursuit === 'cool' ? 'cool' : 'hot'; if (hud.s !== S) { $('top').dataset.s = S; hud.s = S; }
@@ -1610,7 +1732,8 @@ function drawAtlas() {                     // full world map, north up; the chas
   for (const b of world.breakers) if (b.alive) { g.fillStyle = '#ff7a2e'; g.save(); g.translate(b.x, b.z); g.rotate(Math.PI / 4); g.fillRect(-9, -9, 18, 18); g.restore(); }
   for (const o of police.list) if (o.on && !o.wreck) { g.fillStyle = o.patrol ? '#5b9bff' : '#ff4a3d'; g.beginPath(); g.arc(o.x, o.z, 13, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); }
   if (game.safe && (!mission.cur || mission.S.type === 'safe')) { g.beginPath(); g.arc(game.safe.x, game.safe.z, 24, 0, 7); g.lineWidth = 9; g.strokeStyle = '#3ddc84'; if (game.pursuit === 'free') { g.fillStyle = '#3ddc84'; g.fill(); } g.stroke(); }
-  drawMarks(g, 26); g.translate(player.x, player.z); g.rotate(Math.PI - player.h); g.fillStyle = '#f7b516'; g.strokeStyle = '#15161a'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -38); g.lineTo(26, 28); g.lineTo(0, 14); g.lineTo(-26, 28); g.closePath(); g.stroke(); g.fill();
+  g.fillStyle = '#7fdcf5'; for (const q of world.pads) g.fillRect(q.x - (q.axis === 'x' ? 14 : 7), q.z - (q.axis === 'x' ? 7 : 14), q.axis === 'x' ? 28 : 14, q.axis === 'x' ? 14 : 28);
+  drawPitMark(g, 26, 1e9); drawMarks(g, 26); g.translate(player.x, player.z); g.rotate(Math.PI - player.h); g.fillStyle = '#f7b516'; g.strokeStyle = '#15161a'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -38); g.lineTo(26, 28); g.lineTo(0, 14); g.lineTo(-26, 28); g.closePath(); g.stroke(); g.fill();
 }
 function toggleAtlas() { if (game.state === 'play') { game.state = 'atlas'; show('atlas'); drawAtlas(); } else if (game.state === 'atlas') { game.state = 'play'; show(null); } }
 function drawRadar(now) {
@@ -1621,7 +1744,8 @@ function drawRadar(now) {
   if (police.power) { const c = police.power.c; g.beginPath(); g.arc(c.x, c.z, 9 + now * 3 % 1 * 9, 0, 7); g.stroke(); }
   for (const q of police.list) if (q.on && !q.wreck) { if (q.stun <= 0 && q.mode !== 'block') { const a = Math.PI / 2 - q.h; g.fillStyle = q.sees ? 'rgba(255,74,61,.26)' : 'rgba(91,155,255,.18)'; g.beginPath(); g.moveTo(q.x, q.z); g.arc(q.x, q.z, 62, a - .6, a + .6); g.fill(); } g.fillStyle = q.stun > 0 ? '#9aa0aa' : !q.patrol && (q.i % 2 ? fl : !fl) ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(q.x, q.z, 5.5, 0, 7); g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.stroke(); }
   if (game.safe && (!mission.cur || mission.S.type === 'safe')) { let dx = game.safe.x - p.x, dz = game.safe.z - p.z; const d = Math.hypot(dx, dz), m = range - 13; if (d > m) { dx *= m / d; dz *= m / d; } const on = game.pursuit === 'free'; g.beginPath(); g.arc(p.x + dx, p.z + dz, on ? 9 + Math.sin(now * 6) * 1.5 : 7, 0, 7); g.lineWidth = 3; g.strokeStyle = '#3ddc84'; if (on) { g.fillStyle = '#3ddc84'; g.fill(); } else g.stroke(); }
-  drawMarks(g, 8, range - 12); g.setTransform(s, 0, 0, s, R, R); g.fillStyle = '#fff'; g.strokeStyle = '#15161a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8); g.lineTo(0, 4); g.lineTo(-7.5, 8); g.closePath(); g.stroke(); g.fill();
+  g.fillStyle = '#7fdcf5'; for (const q of world.pads) g.fillRect(q.x - (q.axis === 'x' ? 5 : 4), q.z - (q.axis === 'x' ? 4 : 5), q.axis === 'x' ? 10 : 8, q.axis === 'x' ? 8 : 10);
+  drawPitMark(g, 8, range - 14, -p.h - Math.PI); drawMarks(g, 8, range - 12); g.setTransform(s, 0, 0, s, R, R); g.fillStyle = '#fff'; g.strokeStyle = '#15161a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8); g.lineTo(0, 4); g.lineTo(-7.5, 8); g.closePath(); g.stroke(); g.fill();
 }
 
 /* =====================================================================
@@ -1634,11 +1758,11 @@ function pickSafehouse(fixed = false) {      // always in a realm that is open t
   const p = player, dist = q => Math.hypot(q.x - p.x, q.z - p.z), all = world.safeSpots.filter(q => q.y !== 1 && !solidAt(q.x, q.z)), open = all.filter(q => unlocked(realmIndex(q.x, q.z))); let o;
   if (fixed) o = [all.filter(q => realmIndex(q.x, q.z) === CITADEL).sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z))[0]];
   else if (unlocked(game.here)) { const mine = open.filter(q => realmIndex(q.x, q.z) === game.here), far = mine.filter(q => dist(q) > 220); o = far.length ? far : mine; } else o = [open.reduce((a, b) => dist(b) < dist(a) ? b : a)];
-  const q = pick(o); game.safe = q; fx.safe.position.set(q.x, .15, q.z);
+  const away = o.filter(q => !world.pits.includes(q)), q = pick(away.length ? away : o); game.safe = q; fx.safe.position.set(q.x, .15, q.z);
 }
 function resetRun() {
-  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false }); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
-  Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
+  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false, towed: false, pitReady: true, pitTold: false, tyreTold: false }); driver.seen = 0; refit(); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
+  Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, tyre: 1, padT: 0, draft: 0, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
   for (const c of police.list) c.on = false; for (const p of props.active) if (p.spare) { p.hit = false; p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); } else restoreProp(p); props.active.length = 0; for (const p of props.spare) if (!p.free) { p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); }
   for (const b of world.breakers) if (!b.alive) { b.alive = true; drawBreaker(b); }
   Object.assign(police, { spawnT: 2, blockT: 14, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, corkT: 0, cut: null, power: null, powerT: 7, backup: 0, backupT: 0, strips: [] }); game.here = realmIndex(player.x, player.z); pickSafehouse(); fx.safe.visible = false; resetMissions(); cam.snap = true; cam.trauma = 0; setSky(.3); const R = realmAt(player.x, player.z); realm.c.setHex(R.haze); realm.k = R.k;
@@ -1648,10 +1772,11 @@ function startRun(M = null) {                 // M: jump straight into that miss
   audio.start(); const again = M && M === game.retry && mission.snap; if (again) law.restore(mission.snap); resetRun(); game.state = 'play'; show(null); const next = MISSIONS[missionsDone()];
   if (M?.steps) { const n = giverOf(M); placeAt(n); mission.offer = M; mission.giver = n; mission.odd = null; mission.retrying = !!again; } else if (next && next.realm !== HARBOR) placeAt(spotIn(next.realm, [giverOf(next)], 160));      // carry on where the story is
   if (!M?.steps && mission.odd && mission.odd.M.realm !== game.here) refreshOdd(); pickSafehouse(); startChase(); [[-2, 34], [2.5, 46]].forEach(([o, d], i) => { initCop(police.list[i], player.x + o + 2, 0, player.z + d, Math.PI, 'chase'); confine(police.list[i]); }); $('view').focus?.(); document.activeElement?.blur();
+  if (!M && !missionsDone() && !store.get('v3.met')) { store.set('v3.met', 1); say('That car is called Patch. The Warden took it apart and hid the pieces, one in every realm. Finish a realm and we bring one home.'); }
 }
 function endGame(win, why, busted = false) {
-  if (game.state !== 'play') return; endChase(busted); game.state = 'over'; game.slow = 0; if (win) { game.bank += Math.round(game.score); store.set('bank', game.bank); audio.star(); } else audio.tone('sawtooth', 300, 70, .9, .25); if (game.score > game.best) { game.best = Math.round(game.score); store.set('best', game.best); }
-  $('overT').textContent = win ? 'Clean getaway' : 'Busted'; $('overP').textContent = why; $('oTime').textContent = clock(game.time); $('oCops').textContent = game.wrecked; $('oHeat').textContent = `${game.maxHeat} of 5`; $('oRealms').textContent = `${game.realms.size} of 9`; $('oScore').textContent = fmt(game.score); $('oBank').textContent = fmt(game.bank); $('oBest').textContent = fmt(game.best); $('again').textContent = win ? 'Start next chase' : 'Restart chase';
+  if (game.state !== 'play') return; endChase(busted); driver.save(); game.state = 'over'; game.slow = 0; if (win) { game.bank += Math.round(game.score); store.set('bank', game.bank); audio.star(); } else audio.tone('sawtooth', 300, 70, .9, .25); if (game.score > game.best) { game.best = Math.round(game.score); store.set('best', game.best); }
+  $('overT').textContent = win ? 'Clean getaway' : 'Busted'; $('overP').textContent = why; $('oTime').textContent = clock(game.time); $('oCops').textContent = game.wrecked; $('oHeat').textContent = `${game.maxHeat} of 5`; $('oRealms').textContent = `${game.realms.size} of 9`; $('oXp').textContent = fmt(driver.seen / 10); $('oScore').textContent = fmt(game.score); $('oBank').textContent = fmt(game.bank); $('oBest').textContent = fmt(game.best); $('again').textContent = win ? 'Start next chase' : 'Restart chase';
   game.retry = win ? null : mission.cur || mission.last; if (game.retry) { $('overP').textContent = `${why} ${game.retry.title} is still waiting.`; $('again').textContent = 'Retry mission'; } $('fresh').hidden = !game.retry;
   $('radio').hidden = true; setTimeout(() => { if (game.state === 'over') show('over'); }, win ? 500 : 900);
 }
@@ -1763,7 +1888,7 @@ function oddJob(a) {                       // endless jobs, one realm at a time,
     { brief: 'Four police cars too many.', steps: [{ type: 'wreck', n: 4, time: 140, heat, text: 'Wreck police cars', say: 'Four of them. You know how this works.' }] },
   ]) };
 }
-const giverOf = M => M.odd ? spotIn(M.realm, [player], 180) : spotIn(M.realm, [], 0, MISSIONS.indexOf(M) * 3 + 1);
+const giverOf = M => M.odd ? spotIn(M.realm, [player, world.pits[M.realm]], 180) : spotIn(M.realm, [], 0, MISSIONS.indexOf(M) * 3 + 1);
 function offerMission() { const k = missionsDone(); mission.offer = MISSIONS[k] || null; mission.giver = mission.offer && giverOf(mission.offer); mission.goalId = -1; refreshOdd(true); }
 function refreshOdd(force = false) {         // the second beacon, in the finished realm you are in
   const m = mission, i = game.here; if (m.cur) return; if (!finished(i)) { m.odd = null; return; } if (!force && m.odd?.M.realm === i) return;
@@ -1793,8 +1918,8 @@ function stepDone() {
   const m = mission; audio.star(); if (m.step + 1 < m.cur.steps.length) { player.health = Math.min(100, player.health + 25); setStep(m.step + 1); return; }
   const M = m.cur, story = MISSIONS.indexOf(M), end = m.S.type === 'safe', done = missionsDone(), pay = Math.round(M.reward * (story >= 0 && story < done ? CONFIG.replayPay : 1)); m.cur = m.S = null; m.targets = []; m.mercy = 0;
   if (story >= 0) store.set('v1.missions', Math.max(done, story + 1));
-  game.bank += pay; store.set('bank', game.bank); game.score += pay; const open = story === done && MISSIONS[story + 1] && MISSIONS[story + 1].realm !== M.realm ? REALMS[MISSIONS[story + 1].realm].name : ''; player.health = Math.min(100, player.health + 40); player.nitro = 1;
-  feed(`Mission complete +${fmt(pay)}`, 'var(--gold)'); say(story < 0 ? 'Paid and forgotten. There is always another one.' : open ? `Nice work. ${open} is open to you now. Stay as long as you like.` : story + 1 < MISSIONS.length ? 'Nice work. Money is in your account, and I patched the car up a little.' : ''); if (open) feed(`${open} unlocked`, 'var(--green)'); offerMission();
+  game.bank += pay; store.set('bank', game.bank); game.score += pay; const open = story === done && MISSIONS[story + 1] && MISSIONS[story + 1].realm !== M.realm ? REALMS[MISSIONS[story + 1].realm].name : ''; player.health = Math.min(100, player.health + 40); player.nitro = 1; player.tyre = Math.min(1, player.tyre + .5); const part = story === done && finished(M.realm) ? PARTS[M.realm] : null; if (part) { refit(); feed(`Part found: ${part.part}`, 'var(--violet)'); }
+  feed(`Mission complete +${fmt(pay)}`, 'var(--gold)'); say(story < 0 ? 'Paid and forgotten. There is always another one.' : part ? `${part.text} ${part.gives}.${open ? ` ${open} is open to you now.` : ''}` : story + 1 < MISSIONS.length ? 'Nice work. Money is in your account, and I patched the car up a little.' : ''); if (open) feed(`${open} unlocked`, 'var(--green)'); offerMission();
   if (end) endGame(true, `${M.title} complete. The crown is yours, and ${fmt(pay)} is in the bank.`);
 }
 function missionFail(why) { const m = mission; m.last = m.cur; m.cur = m.S = null; m.mercy = 0; m.targets = []; feed(why, 'var(--red)'); audio.tone('sawtooth', 240, 90, .5, .22); m.ready = false; say(m.last?.realm === game.here ? 'That did not work. Press T to try again, or come back to the gold beacon.' : 'You left the realm, so the job is off. Press T and I will take you back to the beacon.'); offerMission(); }
@@ -1908,7 +2033,7 @@ let last = 0, hudT = 0, envT = 0;
 function simulate(raw) {
   const g = game; g.slow = Math.max(0, g.slow - raw); g.timeScale = damp(g.timeScale, g.slow > 0 ? .22 : 1, g.slow > 0 ? 14 : 5, raw); const dt = raw * g.timeScale;
   readInput(dt); updateBorders(dt); if (g.state === 'play') updatePursuit(dt); updatePolice(dt);
-  const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n, cars = police.list, tyres = player.flat > 0 ? flatTyres() : CONFIG.player;
+  const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n, cars = police.list, tyres = handling();
   for (let s = 0; s < n; s++) { stepVehicle(player, tyres, h); for (const c of cars) if (c.on) { stepVehicle(c, c.P, h); collideCars(player, c); } for (let i = 0; i < POOL; i++) if (cars[i].on) for (let j = i + 1; j < POOL; j++) if (cars[j].on) collideCars(cars[i], cars[j]); for (const c of cars) if (c.on) confine(c); }
   updatePlayer(dt); updateRealm(dt); updateMission(dt); updateBreakers(dt); updateProps(dt); return dt;
 }
@@ -1920,7 +2045,7 @@ function tick(raw, now) {
   if (game.state === 'play' && (envT += dt) > 20) { envT = 0; setSky(Math.min(1, sky.t + .055)); }
   if (game.state === 'menu') updateRealm(0); updateStreaming(raw);
   drawPlayer(dt || 1e-3); drawPolice(now); updateFx(dt, now); if (game.state !== 'pause' && game.state !== 'atlas') updateCamera(dt, raw, now);
-  drawMission(now);
+  drawMission(now); { const q = world.pits[game.here]; fx.pit.visible = game.state === 'play' && !!q && pitOpen(); if (q) fx.pit.position.set(q.x, 0, q.z); fx.pads.material.opacity = .62 + .25 * Math.sin(now * 5); }
   skyMesh.position.copy(camera.position);
   const D = sky.u.sunD.value, q = 160 / sun.shadow.mapSize.x * 4, ax = Math.round((player.x + Math.sin(cam.h) * 38) / q) * q, az = Math.round((player.z + Math.cos(cam.h) * 38) / q) * q; sun.target.position.set(ax, 0, az); sun.position.set(ax + D.x * 300, D.y * 300, az + D.z * 300);
   audio.update(dt, game.state === 'play');
@@ -1929,20 +2054,22 @@ function tick(raw, now) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const play = game.state === 'play';
   if (e.code === 'Tab' && (play || game.state === 'atlas') || game.state === 'atlas' && e.code === 'Escape') { e.preventDefault(); if (!e.repeat) toggleAtlas(); return; } if (play && /^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } keys[e.code] = true;   // a held handbrake must not press Restart
-  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
+  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'Escape' && !$('garage').hidden) { closeGarage(); return; } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pauseGame(true); });
 $('play').onclick = $('fresh').onclick = $('quit').onclick = () => startRun(); $('again').onclick = () => startRun(game.retry);
 $('jobsBtn').onclick = $('overJobs').onclick = openJobs; $('jobsBack').onclick = () => { if (game.state === 'over') show('over'); else show('menu'); };
+$('garageBtn').onclick = $('overGarage').onclick = () => openGarage(); $('gBack').onclick = closeGarage;
+for (const t of document.querySelectorAll('#gTabs button')) { t.onclick = () => { openGarage(t.dataset.t); t.focus(); }; t.onkeydown = e => { const l = [...document.querySelectorAll('#gTabs button')], d = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0; if (d) { const n = l[(l.indexOf(t) + d + l.length) % l.length]; openGarage(n.dataset.t); n.focus(); } }; }
 $('giveUp').onclick = () => { pauseGame(false); if (mission.cur) missionFail('Mission dropped'); }; $('resume').onclick = () => pauseGame(false);
 
 async function boot() {
   const bar = (v, m) => { $('loadBar').style.transform = `scaleX(${v})`; if (m) $('loadMsg').textContent = m; }, rest = () => new Promise(r => setTimeout(r, 20));
-  quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildPlayer(); buildPolice(); buildRadar(); law.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
+  quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildPlayer(); buildPolice(); buildDriver(); buildRadar(); law.load(); driver.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
   game.state = 'menu'; updateCamera(0, 0, 0); renderer.compile(scene, camera); bar(1); await rest(); show('menu');
   if (assets.failed.length) { const local = location.protocol === 'file:'; $('toast').textContent = `Could not load ${assets.failed.join(', ')}. Using simple built-in models instead.${local ? ' Run a local server from this folder to see the real ones.' : ''}`; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 9000); }
-  window.lastExit = { FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
+  window.lastExit = { giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); $('loadMsg').textContent = 'The game could not start. Check that WebGL is enabled and you are online, then reload.'; });

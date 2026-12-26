@@ -25,7 +25,7 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `W` `S` or up / down | Gas, brake |
 | `A` `D` or left / right | Steer |
 | `Space` | Handbrake drift |
-| `Shift` | Nitro |
+| `Shift` | Boost |
 | `E` | EMP pulse |
 | `C` | Look back |
 | `Tab` | World map |
@@ -46,6 +46,17 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
   | The Scrapyard | Armoured truck | Rams at full speed | Turn hard, and let it hit a wall |
   | Old Metro | Interceptor | Drops spike strips in front of you | Swerve or jump |
 
+- **Boost:** it recharges by itself, and faster when you brake, drift, pass close to police or sit in a slipstream.
+  Drive over a blue boost pad for a free push. Every realm has three.
+- **Slipstream:** follow 6 to 28 metres behind a fast car going your way to gain speed and charge.
+- **Tyres:** hard sliding wears them, and worn tyres grip up to 25% less.
+- **Pit stops:** stop at a `P` on the map, one per realm, when no police are chasing you and you are not on a mission.
+  You get a repaired car, new tyres, a full boost and the garage. Locked realms do not serve you.
+- **Levels:** 10 points of score are 1 XP, kept even when you are busted. A new level pays money and opens better
+  upgrades, up to level 30.
+- **Garage:** six upgrades with five steps each (engine, boost battery, tyres, brakes, wings, armour), plus paint.
+- **Story:** the car is called Patch. The Warden hid its nine parts, one in each realm. Finishing a realm brings one
+  part home, with a small permanent bonus and a new paint colour.
 - **Patrols:** police without flashing lights are only on patrol. They join the chase if they see you and there is room.
   At most ten cars chase you at once.
 - **Unlocking:** finishing a realm's missions opens the next realm. All locked realms share 30 seconds of free
@@ -69,9 +80,10 @@ If a model fails to load, the game falls back to simple built-in shapes.
 
 ## Changing the game
 
-Most settings sit at the top of the script in `index.html`: `CONFIG` (car handling, nitro, EMP), `HEAT`
+Most settings sit at the top of the script in `index.html`: `CONFIG` (car handling, boost, slipstream, tyres, EMP), `HEAT`
 (police levels), `FORCES` (police vehicles), `POWERS` and `REALMS`. To give a realm its own police, add an entry to
-`FORCES`, a model to `MODELS`, and `force` to the realm. Missions are entries in the `MISSIONS` list in section 13.
+`FORCES`, a model to `MODELS`, and `force` to the realm. Upgrades, prices, car parts and paint are
+`UPGRADES`, `UP_COST`, `UP_LEVEL` and `PARTS` in section 8a. Missions are entries in the `MISSIONS` list in section 13.
 
 After editing `index.html` or a model, rebuild the offline file:
 
