@@ -106,7 +106,7 @@ dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:v
 #atlas{align-items:center;justify-content:center;background:rgba(15,15,19,.82);padding:var(--s5)}
 #atlas>div{margin:auto;max-width:none;display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
 #atlas canvas{width:min(76vh,calc(100vw - 48px));height:auto;border:1px solid var(--line);border-radius:var(--r-panel);display:block}
-#atlas p{margin:0;font-size:18px;color:var(--muted)} #atlas .key{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s5);color:var(--text)} .key span{display:flex;align-items:center;gap:var(--s2)} .key i{width:16px;height:16px;border-radius:4px} .key i.p{background:var(--text);color:var(--ink);font:800 14px/16px var(--font);text-align:center}
+#atlas p{margin:0;font-size:18px;color:var(--muted)} #atlas .key{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s5);color:var(--text)} .key span{display:flex;align-items:center;gap:var(--s2)} .key i{width:16px;height:16px;border-radius:4px} .key i.skill{width:auto;display:flex;gap:3px;align-items:center;border-radius:0} .key i.skill b{width:9px;height:9px;border-radius:2px;background:var(--red)} .key i.skill b:last-child{background:#5b5a5f} .key i.p{background:var(--text);color:var(--ink);font:800 14px/16px var(--font);text-align:center}
 dt{font-size:18px;color:var(--muted)} dd{margin:0;font:italic 800 42px/1 var(--font)}
 #load{background:var(--ink)}
 #load .bar{width:min(420px,80vw);margin-top:var(--s5)}
@@ -183,7 +183,7 @@ p.touch{display:none}
 </div>
 </section>
 
-<section class="screen" id="atlas" aria-label="World map" hidden><div><canvas id="atlasC"></canvas><p class="key"><span><i class="p">P</i>Pit stop</span><span><i style="background:#7fdcf5"></i>Boost pad</span><span><i style="background:var(--green)"></i>Safehouse</span><span><i style="background:var(--gold)"></i>Mission</span></p><p>Press Tab to get back to the chase</p></div></section>
+<section class="screen" id="atlas" aria-label="World map" hidden><div><canvas id="atlasC"></canvas><p class="key"><span><i class="p">P</i>Pit stop</span><span><i style="background:#7fdcf5"></i>Boost pad</span><span><i style="background:var(--green)"></i>Safehouse</span><span><i style="background:var(--gold)"></i>Mission</span><span><i class="skill"><b></b><b></b><b></b></i>Police skill</span></p><p>Press Tab to get back to the chase</p></div></section>
 
 <section class="screen" id="over" hidden><div>
   <h2 id="overT">Busted</h2><p id="overP"></p>
@@ -232,7 +232,7 @@ const CONFIG = {
   borders: [-308, 332], borderMargin: 15,          // the lines of gates (same on both axes), and how far past one counts as crossing
   quietTime: 5, visitTime: 30, visitRefill: .5, leaveTime: 10,
   patrols: 6, chasePatrols: 2, maxChasers: 10,     // patrols on the road when it is quiet, patrols that keep circling during a chase, and the hard limit on chasers
-  grudgeWrecks: 3, lessonAfter: 3, lessonsMax: 2, forgetAfter: 3, replayPay: .25,
+  grudgeWrecks: 3, forgetAfter: 3, replayPay: .25,
   coolTime: 12, bustTime: 3, bustRadius: 7,
   trackTime: 3, searchTime: 8,                     // after losing you, dispatch tracks for 3 s and sends units for 8 s
 };
@@ -1352,7 +1352,25 @@ const LESSONS = {
   jump:    { line: 'That car loves a ramp. Put someone beside the landing.', tag: 'They wait beside landings' },
   gate:    { line: 'Same gate every time. Close it.', tag: 'They block your favourite gate' },
 };
-const law = { realms: [], calm: 0, load() { const o = store.json('v1.law') || {}; this.calm = o.calm || 0; this.realms = REALMS.map((_, i) => ({ grudge: 0, uses: {}, lessons: [], ...(o.realms?.[i] || {}) })); }, copy() { return JSON.stringify({ calm: this.calm, realms: this.realms }); }, save() { store.set('v1.law', this.copy()); }, restore(t) { Object.assign(this, JSON.parse(t)); this.save(); } };
+// Police skill. Every new region of the story adds one skill to all the ones before it; `smart(i)` is 0 in the first region and 8 in the last.
+const SMARTS = [
+  'Harbor police only know how to follow you. Every new region trains its police better, so practise here.',
+  'Scrapyard police aim for where you are going, not where you are. Change direction late.',
+  'Metro police work in pairs. One comes up beside you while the other stays behind. Brake, and they shoot past.',
+  'Dune police send a car ahead to cut you off. Turn before it gets there.',
+  'Emberfall police learn. Use the same trick three times and they find an answer. Mix it up.',
+  'Frosthold police keep looking where you were heading. Once you are out of sight, turn.',
+  'Neon Ward police can remember two of your tricks at once.',
+  'Greenmaw police set up roadblocks faster. Watch the road ahead.',
+  'Citadel police spot you at once, and learn a trick after two uses. Everything you practised, you need here.',
+];
+const SKILL = { aim: 1, pairs: 2, cut: 3, learn: 4, guess: 5, learn2: 6, block: 7, quick: 8 };
+const ranks = [], smart = (i = game.here) => { if (!ranks.length) realmOrder().forEach((q, k) => { ranks[q] = k; }); return ranks[i]; };
+const lessonsMax = i => smart(i) < SKILL.learn ? 0 : smart(i) < SKILL.learn2 ? 1 : 2, lessonAfter = i => smart(i) >= SKILL.quick ? 2 : 3;
+const notice = () => (.9 - .095 * smart()) * (game.pursuit === 'hot' ? .5 : 1);             // seconds you must be in view before they react
+const trackTime = () => CONFIG.trackTime * Math.min(1, .5 + .1 * smart());                  // how long dispatch still knows where you are after they lose sight
+function introduceSmarts() { const b = 1 << smart(); if (!game.chase || game.quiet > 0 || game.time < 6 || mission.lines > 0 || store.get('v4.met') & b) return; store.set('v4.met', store.get('v4.met') | b); say(SMARTS[smart()]); }
+const law = { realms: [], calm: 0, load() { const o = store.json('v1.law') || {}; this.calm = o.calm || 0; this.realms = REALMS.map((_, i) => ({ grudge: 0, uses: {}, lessons: [], ...(o.realms?.[i] || {}) })); this.realms.forEach((R, i) => { R.lessons = R.lessons.slice(0, lessonsMax(i)); }); }, copy() { return JSON.stringify({ calm: this.calm, realms: this.realms }); }, save() { store.set('v1.law', this.copy()); }, restore(t) { Object.assign(this, JSON.parse(t)); this.save(); } };
 const lesson = k => law.realms[game.here]?.lessons.find(l => l.k === k);
 const realmOrder = () => [...new Set(MISSIONS.map(M => M.realm))];
 const unlocked = i => missionsDone() >= MISSIONS.length || realmOrder().indexOf(i) <= realmOrder().indexOf(MISSIONS[missionsDone()].realm);
@@ -1377,10 +1395,10 @@ function endChase(busted = false) {         // settle what this chase taught the
   for (const i of C.realms) law.realms[i].lessons = law.realms[i].lessons.filter(l => { l.left = C.used.has(i + l.key) ? CONFIG.forgetAfter : l.left - 1; return l.left > 0; });
   law.save();
 }
-function trick(k, id = '') {                 // you used a trick; the third time in one realm they work out an answer
+function trick(k, id = '') {                 // you used a trick; where police can learn, they work out an answer after a few uses
   const g = game, L = law.realms[g.here], key = k + id; if (!g.chase || exempt(k)) return; g.chase.used.add(g.here + key);
-  if (L.lessons.some(l => l.key === key)) return; L.uses[key] = Math.min(CONFIG.lessonAfter, (L.uses[key] || 0) + 1);
-  if (L.uses[key] >= CONFIG.lessonAfter && L.lessons.length < CONFIG.lessonsMax) { L.uses[key] = 0; L.lessons.push({ k, key, id, left: CONFIG.forgetAfter }); say(LESSONS[k].line, 'Police radio'); feed('They learned that one', 'var(--red)'); }
+  if (!lessonsMax(g.here) || L.lessons.some(l => l.key === key)) return; const after = lessonAfter(g.here); L.uses[key] = Math.min(after, (L.uses[key] || 0) + 1);
+  if (L.uses[key] >= after && L.lessons.length < lessonsMax(g.here)) { L.uses[key] = 0; L.lessons.push({ k, key, id, left: CONFIG.forgetAfter }); say(LESSONS[k].line, 'Police radio'); feed('They learned that one', 'var(--red)'); }
   law.save();
 }
 function provoke(why) { if (game.state === 'play' && !game.chase) startChase(why); }
@@ -1397,7 +1415,7 @@ function crossTo(i) {
   if (unlocked(i) && !mission.cur) pickSafehouse(); refreshOdd();
 }
 function updateBorders(dt) {
-  const g = game, p = player; if (g.state !== 'play') return; const R = realmRect(g.here), m = CONFIG.borderMargin, past = Math.max(R.x0 - p.x, p.x - R.x1, R.z0 - p.z, p.z - R.z1);
+  const g = game, p = player; if (g.state !== 'play') return; introduceSmarts(); const R = realmRect(g.here), m = CONFIG.borderMargin, past = Math.max(R.x0 - p.x, p.x - R.x1, R.z0 - p.z, p.z - R.z1);
   g.outT = past > 0 ? g.outT + dt : 0; if (past > m || g.outT > 4) crossTo(realmIndex(p.x, p.z));              // loitering on the line counts as crossing too
   if (g.quiet > 0 && (g.quiet -= dt) <= 0) { alert(); feed(`${REALMS[g.here].name} police are on to you`, 'var(--red)'); audio.chirp(0); }
   if (unlocked(g.here)) g.visit = Math.min(CONFIG.visitTime, g.visit + dt * CONFIG.visitRefill);
@@ -1458,7 +1476,7 @@ const chasers = () => activeCops().filter(c => !c.patrol);
 const quota = () => Math.min(CONFIG.maxChasers, HEAT[game.heat - 1].cops * (1 - .5 * mission.mercy) + (police.backupT > 0 ? police.backup : 0));      // how many cars dispatch sends after you
 function enlist(c, max = CONFIG.maxChasers) { c.patrol = true; if (chasers().length < max) { c.patrol = false; c.node = c.next = null; } return !c.patrol; }      // a car joins the chase only while there is room
 function initCop(c, x, y, z, h, mode) {
-  const T = HEAT[game.heat - 1], F = forceOf(game.here); Object.assign(c, { F, mass: F.mass, circ: F.circ, cr: F.cr, patrol: false, tired: 0, on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp * F.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: !F.heavy && Math.random() < T.pit, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
+  const T = HEAT[game.heat - 1], F = forceOf(game.here); Object.assign(c, { F, mass: F.mass, circ: F.circ, cr: F.cr, patrol: false, tired: 0, on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp * F.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: !F.heavy && smart() >= SKILL.pairs && Math.random() < T.pit, eye: 0, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
   tune(c, T); c.P.turn = F.turn; c.P.grip = F.grip; c.in = { gas: 0, brake: 0, steer: 0, hand: false };
 }
 function wreckCop(c, why, blast = null) {
@@ -1489,7 +1507,7 @@ function think(c, dt) {
   if (c.y < CONFIG.waterY) { wreckCop(c, 'Cop in the drink'); c.on = false; return; }
   if (c.stun > 0) { c.stun -= dt; c.sees = false; I.brake = c.f > .5 ? .4 : 0; I.steer = 0; if (Math.random() < dt * 9) sparks(c.x, c.y + 1.3, c.z, 3, 3, .4, .7, 1); return; }
   // sight: range + cone + clear line
-  if ((c.seeT -= dt) < 0) { c.seeT = .15; const a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); c.sees = game.state === 'play' && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); }
+  if ((c.seeT -= dt) < 0) { c.seeT = .15; const was = c.eye, a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); const view = game.state === 'play' && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); c.eye = view ? was + .15 : 0; c.sees = view && (d < 30 || c.eye > notice()); }
   if (c.home !== game.here) {               // you left: stop at the gate and radio ahead
     if (c.mode !== 'block') c.mode = 'gate'; const R = realmRect(c.home), tx = clamp(p.x, R.x0 + 8, R.x1 - 8), tz = clamp(p.z, R.z0 + 8, R.z1 - 8), q = Math.hypot(tx - c.x, tz - c.z), a = wrap(Math.atan2(tx - c.x, tz - c.z) - c.h);
     c.sees = false; c.gateT += dt; const go = q > 9 && q < 90 && c.gateT < 8 && c.mode === 'gate' && !blocked(c.x, c.z, tx, tz, c.y + 1); I.steer = go ? clamp(a * 2.4, -1, 1) : 0; const want = go ? Math.min(26, q * .7) : 0; if (c.f < want) I.gas = .8; else if (c.f > want + .5) I.brake = 1;
@@ -1507,7 +1525,7 @@ function think(c, dt) {
 
   let tx, tz, catchUp = 1 + clamp((d - 45) / 150, 0, 1) * .4, top = T.vmax * c.F.vmax, want = top * catchUp; const calm = !game.chase || c.patrol; if (!calm) tune(c, T, catchUp); const cutting = c.role === 'cut' && police.cut && !(c.sees && d < 40) && !calm, direct = !calm && !cutting && c.sees && Math.abs(p.y - c.y) < 2.5 && d < 80;
   if (direct) {
-    const lead = clamp(d / 55, 0, .8); tx = p.x + p.vx * lead; tz = p.z + p.vz * lead;
+    const lead = clamp(d / 55, 0, smart() >= SKILL.aim ? .8 : .3); tx = p.x + p.vx * lead; tz = p.z + p.vz * lead;
     const fx_ = Math.sin(p.h), fz = Math.cos(p.h), lx = fz, lz = -fx_, ps = Math.abs(p.f);
     if (ps < 13 && d < 34) want = Math.max(0, ps + (d - c.F.gap) * 1.5);          // box a slow car in rather than bulldoze it
     if (c.role === 'lead' && ps > 12) {                                         // interceptor: pass you, pull in front, then use the spikes
@@ -1550,14 +1568,15 @@ function think(c, dt) {
   if (I.gas && Math.abs(v) < 2.5 && want > 3 && !(direct && d < 7)) { if ((c.stuck += dt) > .9) { c.stuck = 0; c.back = rnd(.7, 1.2); c.backS = -Math.sign(diff || 1); c.node = null; } } else c.stuck = Math.max(0, c.stuck - dt * 2);
   if (ad > 2 && v < 8 && d > 8) { c.back = .5; c.backS = -Math.sign(diff); }
 }
-function assignRoles(dt) {                   // from heat 2 the chasers split up: one behind you, one beside you, the rest ahead of you
+function assignRoles(dt) {                   // from heat 2 the chasers split up, where they have the skill: one behind you, one beside you, the rest ahead of you
   const p = player, g = game, on = r => r.realm === g.here; if (!g.chase) return;
-  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = chasers().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 ? 'side' : i > 1 && i % 2 === 0 ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } if (forceOf(g.here).power === 'spikes' && met('spikes') && (police.powerT < 4 || police.power) && mission.mercy < .6) { const c = police.power?.c || l.find(c => c.sees && c.d < 70 && c.stun <= 0); if (c) c.role = 'lead'; } }
+  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = chasers().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 && smart() >= SKILL.pairs ? 'side' : i > 1 && i % 2 === 0 && smart() >= SKILL.cut ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } if (forceOf(g.here).power === 'spikes' && met('spikes') && (police.powerT < 4 || police.power) && mission.mercy < .6) { const c = police.power?.c || l.find(c => c.sees && c.d < 70 && c.stun <= 0); if (c) c.role = 'lead'; } }
   if ((police.cutT -= dt) < 0) { police.cutT = .7; const v = Math.hypot(p.vx, p.vz); police.cut = police.corkT > 0 ? police.cork : g.pursuit === 'hot' && v > 10 ? nearestNode(p.x + p.vx * 3.6, p.z + p.vz * 3.6, 0, on) : null; if (police.cut) computeField(police.cut, world.field2, 700, on); }
 }
 function updatePolice(dt) {
-  const p = player, g = game, T = HEAT[g.heat - 1], hot = g.pursuit === 'hot', on = n => n.realm === g.here, quiet = g.quiet > 0, track = g.chase && !quiet && (hot || g.unseen < CONFIG.trackTime * (1 - .7 * mission.mercy)), search = g.chase && !quiet && (hot || g.unseen < CONFIG.searchTime * (1 - .8 * mission.mercy));
-  if ((police.fieldT -= dt) < 0) { police.fieldT = .35; if (track) { g.seenX = p.x; g.seenZ = p.z; g.seenY = p.y; } const n = nearestNode(g.seenX, g.seenZ, g.seenY, on); if (n) computeField(n, world.field, 1200, on); }
+  const p = player, g = game, T = HEAT[g.heat - 1], hot = g.pursuit === 'hot', on = n => n.realm === g.here, quiet = g.quiet > 0, track = g.chase && !quiet && (hot || g.unseen < trackTime() * (1 - .7 * mission.mercy)), search = g.chase && !quiet && (hot || g.unseen < CONFIG.searchTime * (1 - .8 * mission.mercy));
+  if ((police.fieldT -= dt) < 0) { police.fieldT = .35; if (track) { g.seenX = p.x; g.seenZ = p.z; g.seenY = p.y; g.guessed = false; } else if (search && !g.guessed && smart() >= SKILL.guess) { g.guessed = true; g.seenX += p.vx * 2.5; g.seenZ += p.vz * 2.5; }      // one guess: straight on from where they lost you
+    const n = nearestNode(g.seenX, g.seenZ, g.seenY, on); if (n) computeField(n, world.field, 1200, on); }
   assignRoles(dt); updatePowers(dt);
   for (const c of police.list) if (c.on) think(c, dt);
   for (const c of police.list) if (c.on && !c.wreck) tyreFx(c, dt, false);
@@ -1566,7 +1585,7 @@ function updatePolice(dt) {
     police.spawnT = search ? 1 : 2; const all = activeCops().length, n = chasers().length;
     if (search && n < quota()) spawnCop(); else if (all - (g.chase ? n : 0) < (g.chase ? Math.round(CONFIG.chasePatrols * (1 - mission.mercy)) : CONFIG.patrols) && !quiet) spawnCop(true);
   }
-  if (hot && g.chase && T.block && (police.blockT -= dt) < 0) police.blockT = Math.hypot(p.vx, p.vz) > 18 && !police.list.some(c => c.on && c.mode === 'block' && !c.trap) && setRoadblock() ? T.block : 3;
+  if (hot && g.chase && T.block && (police.blockT -= dt) < 0) police.blockT = Math.hypot(p.vx, p.vz) > 18 && !police.list.some(c => c.on && c.mode === 'block' && !c.trap) && setRoadblock() ? T.block * (smart() >= SKILL.block ? .85 : 1.25) : 3;
 }
 function confine(c) {                        // the hard rule: no police car leaves its realm, not even as a wreck
   const R = realmRect(c.home), m = 2.6;
@@ -1727,6 +1746,7 @@ function buildRadar() {                    // static map is drawn once
 function drawAtlas() {                     // full world map, north up; the chase is paused while it is open
   const c = $('atlasC'), W = radar.cv.width / radar.k, Hh = radar.cv.height / radar.k, q = Math.min(devicePixelRatio, 2) * .5; c.width = W * q; c.height = Hh * q; const g = c.getContext('2d'); g.scale(q, q); g.drawImage(radar.cv, 0, 0, W, Hh); g.translate(EDGE, EDGE); drawRoute(g, 16);
   g.textAlign = 'center'; g.lineJoin = 'round'; REALMS.forEach((R, i) => { const S = HALF * 2 / 3, x = (i % 3 - 1) * S, z = ((i / 3 | 0) - 1) * S + (i === 4 ? 120 : 0); g.font = 'italic 800 76px "Barlow Condensed", "Arial Narrow", sans-serif'; g.lineWidth = 16; g.strokeStyle = 'rgba(15,15,19,.85)'; g.strokeText(R.name, x, z + 20); const open = unlocked(i), n = law.realms[i].grudge, sub = !open ? 'Locked' : n ? `Grudge ${n} of 3` : finished(i) ? 'Finished' : ''; if (!open) { const q = realmRect(i); g.globalAlpha = .45; g.fillStyle = '#0f0f13'; const a = Math.max(q.x0, -EDGE), b = Math.max(q.z0, -EDGE); g.fillRect(a, b, Math.min(q.x1, EDGE) - a, Math.min(q.z1, CONFIG.dockZ) - b); g.globalAlpha = 1; g.strokeText(R.name, x, z + 20); } g.fillStyle = open ? '#fff' : '#a9a49a'; g.fillText(R.name, x, z + 20);
+    for (let k = 0, y = z + (sub ? 98 : 48); k < 9; k++) { g.fillStyle = 'rgba(15,15,19,.85)'; g.fillRect(x - 131 + k * 29, y, 30, 26); g.fillStyle = k <= smart(i) ? '#ff4a3d' : '#5b5a5f'; g.fillRect(x - 126 + k * 29, y + 5, 20, 16); }      // police skill, 1 to 9
     if (sub) { g.font = '600 50px "Barlow Condensed", "Arial Narrow", sans-serif'; g.strokeText(sub, x, z + 78); g.fillStyle = !open ? '#f7b516' : n ? '#ff4a3d' : '#3ddc84'; g.fillText(sub, x, z + 78); } });
   g.strokeStyle = '#c9a5ff'; g.lineWidth = 5; g.setLineDash([22, 16]); g.beginPath(); for (const b of CONFIG.borders) { g.moveTo(b, -EDGE); g.lineTo(b, CONFIG.dockZ); g.moveTo(-EDGE, b); g.lineTo(EDGE, b); } g.stroke(); g.setLineDash([]);
   for (const b of world.breakers) if (b.alive) { g.fillStyle = '#ff7a2e'; g.save(); g.translate(b.x, b.z); g.rotate(Math.PI / 4); g.fillRect(-9, -9, 18, 18); g.restore(); }
@@ -1761,7 +1781,7 @@ function pickSafehouse(fixed = false) {      // always in a realm that is open t
   const away = o.filter(q => !world.pits.includes(q)), q = pick(away.length ? away : o); game.safe = q; fx.safe.position.set(q.x, .15, q.z);
 }
 function resetRun() {
-  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false, towed: false, pitReady: true, pitTold: false, tyreTold: false }); driver.seen = 0; refit(); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
+  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false, towed: false, pitReady: true, pitTold: false, tyreTold: false, guessed: false }); driver.seen = 0; refit(); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
   Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, tyre: 1, padT: 0, draft: 0, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
   for (const c of police.list) c.on = false; for (const p of props.active) if (p.spare) { p.hit = false; p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); } else restoreProp(p); props.active.length = 0; for (const p of props.spare) if (!p.free) { p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); }
   for (const b of world.breakers) if (!b.alive) { b.alive = true; drawBreaker(b); }
@@ -2069,7 +2089,7 @@ async function boot() {
   quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildPlayer(); buildPolice(); buildDriver(); buildRadar(); law.load(); driver.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
   game.state = 'menu'; updateCamera(0, 0, 0); renderer.compile(scene, camera); bar(1); await rest(); show('menu');
   if (assets.failed.length) { const local = location.protocol === 'file:'; $('toast').textContent = `Could not load ${assets.failed.join(', ')}. Using simple built-in models instead.${local ? ' Run a local server from this folder to see the real ones.' : ''}`; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 9000); }
-  window.lastExit = { giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
+  window.lastExit = { SMARTS, SKILL, ranks, smart, lessonsMax, lessonAfter, notice, giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); $('loadMsg').textContent = 'The game could not start. Check that WebGL is enabled and you are online, then reload.'; });

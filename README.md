@@ -62,8 +62,22 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 - **Unlocking:** finishing a realm's missions opens the next realm. All locked realms share 30 seconds of free
   visiting time, and hitting something there ends it.
 - **Memory:** wrecking three or more police cars in one chase raises that realm's grudge. Calm chases lower it.
-- **Learning:** use a trick three times in one realm and its police work out a counter. They forget it after three
-  chases without that trick.
+- **Police skill:** police get one skill better in every new region. The skills add up, and red squares on the world
+  map show each region's level.
+
+  | Level | Region | New skill |
+  |---|---|---|
+  | 1 | Harbor City | They only follow you, and react slowly |
+  | 2 | The Scrapyard | Aim for where you are going |
+  | 3 | Old Metro | One drives up beside you |
+  | 4 | Dune Sea | Some cut you off ahead |
+  | 5 | Emberfall | Learn one of your habits after three uses |
+  | 6 | Frosthold | Search where you were heading after losing you |
+  | 7 | Neon Ward | Remember two habits |
+  | 8 | Greenmaw | Set up roadblocks sooner |
+  | 9 | The Citadel | React almost at once, and learn after two uses |
+
+  They forget a habit after three chases in which you do not use it.
 
 ## What is in here
 

@@ -20,7 +20,7 @@ window.follow = (o = {}) => { const L = lastExit, p = L.player, m = L.mission; l
     if (Math.abs(p.f) < 1.5) { if (++stuck > 45) { stuck = 0; rev = 45; side = Math.random() < .5 ? 1 : -1; } } else stuck = 0; }; };
 window.step = (sec, fn) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { fn && fn(i); lastExit.T += 1 / 60; lastExit.tick(1 / 60, lastExit.T); } };
 window.put = (x, z, h = 0, v = 0, y = 0) => { Object.assign(lastExit.player, { x, z, y, visY: y, h, vx: Math.sin(h) * v, vz: Math.cos(h) * v, vy: 0, yaw: 0, spin: 0, drift: 0, grounded: true, surf: null, health: 100, nitro: 1, emp: 0 }); };
-window.setSave = (done, law) => { const L = lastExit; L.store.set('v1.missions', done); localStorage.removeItem('lastexit.v1.law'); L.law.load(); if (law) law(L.law); };
+window.setSave = (done, law) => { const L = lastExit; L.store.set('v1.missions', done); localStorage.removeItem('lastexit.v1.law'); L.store.set('v4.met', 511); L.law.load(); if (law) law(L.law); };
 window.calm = () => { const g = lastExit.game; lastExit.endChase(); g.pursuit = 'free'; g.heat = 1; g.heatT = 0; lastExit.police.list.forEach(c => c.on = false); };
 window.release = () => { for (const k in lastExit.keys) lastExit.keys[k] = false; };
 // Play one mission. `safe` drivers cannot be damaged or busted; the others drive like a person who is not very careful.
