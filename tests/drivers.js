@@ -25,7 +25,7 @@ window.step = (sec, fn) => { const n = Math.round(sec * 60); for (let i = 0; i <
 window.put = (x, z, h = 0, v = 0, y = 0) => { Object.assign(lastExit.player, { x, z, y, visY: y, h, vx: Math.sin(h) * v, vz: Math.cos(h) * v, vy: 0, yaw: 0, spin: 0, drift: 0, grounded: true, surf: null, health: 100, nitro: 1, emp: 0 }); };
 // `done` counts the 19 story jobs; the bosses of finished realms count as beaten. setAt sets the full list, bosses included.
 window.setSave = (done, law) => setAt(lastExit.fromOld(done), law);
-window.setAt = (n, law) => { const L = lastExit; L.store.set('v6.missions', n); localStorage.removeItem('lastexit.v1.law'); L.store.set('v4.met', 511); L.law.load(); if (law) law(L.law); };
+window.setAt = (n, law) => { const L = lastExit; L.store.set('v6.missions', n); localStorage.removeItem('lastexit.v1.law'); L.store.set('v4.met', 511); if (!window.keepDiff) L.setDiff(1); L.law.load(); if (law) law(L.law); };
 window.calm = () => { const g = lastExit.game; lastExit.endChase(); g.pursuit = 'free'; g.heat = 1; g.heatT = 0; lastExit.police.list.forEach(c => c.on = false); };
 window.release = () => { for (const k in lastExit.keys) lastExit.keys[k] = false; };
 // Play one mission. `safe` drivers cannot be damaged or busted; the others drive like a person who is not very careful.

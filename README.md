@@ -55,6 +55,9 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 - **Levels:** 10 points of score are 1 XP, kept even when you are busted. A new level pays money and opens better
   upgrades, up to level 30.
 - **Garage:** six upgrades with five steps each (engine, boost battery, tyres, brakes, wings, armour), plus paint.
+- **Difficulty:** Easy, Medium or Experienced, on the start, pause and result screens. It changes how many police come,
+  how fast they are, how hard they hit, boss health and mission time. It never changes how clever they are, or the 30
+  seconds you get in a locked region. A whole run on Experienced pays 25% more money and XP. Tune it in `DIFFS`.
 - **Bosses:** the last mission of every region is a chase with its boss: Captain Brine, Mother Rust, The Conductor,
   Sheriff Mirage, Cinder Jack, Lady Rime, Static, Thornback and The Warden. Ram them, stun them with the EMP, or let
   walls, lava and tankers do the work. Only their helpers can arrest you. They go from level 1 to level 9, and each one
