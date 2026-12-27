@@ -57,7 +57,8 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 - **Garage:** six upgrades with five steps each (engine, boost battery, tyres, brakes, wings, armour), plus paint.
 - **Bosses:** the last mission of every region is a chase with its boss: Captain Brine, Mother Rust, The Conductor,
   Sheriff Mirage, Cinder Jack, Lady Rime, Static, Thornback and The Warden. Ram them, stun them with the EMP, or let
-  walls, lava and tankers do the work. Only their helpers can arrest you.
+  walls, lava and tankers do the work. Only their helpers can arrest you. They go from level 1 to level 9, and each one
+  is a step stronger: more health, harder hits, faster, quicker powers and a shorter EMP stun.
 - **Behind the Wall:** after The Warden falls, a gate opens in the north of Emberfall. No police follow you there, but
   lightning strikes where the red circles appear and the storm damages a car that stands still. Find five echoes.
 - **Story:** the car is called Patch. The Warden hid its nine parts, one in each realm. Beating a boss brings

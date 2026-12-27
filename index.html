@@ -1191,7 +1191,7 @@ function buildPlayer() {
 player.onHit = (imp, x, z, other, seg) => {
   if (other && other.home === game.here || imp > 5 && !unlocked(game.here)) provoke(other ? 'You hit a patrol' : 'They heard that');
   const k = clamp(imp / 34, .06, 1); audio.crash(k); shake(.18 + k * .7); sparks(x, player.y + .6, z, 6 + k * 22 | 0, 6 + k * 8);
-  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) * (other.boss ? 2 : 1) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
+  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) * (other.boss ? other.boss.hurt : 1) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
   if (other && seg < 0 && other.pit && !player.boost) { player.spin += Math.sign(player.spin || 1) * 1.1; player.drift = 1; feed('PIT hit', 'var(--red)'); }
 };
 function hurt(d) { if (game.state !== 'play' || d <= 0) return; d *= drive.damage; player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
@@ -1242,7 +1242,7 @@ function updateRealm(dt) {                 // haze, weather, hazards and discove
 function rescue() { if (game.outside) { Object.assign(player, { x: 0, z: -EDGE - 34, y: 0, visY: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.PI, grounded: true, drift: 0, skid: [null, null] }); cam.snap = true; return; } const n = nearestNode(player.x, player.z, 0, q => q.realm === game.here); const m = n.e.map(e => world.nodes[e[0]]).sort((a, b) => a.z - b.z)[0]; Object.assign(player, { x: n.x, z: n.z, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.atan2(m.x - n.x, m.z - n.z), grounded: true, drift: 0, skid: [null, null] }); player.visY = n.y; player.y = n.y; cam.snap = true; }
 function fireEmp() {
   if (game.state !== 'play' || player.emp > 0) return; if (mission.S?.noEmp && !missionAway()) { feed('No EMP on this job', 'var(--blue)'); return; } player.emp = drive.emp; audio.emp(); shake(.35); fx.ringT = 0; fx.ring.position.set(player.x, player.y, player.z); let n = 0;
-  for (const c of police.list) if (c.on && !c.wreck && Math.hypot(c.x - player.x, c.z - player.z) < CONFIG.emp.radius) { c.stun = c.boss ? 2.8 : CONFIG.emp.stun; n++; sparks(c.x, c.y + 1.2, c.z, 18, 6, .4, .7, 1); }
+  for (const c of police.list) if (c.on && !c.wreck && Math.hypot(c.x - player.x, c.z - player.z) < CONFIG.emp.radius) { c.stun = c.boss ? c.boss.stun : CONFIG.emp.stun; n++; sparks(c.x, c.y + 1.2, c.z, 18, 6, .4, .7, 1); }
   if (n) { trick('emp'); provoke('You hit a patrol'); } missionEvent('emp');
   feed(n ? `EMP: ${n} stunned` : 'EMP: no one in range', 'var(--blue)', n * 100);
 }
@@ -1694,7 +1694,7 @@ function drawPolice(now) {
    police.power = { kind, c, phase: 'warn' | 'act', t, len } while a car is using one. The EMP, wrecking the car or leaving the realm stops it.
    ===================================================================== */
 const met = k => !!(store.get('v2.met') & POWERS[k].bit);
-function endPower(cool = 1) { const q = police.power; if (!q) return; police.power = null; police.bossKind = null; police.powerT = POWERS[q.kind].cool * (q.c.boss ? .75 : 1) * cool * (1.25 - .08 * game.heat) * (1 + 1.5 * mission.mercy); }
+function endPower(cool = 1) { const q = police.power; if (!q) return; police.power = null; police.bossKind = null; police.powerT = POWERS[q.kind].cool * (q.c.boss ? q.c.boss.cool : 1) * cool * (1.25 - .08 * game.heat) * (1 + 1.5 * mission.mercy); }
 function updatePowers(dt) {
   const g = game, p = player, boss = bossCar(), kind = boss ? police.bossKind ||= pick(boss.boss.kinds) : forceOf(g.here).power, q = police.power; police.backupT = Math.max(0, police.backupT - dt); updateStrips(dt);
   if (q) {
@@ -1724,7 +1724,7 @@ function ramHit(c) {                         // a charge that lands: extra damag
   if (!ramming(c)) return 0; const h = c.h, k = 1 - .5 * mission.mercy; player.vx += Math.sin(h) * 7 * k; player.vz += Math.cos(h) * 7 * k; player.spin += (Math.random() < .5 ? -1 : 1) * 1.3 * k; shake(.7); feed('Rammed', 'var(--red)'); c.tired = 2; endPower(); return POWERS.ram.damage * k;
 }
 function ramMiss(c, imp) {                   // a charge that ends in a wall: it hurts and stuns the truck
-  if (!ramming(c) || imp < 8) return false; endPower(); c.stun = 2.6; c.health -= 34; audio.crash(.6); sparks(c.x + Math.sin(c.h) * 3, c.y + .9, c.z + Math.cos(c.h) * 3, 26, 11); if (c.health <= 0) wreckCop(c, 'Truck hit the wall'); else feed('It missed you', 'var(--green)', 200); return true;
+  if (!ramming(c) || imp < 8) return false; endPower(); c.stun = 2.6; c.health -= c.boss ? 20 : 34; audio.crash(.6); sparks(c.x + Math.sin(c.h) * 3, c.y + .9, c.z + Math.cos(c.h) * 3, 26, 11); if (c.health <= 0) wreckCop(c, 'Truck hit the wall'); else feed('It missed you', 'var(--green)', 200); return true;
 }
 function dropStrip(c) {
   const K = POWERS.spikes, sh = Math.sin(c.h), ch = Math.cos(c.h), x = c.x - sh * 3.4, z = c.z - ch * 3.4; if (police.strips.length >= 3) police.strips.shift();
@@ -1892,7 +1892,7 @@ function updatePursuit(dt) {
   }
   if (g.pursuit === 'hot') { g.heatT += dt; g.score += 10 * g.heat * dt; const h = HEAT.filter(l => g.heatT >= l.at).length; if (h > g.heat) { g.heat = h; g.maxHeat = Math.max(g.maxHeat, h); feed(`Heat ${h}`, 'var(--gold)'); audio.star(); for (const c of police.list) if (c.on) tune(c, HEAT[h - 1]); } }
   const boxed = Math.hypot(p.vx, p.vz) < 4 && police.list.some(c => c.on && !c.wreck && !c.boss && c.stun <= 0 && c.home === g.here && Math.abs(c.y - p.y) < 3 && Math.hypot(c.x - p.x, c.z - p.z) < CONFIG.bustRadius) && !!g.chase;
-  g.bust = boxed ? g.bust + dt * (mission.S?.type === 'boss' ? .55 : 1) : Math.max(0, g.bust - dt * 1.5); if (g.bust >= CONFIG.bustTime) endGame(false, 'The police boxed you in.', true);
+  g.bust = boxed ? g.bust + dt * (mission.S?.type === 'boss' ? mission.cur.boss.box : 1) : Math.max(0, g.bust - dt * 1.5); if (g.bust >= CONFIG.bustTime) endGame(false, 'The police boxed you in.', true);
   if (g.pursuit === 'free' && !mission.cur && Math.hypot(g.safe.x - p.x, g.safe.z - p.z) < 8) endGame(true, 'Score banked. The city has already put out another call.');
 }
 /* =====================================================================
@@ -1955,19 +1955,23 @@ const MISSIONS = [
     { type: 'lose', heat: 4, ease: .3, text: 'Lose the police', say: 'You have it! Everything he owns is coming for you. Run!' },
     { type: 'safe', fixed: true, text: 'Reach the safehouse', say: 'You lost them. I left the door open. Bring it home.' }] },
 ];
-// One boss closes every realm. `car`: which police body it drives   paint: body, stripe   kinds: powers it uses, one at a time   hp: how much it takes   help: police beside it
+// One boss closes every realm. `car`: which police body it drives   paint: body, stripe   kinds: powers it uses, one at a time   (how strong it is comes from its place in the list, see bossLevel)
 const BOSSES = [
-  { realm: HARBOR, name: 'Captain Brine', car: 'harbor', paint: [0x5c0d12, 0xf2b01e], kinds: ['backup'], hp: 75, help: 1, reward: 2000, line: 'He runs the docks, and he has the starter coil in his boot. Ram him until he stops. Stun him with the EMP first and every hit hurts more.', half: 'He is leaking oil. Keep at him.' },
-  { realm: SCRAP, name: 'Mother Rust', car: 'truck', paint: [0x7a2a0c, 0x101012], kinds: ['ram'], hp: 135, help: 1, reward: 2600, line: 'She built this whole heap, one stolen car at a time. Let her charge, then get out of the way. Walls hurt her more than you do.', half: 'She is shedding plates. Do not stop now.' },
-  { realm: METRO, name: 'The Conductor', car: 'metro', paint: [0xd8d2c4, 0xc4161c], kinds: ['spikes'], hp: 125, help: 1, reward: 3200, line: 'He used to run the trains on time. Now he likes to be in front and drop spikes. When he pulls ahead, that is your chance to hit him from behind.', half: 'He is running late. First time ever.' },
-  { realm: DUNE, name: 'Sheriff Mirage', car: 'metro', paint: [0xc58a45, 0x1b5a66], kinds: ['ram'], hp: 150, help: 1, reward: 3800, line: 'Fast, and hard to see in the sun. When he lines up to charge, turn late.', half: 'I can see him clearly now. He is limping.' },
-  { realm: EMBER, name: 'Cinder Jack', car: 'harbor', paint: [0x141214, 0xff5a12], kinds: ['spikes'], hp: 155, help: 2, reward: 4600, line: 'He thinks the fire likes him. Show him that lava burns everybody.', half: 'He is smoking, and it is not the lava.' },
-  { realm: FROST, name: 'Lady Rime', car: 'truck', paint: [0x9fc6d8, 0x20406a], kinds: ['ram'], hp: 150, help: 1, reward: 5400, line: 'She is heavy and the road is ice, so she cannot stop. Use that.', half: 'Cracks everywhere. One more push.' },
-  { realm: NEON, name: 'Static', car: 'metro', paint: [0x2a0a4a, 0x19f0e0], kinds: ['spikes', 'backup'], hp: 140, help: 1, reward: 6400, line: 'Nobody has seen the driver. Cut the backup calls short with your EMP.', half: 'The signal is breaking up. Good.' },
-  { realm: MAW, name: 'Thornback', car: 'truck', paint: [0x23451c, 0xd9d13a], kinds: ['ram', 'backup'], hp: 150, help: 2, reward: 7600, line: 'The jungle grew around that truck and it still runs. It charges, and it has friends.', half: 'Bark is coming off. Keep hitting.' },
-  { realm: CITADEL, name: 'The Warden', car: 'harbor', paint: [0x0c0a14, 0xb08cff], kinds: ['ram', 'spikes', 'backup'], hp: 165, help: 2, reward: 20000, line: 'That is him. Two cars left beside him, and nowhere to hide. Everything the others could do, he can do. Finish it.', half: 'He is slowing down. He was never as strong as he looked.' },
+  { realm: HARBOR, name: 'Captain Brine', car: 'harbor', paint: [0x5c0d12, 0xf2b01e], kinds: ['backup'], reward: 2000, line: 'He runs the docks, and he has the starter coil in his boot. Ram him until he stops. Stun him with the EMP first and every hit hurts more.', half: 'He is leaking oil. Keep at him.' },
+  { realm: SCRAP, name: 'Mother Rust', car: 'truck', paint: [0x7a2a0c, 0x101012], kinds: ['ram'], reward: 2600, line: 'She built this whole heap, one stolen car at a time. Let her charge, then get out of the way. Walls hurt her more than you do.', half: 'She is shedding plates. Do not stop now.' },
+  { realm: METRO, name: 'The Conductor', car: 'metro', paint: [0xd8d2c4, 0xc4161c], kinds: ['spikes'], reward: 3200, line: 'He used to run the trains on time. Now he likes to be in front and drop spikes. When he pulls ahead, that is your chance to hit him from behind.', half: 'He is running late. First time ever.' },
+  { realm: DUNE, name: 'Sheriff Mirage', car: 'metro', paint: [0xc58a45, 0x1b5a66], kinds: ['ram'], reward: 3800, line: 'Fast, and hard to see in the sun. When he lines up to charge, turn late.', half: 'I can see him clearly now. He is limping.' },
+  { realm: EMBER, name: 'Cinder Jack', car: 'harbor', paint: [0x141214, 0xff5a12], kinds: ['spikes'], reward: 4600, line: 'He thinks the fire likes him. Show him that lava burns everybody.', half: 'He is smoking, and it is not the lava.' },
+  { realm: FROST, name: 'Lady Rime', car: 'truck', paint: [0x9fc6d8, 0x20406a], kinds: ['ram'], reward: 5400, line: 'She is heavy and the road is ice, so she cannot stop. Use that.', half: 'Cracks everywhere. One more push.' },
+  { realm: NEON, name: 'Static', car: 'metro', paint: [0x2a0a4a, 0x19f0e0], kinds: ['spikes', 'backup'], reward: 6400, line: 'Nobody has seen the driver. Cut the backup calls short with your EMP.', half: 'The signal is breaking up. Good.' },
+  { realm: MAW, name: 'Thornback', car: 'truck', paint: [0x23451c, 0xd9d13a], kinds: ['ram', 'backup'], reward: 7600, line: 'The jungle grew around that truck and it still runs. It charges, and it has friends.', half: 'Bark is coming off. Keep hitting.' },
+  { realm: CITADEL, name: 'The Warden', car: 'harbor', paint: [0x0c0a14, 0xb08cff], kinds: ['ram', 'spikes', 'backup'], reward: 20000, line: 'That is him. Two cars left beside him, and nowhere to hide. Everything the others could do, he can do. Finish it.', half: 'He is slowing down. He was never as strong as he looked.' },
 ];
-for (const B of BOSSES) MISSIONS.splice(MISSIONS.findLastIndex(M => M.realm === B.realm) + 1, 0, { title: B.name, realm: B.realm, reward: B.reward, boss: B, brief: `Boss. Wreck ${B.name} to finish ${REALMS[B.realm].name}.`, steps: [{ type: 'boss', heat: 2, ease: .3, text: `Wreck ${B.name}`, say: B.line }] });
+// Level 1 to 9. Everything about a boss grows a step with each one, so a later boss is always the harder one.
+const bossLevel = lv => { const t = (lv - 1) / 8, up = (a, b) => a + (b - a) * t; return { lv, hp: Math.round(up(60, 180)), help: [0, 1, 1, 1, 1, 1, 2, 2, 2][lv - 1],      // health, police beside it
+  hurt: up(1.2, 2.25), stun: up(3.6, 2.2), cool: up(1.05, .6), speed: up(.98, 1.07), box: up(.4, .66), ease: up(.5, .1) }; };                                  // its hits, EMP time, wait between powers, speed, how fast helpers arrest you, how careful the police are
+BOSSES.forEach((B, i) => Object.assign(B, bossLevel(i + 1)));
+for (const B of BOSSES) MISSIONS.splice(MISSIONS.findLastIndex(M => M.realm === B.realm) + 1, 0, { title: B.name, realm: B.realm, reward: B.reward, boss: B, brief: `Boss level ${B.lv} of 9. Wreck ${B.name} to finish ${REALMS[B.realm].name}.`, steps: [{ type: 'boss', heat: 2, ease: B.ease, text: `Wreck ${B.name}`, say: B.line }] });
 const JOBS = MISSIONS.filter(M => !M.boss);
 const fromOld = d => MISSIONS.filter(M => M.boss ? JOBS.findLastIndex(q => q.realm === M.realm) < d : JOBS.indexOf(M) < d).length;      // saves from before the bosses counted 19 missions; finished realms stay finished
 const mission = { boss: null, bossHp: 0, bossMax: 0, bossHalf: false, bossDown: false, farT: 0, cur: null, S: null, step: 0, count: 0, total: 0, time: 0, armed: false, cargo: 1, targets: [], goal: null, goalId: -1, field: null, route: [], routeT: 0, offer: null, giver: null, odd: null, snap: '', retrying: false, away: 0, last: null, over: false, lines: 0, mercy: 0, ready: true };
@@ -2058,7 +2062,7 @@ function missionEvent(type, v = 1) {
 const bossCar = () => { const c = mission.boss; return mission.S?.type === 'boss' && c?.on && c.boss && !c.wreck ? c : null; };
 const BOSS_PAINT = { harbor: ['Paint_Navy', 'Stripe_Teal'], truck: ['Armour_Olive', 'Hazard_Yellow'], metro: ['Paint_Graphite', 'Stripe_Acid'] }, bossForces = {};
 function bossForce(B) {                     // the realm's own kind of car, a size up and a little faster
-  return bossForces[B.name] ||= (F => ({ ...F, model: `boss_${F.model}`, scale: 1.16, mass: F.mass * 1.3, vmax: F.vmax * (F.heavy ? 1.1 : 1.04), accel: F.accel * 1.1, circ: F.circ.map(o => o * 1.16), cr: F.cr * 1.12, gap: F.gap * 1.15, wheel: F.wheel * 1.16 }))(FORCES[B.car]);
+  return bossForces[B.name] ||= (F => ({ ...F, model: `boss_${F.model}`, scale: 1.16, mass: F.mass * 1.3, vmax: F.vmax * (F.heavy ? 1.06 : 1) * B.speed, accel: F.accel * 1.05 * B.speed, circ: F.circ.map(o => o * 1.16), cr: F.cr * 1.12, gap: F.gap * 1.15, wheel: F.wheel * 1.16 }))(FORCES[B.car]);
 }
 function paintBoss(B) { const [a, b] = BOSS_PAINT[B.car]; for (const m of police.skins[bossForce(B).model].body) { if (m.material.name === a) m.material.color.setHex(B.paint[0]); if (m.material.name === 'Paint_White' || m.material.name === 'Armour_Plate') m.material.color.setHex(B.paint[0]).multiplyScalar(.55); if (m.material.name === b) { m.material.color.setHex(B.paint[1]); m.material.emissive?.setHex(B.paint[1]); m.material.emissiveIntensity = .5; } } }
 function spawnBoss() {
@@ -2157,7 +2161,7 @@ function updateMissionHud() {
   hud.set('jobO', away ? `Back to ${REALMS[M.realm].name} in ${Math.max(0, Math.ceil(CONFIG.leaveTime - m.away))} s` : M ? (m.total > 1 ? `${S.text} ${m.count}/${m.total}` : S.text) : game.outside ? (echoesLeft().length ? `Find the echoes ${OUT.echoes.length - echoesLeft().length}/${OUT.echoes.length}` : 'Drive home through the gate') : m.offer ? `${m.offer.boss ? 'Boss at the gold beacon' : 'Gold beacon'} in ${REALMS[m.offer.realm].name}` : wallCalls() ? 'Gate in the north of Emberfall' : m.odd ? 'Follow the line to the blue beacon' : 'Odd jobs wait in every realm'); $('jobO').style.color = away ? 'var(--red)' : '';
   const showDist = m.goal && (M || game.outside || game.pursuit !== 'free'); hud.set('jobD', showDist ? `${Math.round(m.dist / 10) * 10} m` : '');
   const timed = M && m.limit > 0; hud.set('jobC', timed ? clock(Math.max(0, Math.ceil(m.time))) : ''); $('jobC').classList.toggle('low', timed && m.time < 10 && S.type !== 'survive');
-  const boss = S?.type === 'boss'; $('jobBar').hidden = !S?.cargo && !boss; if (S?.cargo || boss) { hud.set('barCN', boss ? 'Boss' : 'Cargo'); hud.bar('barC', boss ? m.bossHp / m.bossMax : m.cargo); $('jobBar').classList.toggle('boss', boss); }
+  const boss = S?.type === 'boss'; $('jobBar').hidden = !S?.cargo && !boss; if (S?.cargo || boss) { hud.set('barCN', boss ? `Level ${m.cur.boss.lv}` : 'Cargo'); hud.bar('barC', boss ? m.bossHp / m.bossMax : m.cargo); $('jobBar').classList.toggle('boss', boss); }
   $('jobArrow').style.visibility = showDist ? 'visible' : 'hidden';
   if (showDist && m.route.length) { const t = m.route.find(n => Math.hypot(n.x - p.x, n.z - p.z) > 38) || m.goal; $('jobArrow').style.transform = `rotate(${(-wrap(Math.atan2(t.x - p.x, t.z - p.z) - cam.h)).toFixed(3)}rad)`; }
 }
