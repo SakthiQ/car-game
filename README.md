@@ -55,8 +55,13 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 - **Levels:** 10 points of score are 1 XP, kept even when you are busted. A new level pays money and opens better
   upgrades, up to level 30.
 - **Garage:** six upgrades with five steps each (engine, boost battery, tyres, brakes, wings, armour), plus paint.
-- **Story:** the car is called Patch. The Warden hid its nine parts, one in each realm. Finishing a realm brings one
-  part home, with a small permanent bonus and a new paint colour.
+- **Bosses:** the last mission of every region is a chase with its boss: Captain Brine, Mother Rust, The Conductor,
+  Sheriff Mirage, Cinder Jack, Lady Rime, Static, Thornback and The Warden. Ram them, stun them with the EMP, or let
+  walls, lava and tankers do the work. Only their helpers can arrest you.
+- **Behind the Wall:** after The Warden falls, a gate opens in the north of Emberfall. No police follow you there, but
+  lightning strikes where the red circles appear and the storm damages a car that stands still. Find five echoes.
+- **Story:** the car is called Patch. The Warden hid its nine parts, one in each realm. Beating a boss brings
+  one part home, with a small permanent bonus, a new paint colour and a memory of the old world.
 - **Patrols:** police without flashing lights are only on patrol. They join the chase if they see you and there is room.
   At most ten cars chase you at once.
 - **Unlocking:** finishing a realm's missions opens the next realm. All locked realms share 30 seconds of free
@@ -97,7 +102,8 @@ If a model fails to load, the game falls back to simple built-in shapes.
 Most settings sit at the top of the script in `index.html`: `CONFIG` (car handling, boost, slipstream, tyres, EMP), `HEAT`
 (police levels), `FORCES` (police vehicles), `POWERS` and `REALMS`. To give a realm its own police, add an entry to
 `FORCES`, a model to `MODELS`, and `force` to the realm. Upgrades, prices, car parts and paint are
-`UPGRADES`, `UP_COST`, `UP_LEVEL` and `PARTS` in section 8a. Missions are entries in the `MISSIONS` list in section 13.
+`UPGRADES`, `UP_COST`, `UP_LEVEL` and `PARTS` in section 8a. Bosses are `BOSSES` in section 13 and the zone
+behind the Wall is `OUT` in section 8c. Missions are entries in the `MISSIONS` list in section 13.
 
 After editing `index.html` or a model, rebuild the offline file:
 

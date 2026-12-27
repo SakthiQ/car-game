@@ -86,6 +86,8 @@ button.job:disabled{cursor:default;background:rgba(18,19,23,.45);border-color:tr
 .up .h{display:flex;align-items:center;gap:var(--s3)} .up b,.parts b{font:italic 800 24px/1.1 var(--font)} .up span,.parts span{display:block;font-size:18px;line-height:1.3} .up .d,.parts .w{color:var(--muted)} .up .pips{display:flex;gap:4px} .pips i{width:16px;height:8px;border-radius:2px;background:var(--track)} .pips i.on{background:var(--gold)}
 .up .v{white-space:nowrap} .up button{height:48px;padding:0;border-radius:8px} #garage button:disabled{cursor:default;background:transparent;color:var(--muted);border-color:var(--line)}
 .paints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} button.paint{display:grid;grid-template-columns:44px 1fr;column-gap:var(--s3);align-items:center;height:auto;min-height:62px;padding:8px var(--s3) 8px 8px;text-align:left;border-radius:var(--r-panel);background:var(--panel);color:var(--text);border-color:var(--line)} button.paint:hover:enabled{background:rgba(58,58,66,.85)} button.paint i{grid-row:1/3;width:44px;height:44px;border-radius:7px;border:1px solid rgba(243,238,228,.25)} button.paint b{font:italic 800 21px/1.1 var(--font)} button.paint span{font:500 17px/1.2 var(--font);color:var(--muted)} button.paint[aria-pressed=true]{border-color:var(--gold)} button.paint[aria-pressed=true] span{color:var(--gold)} button.paint:disabled i{opacity:.35}
+#memory>div{max-width:560px} #memory p{margin:var(--s3) 0 0;text-wrap:pretty} #memory .gain{color:var(--gold)} .mem{margin:var(--s5) 0;padding:var(--s4) var(--s5);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)} .mem b{font:italic 800 24px/1.1 var(--font);color:var(--violet)} #memory .mem p{margin-top:var(--s2);font-size:23px;line-height:1.35}
+.parts .m{grid-column:1/-1;margin-top:4px} #jobBar.boss .bar{--c:var(--red)} .job.boss .t{color:var(--red)} .job.boss:disabled .t{color:inherit}
 #garage .lead{font-size:20px;margin:var(--s2) 0 var(--s4)} .parts{list-style:none;margin:0;padding:0;display:grid;gap:6px} .parts li{display:grid;grid-template-columns:1fr auto;gap:0 var(--s3);align-items:baseline;padding:10px var(--s4);background:rgba(18,19,23,.5);border:1px solid var(--line);border-radius:var(--r-panel)} .parts li.on{background:var(--panel)} .parts li:not(.on) b{color:var(--muted)} .parts .d{grid-column:1/-1;color:var(--muted)} .parts .v{grid-column:1/-1;color:var(--gold)}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto;
   padding:clamp(24px,6vw,80px);background:linear-gradient(90deg,rgba(15,15,19,.90) 0,rgba(15,15,19,.62) 42%,rgba(15,15,19,0) 78%)}
@@ -137,7 +139,7 @@ p.touch{display:none}
     <div class="bar"><i id="statusBar"></i></div>
   </div>
   <div id="warn" hidden><svg id="warnArrow" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2l7.5 19L12 16.5 4.5 21z"/></svg><b id="warnT"></b><span id="warnS"></span><div class="bar"><i id="warnBar"></i></div></div>
-  <div id="job"><div class="h"><b id="jobT"></b><b class="num" id="jobC"></b></div><div class="o"><svg id="jobArrow" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l7.5 19L12 16.5 4.5 21z"/></svg><span id="jobO"></span><span class="num" id="jobD"></span></div><div id="jobBar" hidden><span>Cargo</span><div class="bar"><i id="barC"></i></div></div></div>
+  <div id="job"><div class="h"><b id="jobT"></b><b class="num" id="jobC"></b></div><div class="o"><svg id="jobArrow" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l7.5 19L12 16.5 4.5 21z"/></svg><span id="jobO"></span><span class="num" id="jobD"></span></div><div id="jobBar" hidden><span id="barCN">Cargo</span><div class="bar"><i id="barC"></i></div></div></div>
   <div id="radio" hidden><b>Juno</b><span id="radioT"></span></div>
   <div id="feed"></div>
   <div id="map"><canvas id="radar"></canvas></div>
@@ -181,6 +183,13 @@ p.touch{display:none}
   <div id="gTabs" role="tablist"><button role="tab" id="gt-up" data-t="up" aria-controls="gBody">Upgrades</button><button role="tab" id="gt-paint" data-t="paint" aria-controls="gBody">Paint</button><button role="tab" id="gt-story" data-t="story" aria-controls="gBody">Story</button></div>
   <div id="gBody" role="tabpanel"></div>
 </div>
+</section>
+
+<section class="screen" id="memory" aria-labelledby="mT" hidden><div>
+  <h2 id="mT"></h2><p id="mP"></p><p class="gain" id="mV"></p>
+  <div class="mem"><b>A memory comes back</b><p id="mM"></p></div>
+  <p id="mO"></p>
+  <div class="btns"><button id="mGo">Keep driving</button></div></div>
 </section>
 
 <section class="screen" id="atlas" aria-label="World map" hidden><div><canvas id="atlasC"></canvas><p class="key"><span><i class="p">P</i>Pit stop</span><span><i style="background:#7fdcf5"></i>Boost pad</span><span><i style="background:var(--green)"></i>Safehouse</span><span><i style="background:var(--gold)"></i>Mission</span><span><i class="skill"><b></b><b></b><b></b></i>Police skill</span></p><p>Press Tab to get back to the chase</p></div></section>
@@ -562,7 +571,7 @@ const EMPTY = [];
 const [BORDER_A, BORDER_B] = CONFIG.borders, third = v => v < BORDER_A ? 0 : v < BORDER_B ? 1 : 2;
 const realmIndex = (x, z) => third(z) * 3 + third(x);
 const SPAN = [[-1e6, BORDER_A], [BORDER_A, BORDER_B], [BORDER_B, 1e6]];
-const realmRect = i => ({ x0: SPAN[i % 3][0], x1: SPAN[i % 3][1], z0: SPAN[i / 3 | 0][0], z1: SPAN[i / 3 | 0][1] });
+const realmRect = i => ({ x0: SPAN[i % 3][0], x1: SPAN[i % 3][1], z0: Math.max(-EDGE, SPAN[i / 3 | 0][0]), z1: SPAN[i / 3 | 0][1] });
 const realmAt = (x, z) => REALMS[realmIndex(x, z)];
 const world = { lava: new Grid(12), chunks: [], streams: [], boxes: new Grid(20), surfs: new Grid(20), props: new Grid(12), tall: [], nodes: [], breakers: [], blocks: [], containers: [], safeSpots: [], ramps: [], temples: [], pools: [], stations: [], pits: [], pads: [] };
 
@@ -851,9 +860,11 @@ function buildWorld() {
   // edge of the map: sound wall, scrub and a distant skyline in the haze
   const rim = std(0x6b645a, { roughness: .95 }), mk = (x, z, w, d, h = 3.6) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rim); m.position.set(x, h / 2, z); m.receiveShadow = true; scene.add(m); };
   quad(std(0x4a453b, { roughness: 1 }), -HALF - 1100, HALF + 1100, -HALF - 1100, HALF + 40, -.12);
-  mk(0, -EDGE - 1, EDGE * 2 + 4, 2); const mz = (DZ - EDGE) / 2, ml = DZ + EDGE; mk(-EDGE - 1, mz, 2, ml); mk(EDGE + 1, mz, 2, ml);
-  addBox(0, -EDGE - 6, EDGE + 20, 6, 0, 60); addBox(-EDGE - 6, mz, 6, ml / 2 + 40, 0, 60); addBox(EDGE + 6, mz, 6, ml / 2 + 40, 0, 60);
-  { const parts = [], g = new THREE.BoxGeometry(1, 1, 1); for (let k = 0; k < 190; k++) { const side = k % 3, u = (srand() * 2 - 1) * (EDGE + 100), o = EDGE + 60 + srand() * 200, w = 24 + srand() * 34, h = 24 + srand() * srand() * 170; parts.push({ geo: g, matrix: setMat(new THREE.Matrix4(), side ? (side === 1 ? o : -o) : u, h / 2, side ? u : -o, 0, w, h, w) }); } scene.add(new THREE.Mesh(mergeParts(parts), std(0x4d4650, { roughness: 1 }))); }
+  for (const s of [-1, 1]) mk(s * (EDGE / 2 + 6), -EDGE - 1, EDGE - 8, 2); const mz = (DZ - EDGE) / 2, ml = DZ + EDGE; mk(-EDGE - 1, mz, 2, ml); mk(EDGE + 1, mz, 2, ml);
+  for (const s of [-1, 1]) addBox(s * (EDGE / 2 + 15), -EDGE - 6, EDGE / 2 + 5, 6, 0, 60); addBox(-EDGE - 6, mz, 6, ml / 2 + 40, 0, 60); addBox(EDGE + 6, mz, 6, ml / 2 + 40, 0, 60);
+  { const parts = [], g = new THREE.BoxGeometry(1, 1, 1); for (let k = 0; k < 190; k++) { const side = k % 3, u = (srand() * 2 - 1) * (EDGE + 100), o = EDGE + 60 + srand() * 200, w = 24 + srand() * 34, h = 24 + srand() * srand() * 170; if (!side && Math.abs(u) < OUT.half + 60) continue; parts.push({ geo: g, matrix: setMat(new THREE.Matrix4(), side ? (side === 1 ? o : -o) : u, h / 2, side ? u : -o, 0, w, h, w) }); } scene.add(new THREE.Mesh(mergeParts(parts), std(0x4d4650, { roughness: 1 }))); }
+
+  buildOutside();
 
   // power stations on four street corners of the Neon Ward
   { const body = std(0x3a3d49, { roughness: .6, metalness: .4 }), bg = new THREE.BoxGeometry(2.6, 2.2, 2.6), cg = new THREE.CylinderGeometry(.28, .28, 1.6, 12), rg = new THREE.TorusGeometry(.42, .09, 6, 16).rotateX(PI2);
@@ -1180,7 +1191,7 @@ function buildPlayer() {
 player.onHit = (imp, x, z, other, seg) => {
   if (other && other.home === game.here || imp > 5 && !unlocked(game.here)) provoke(other ? 'You hit a patrol' : 'They heard that');
   const k = clamp(imp / 34, .06, 1); audio.crash(k); shake(.18 + k * .7); sparks(x, player.y + .6, z, 6 + k * 22 | 0, 6 + k * 8);
-  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
+  const dmg = other ? Math.max(0, imp - 7) * (Math.cos(other.h - player.h) < -.4 ? .2 : .3) * (.8 + game.heat * .08) * (1 - .35 * mission.mercy) * (other.boss ? 2 : 1) : Math.max(0, imp - 10) * .52; hurt(dmg + (other ? ramHit(other) : 0));
   if (other && seg < 0 && other.pit && !player.boost) { player.spin += Math.sign(player.spin || 1) * 1.1; player.drift = 1; feed('PIT hit', 'var(--red)'); }
 };
 function hurt(d) { if (game.state !== 'play' || d <= 0) return; d *= drive.damage; player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
@@ -1212,25 +1223,26 @@ function updatePlayer(dt) {
 const inLava = v => { if (v.y > .6) return false; for (const l of world.lava.at(v.x, v.z)) if (Math.hypot(v.x - l.x, v.z - l.z) < l.r) return true; return false; };
 const realm = { i: -1, c: new THREE.Color(0xe0a878), k: 0, lavaT: 0 };
 function updateRealm(dt) {                 // haze, weather, hazards and discovery for the realm you are in
-  const p = player, i = game.here, R = REALMS[i], dock = p.z > HALF + 20;
+  const p = player, i = game.here, R = game.outside ? OUT.look : REALMS[i], dock = p.z > HALF + 20;
   if (i !== realm.i) { realm.i = i; if (game.state === 'play') { const first = !game.realms.has(i) && game.realms.size, open = unlocked(i); game.realms.add(i); feed(open ? first ? `${R.name} discovered` : R.name : `${R.name} is locked`, open ? 'var(--text)' : 'var(--gold)', open && first ? CONFIG.realmBonus : 0); } }
-  realm.c.lerp(COL.setHex(R.haze).multiplyScalar(1 - sky.t * .45), 1 - Math.exp(-1.3 * dt)); realm.k = damp(realm.k, dock ? R.k * .4 : R.k, 1.3, dt);
+  realm.c.lerp(COL.setHex(R.haze).multiplyScalar(1 - sky.t * .45), 1 - Math.exp(-1.3 * dt)); realm.k = damp(realm.k, dock ? R.k * .4 : R.k, 1.3, dt); scene.fog.far = damp(scene.fog.far, game.outside ? 400 : 760, 1.3, dt); scene.fog.near = damp(scene.fog.near, game.outside ? 50 : 120, 1.3, dt);
   const b = sky.base; scene.fog.color.copy(b.fog).lerp(realm.c, realm.k); sky.u.hor.value.copy(b.hor).lerp(realm.c, realm.k * .85); sky.u.mid.value.copy(b.mid).lerp(realm.c, realm.k * .4); hemi.color.copy(b.hemi).lerp(realm.c, realm.k * .3);
-  const c = camera.position, n = R.air && !dock && dt > 0 ? (R.air === 'snow' ? 150 : R.air === 'sand' ? 60 : 40) * dt : 0;
+  const c = camera.position, n = R.air && !dock && dt > 0 ? (R.air === 'snow' ? 150 : R.air === 'sand' ? 60 : R.air === 'ash' ? 110 : 40) * dt : 0;
   for (let q = n > Math.random() ? Math.ceil(n) : 0; q > 0; q--) {
     const a = cam.h + rnd(-1, 1), d = rnd(4, 42), x = c.x + Math.sin(a) * d + p.vx * .5, z = c.z + Math.cos(a) * d + p.vz * .5;
     if (R.air === 'snow') fx.smoke.add(x, c.y + rnd(0, 9), z, rnd(-2, 0), rnd(-4, -2), rnd(-1, 1), 2.6, .2, .2, 1, 1, 1, .95, 0);
     else if (R.air === 'ember') fx.fire.add(x, rnd(0, 5), z, rnd(-1, 2), rnd(1, 4), rnd(-1, 1), 2.2, .26, .05, 1, .35, .06, 1, 0);
     else if (R.air === 'spore') fx.fire.add(x, rnd(.5, 7), z, rnd(-.6, .6), rnd(-.2, .5), rnd(-.6, .6), 3, .22, .12, .5, 1, .3, .5, 0);
+    else if (R.air === 'ash') { fx.smoke.add(x, c.y + rnd(-1, 7), z, rnd(6, 12), rnd(-2, -.5), rnd(-2, 2), 1.8, .14, .14, .75, .72, .85, .9, 0); if (Math.random() < .25) fx.smoke.add(x, rnd(.2, 3), z, rnd(8, 14), rnd(0, .5), rnd(-1, 1), 1.8, 3, 8, .3, .27, .36, .14, 0); }
     else fx.smoke.add(x, rnd(.2, 2.5), z, rnd(5, 9), rnd(0, .5), rnd(-1, 1), 1.8, 2, 6, .82, .6, .4, R.air === 'sand' ? .13 : .07, 0);
   }
   if (p.grounded && inLava(p)) { for (let q = 0; q < 3; q++) fx.fire.add(p.x + rnd(-1, 1), p.y + .3, p.z + rnd(-1.5, 1.5), p.vx * .3, rnd(2, 5), p.vz * .3, .5, 1.6, .4, 1, .35, .05, .5, 1); if ((realm.lavaT -= dt) < 0) { realm.lavaT = .3; hurt(CONFIG.lavaDamage * .3 * drive.lava); audio.burst('highpass', 2600, 900, .25, .3); } }
-  for (const o of police.list) if (o.on && !o.wreck && o.grounded && inLava(o)) { o.health -= CONFIG.lavaCopDamage * dt; if (o.health <= 0) { wreckCop(o, 'Cop burned up'); missionEvent('lava'); } }
+  for (const o of police.list) if (o.on && !o.wreck && o.grounded && inLava(o)) { o.health -= CONFIG.lavaCopDamage * (o.boss ? .2 : 1) * dt; if (o.health <= 0) { wreckCop(o, 'Cop burned up'); missionEvent('lava'); } }
 }
-function rescue() { const n = nearestNode(player.x, player.z, 0, q => q.realm === game.here); const m = n.e.map(e => world.nodes[e[0]]).sort((a, b) => a.z - b.z)[0]; Object.assign(player, { x: n.x, z: n.z, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.atan2(m.x - n.x, m.z - n.z), grounded: true, drift: 0, skid: [null, null] }); player.visY = n.y; player.y = n.y; cam.snap = true; }
+function rescue() { if (game.outside) { Object.assign(player, { x: 0, z: -EDGE - 34, y: 0, visY: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.PI, grounded: true, drift: 0, skid: [null, null] }); cam.snap = true; return; } const n = nearestNode(player.x, player.z, 0, q => q.realm === game.here); const m = n.e.map(e => world.nodes[e[0]]).sort((a, b) => a.z - b.z)[0]; Object.assign(player, { x: n.x, z: n.z, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, h: Math.atan2(m.x - n.x, m.z - n.z), grounded: true, drift: 0, skid: [null, null] }); player.visY = n.y; player.y = n.y; cam.snap = true; }
 function fireEmp() {
   if (game.state !== 'play' || player.emp > 0) return; if (mission.S?.noEmp && !missionAway()) { feed('No EMP on this job', 'var(--blue)'); return; } player.emp = drive.emp; audio.emp(); shake(.35); fx.ringT = 0; fx.ring.position.set(player.x, player.y, player.z); let n = 0;
-  for (const c of police.list) if (c.on && !c.wreck && Math.hypot(c.x - player.x, c.z - player.z) < CONFIG.emp.radius) { c.stun = CONFIG.emp.stun; n++; sparks(c.x, c.y + 1.2, c.z, 18, 6, .4, .7, 1); }
+  for (const c of police.list) if (c.on && !c.wreck && Math.hypot(c.x - player.x, c.z - player.z) < CONFIG.emp.radius) { c.stun = c.boss ? 2.8 : CONFIG.emp.stun; n++; sparks(c.x, c.y + 1.2, c.z, 18, 6, .4, .7, 1); }
   if (n) { trick('emp'); provoke('You hit a patrol'); } missionEvent('emp');
   feed(n ? `EMP: ${n} stunned` : 'EMP: no one in range', 'var(--blue)', n * 100);
 }
@@ -1261,20 +1273,21 @@ const UPGRADES = {
 };
 const UP_COST = [1500, 4000, 8000, 15000, 26000], UP_LEVEL = [1, 3, 6, 10, 15], MAX_LEVEL = 30;
 // The car's story: the Warden took it apart, and every finished realm gives one part back.
-const STORY = { name: 'Patch', intro: 'You found the car in a flooded garage in Harbor City. Juno says it was built to drive between worlds, so the Warden took it apart and hid nine pieces, one in every realm. She calls it Patch. Finish a realm and you bring one piece home.' };
+const STORY = { name: 'Patch', intro: 'You found the car in a flooded garage in Harbor City. Juno says it was built to drive between worlds, so the Warden took it apart and hid nine pieces, one in every realm, each with a boss to guard it. She calls it Patch. Beat a boss and you bring one piece home, and one memory of the world that was there before.' };
 const PARTS = [                             // same order as REALMS
-  { part: 'Winter tread', text: 'Rubber that remembers snow. It was frozen inside a lodge wall.', gives: 'Tyres wear 25% slower', paint: ['Glacier', 0xbfe4f5] },
-  { part: 'Heat shield', text: 'It sat under the lava for years and never melted.', gives: 'Lava does half the damage', paint: ['Ember red', 0xb3200e] },
-  { part: 'Sand filter', text: 'The convoy was not carrying crates. It was carrying this.', gives: 'Better grip on sand and ice', paint: ['Dune', 0xc08a4a] },
-  { part: 'Light battery', text: 'The whole Neon Ward ran on it. Now the lights are out and Patch is awake.', gives: 'Boost lasts 10% longer', paint: ['Neon pink', 0xe0127a] },
-  { part: 'The heart', text: 'The crown was never a crown. It is what makes Patch cross between worlds, and it is home again.', gives: '3% more top speed', paint: ['Royal violet', 0x4a1fb0] },
-  { part: 'Race gearbox', text: 'Old Metro raced at night. Patch won most of it.', gives: '3% more pull', paint: ['Metro silver', 0xaeb4bd] },
-  { part: 'Root harness', text: 'Vines grew around the wiring. Juno says to leave them, they help.', gives: 'EMP recharges 2 s sooner', paint: ['Jungle', 0x1f6b2a] },
-  { part: 'Starter coil', text: 'The engine turned over on the first try. Juno did not say anything for a while.', gives: 'Boost refills 10% faster', paint: ['Harbor teal', 0x0b7f86] },
-  { part: 'Steel spine', text: 'Someone at the Scrapyard had been keeping it dry.', gives: '5% less damage', paint: ['Primer black', 0x1a1b1f] },
+  { part: 'Winter tread', memory: 'One night the snow stopped falling and just hung in the air. That was when people first said his name: the Warden.', text: 'Rubber that remembers snow. It was frozen inside a lodge wall.', gives: 'Tyres wear 25% slower', paint: ['Glacier', 0xbfe4f5] },
+  { part: 'Heat shield', memory: 'The sky turned red on a Tuesday. You drove people out of town until the road melted, then you went back for more.', text: 'It sat under the lava for years and never melted.', gives: 'Lava does half the damage', paint: ['Ember red', 0xb3200e] },
+  { part: 'Sand filter', memory: 'This desert was a lake. You and Juno built a car that could float. It floated for nine seconds, and she laughed until dark.', text: 'The convoy was not carrying crates. It was carrying this.', gives: 'Better grip on sand and ice', paint: ['Dune', 0xc08a4a] },
+  { part: 'Light battery', memory: 'He promised to save every world by keeping one piece of each. Everybody clapped. Nobody asked what would happen to the rest.', text: 'The whole Neon Ward ran on it. Now the lights are out and Patch is awake.', gives: 'Boost lasts 10% longer', paint: ['Neon pink', 0xe0127a] },
+  { part: 'The heart', memory: 'The Warden drove this car before you did. He saw the worlds end, and he could not bear it, so he made everyone forget. Then he forgot too.', text: 'The crown was never a crown. It is what makes Patch cross between worlds, and it is home again.', gives: '3% more top speed', paint: ['Royal violet', 0x4a1fb0] },
+  { part: 'Race gearbox', memory: 'You ran a garage under the last train line. Juno fixed the engines. You tested them, always too fast.', text: 'Old Metro raced at night. Patch won most of it.', gives: '3% more pull', paint: ['Metro silver', 0xaeb4bd] },
+  { part: 'Root harness', memory: 'Juno built Patch to carry one memory from every world, so that somebody would always know. The Warden could not break it. He could only take it apart.', text: 'Vines grew around the wiring. Juno says to leave them, they help.', gives: 'EMP recharges 2 s sooner', paint: ['Jungle', 0x1f6b2a] },
+  { part: 'Starter coil', memory: 'There was a harbor where the tide went all the way out. Every evening the whole town drove to the sea wall to watch it come back.', text: 'The engine turned over on the first try. Juno did not say anything for a while.', gives: 'Boost refills 10% faster', paint: ['Harbor teal', 0x0b7f86] },
+  { part: 'Steel spine', memory: 'The Scrapyard was a racetrack. The stands are still there, under the heaps. The number on the winning car was painted by hand, and the hand was yours.', text: 'Someone at the Scrapyard had been keeping it dry.', gives: '5% less damage', paint: ['Primer black', 0x1a1b1f] },
 ];
 const driver = { xp: 0, level: 1, up: {}, paint: -1, seen: 0, saveT: 0, load() { const o = store.json('v3.driver') || { xp: MISSIONS.slice(0, missionsDone()).reduce((a, M) => a + M.reward, 0) / 10 }; this.xp = +o.xp || 0;      // an older save starts with the XP its missions were worth
-    this.up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, clamp(o.up?.[k] | 0, 0, 5)])); this.paint = PARTS[o.paint] ? o.paint | 0 : -1; this.level = levelAt(this.xp); refit(); }, save() { store.set('v3.driver', JSON.stringify({ xp: Math.round(this.xp), up: this.up, paint: this.paint })); } };
+    this.up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, clamp(o.up?.[k] | 0, 0, 5)])); this.paint = PAINTS()[o.paint] ? o.paint | 0 : -1; this.level = levelAt(this.xp); refit(); }, save() { store.set('v3.driver', JSON.stringify({ xp: Math.round(this.xp), up: this.up, paint: this.paint })); } };
+const PAINTS = () => [...PARTS.map(P => P.paint), OUT.paint], paintOk = i => i === 9 ? !echoesLeft().length : finished(i);
 const xpFor = l => Math.round(200 * (l - 1) ** 1.7), levelAt = x => { let l = 1; while (l < MAX_LEVEL && x >= xpFor(l + 1)) l++; return l; };
 const drive = {}, hands = {};                // drive: the car as it is built. hands: the same, with worn tyres and slipstream mixed in
 function refit() {
@@ -1282,7 +1295,7 @@ function refit() {
   Object.assign(drive, B, { vmax: B.vmax * (1 + .03 * u.engine) * k(CITADEL, 1.03), nitroVmax: B.nitroVmax * (1 + .025 * u.engine) * k(CITADEL, 1.03), accel: B.accel * (1 + .05 * u.engine) * k(METRO, 1.03), nitroAccel: B.nitroAccel * (1 + .04 * u.battery),
     brake: B.brake * (1 + .08 * u.brakes), grip: B.grip * (1 + .05 * u.tyres), down: .06 * u.aero, trail: .15, tow: 1 + .15 * u.aero, terrain: has(DUNE) ? .15 : 0, wear: (1 - .12 * u.tyres) * k(FROST, .75), damage: (1 - .08 * u.armour) * k(SCRAP, .95), lava: k(EMBER, .5),
     drain: N.drain * (1 - .07 * u.battery) * k(NEON, .9), charge: (1 + .06 * u.battery + .05 * u.brakes) * k(HARBOR, 1.1), emp: CONFIG.emp.cooldown - (has(MAW) ? 2 : 0) });
-  if (driver.paint >= 0 && !has(driver.paint)) driver.paint = -1; if (visual.paint) visual.paint.color.setHex(driver.paint < 0 ? visual.gold : PARTS[driver.paint].paint[1]);
+  if (driver.paint >= 0 && !paintOk(driver.paint)) driver.paint = -1; if (visual.paint) visual.paint.color.setHex(driver.paint < 0 ? visual.gold : PAINTS()[driver.paint][1]);
 }
 function handling() {
   const p = player, T = CONFIG.tow; Object.assign(hands, drive); hands.grip *= 1 - CONFIG.tyres.loss * (1 - p.tyre); if (p.draft > 0) { const q = p.draft * drive.tow; hands.accel *= 1 + T.accel * q; hands.vmax *= 1 + T.vmax * q; hands.nitroVmax *= 1 + T.vmax * .5 * q; }
@@ -1332,13 +1345,77 @@ function openGarage(tab = gTab) {
     const lock = t < 5 && L < UP_LEVEL[t], poor = t < 5 && !lock && game.bank < c, B = el('button', lock || poor || t >= 5 ? 'quiet' : '', t >= 5 ? 'Maxed' : lock ? `Level ${UP_LEVEL[t]}` : fmt(c)); B.disabled = t >= 5 || lock || poor; B.setAttribute('aria-label', t >= 5 ? `${U.name} is maxed` : lock ? `${U.name} needs level ${UP_LEVEL[t]}` : `Upgrade ${U.name} for ${fmt(c)}${poor ? ', not enough money' : ''}`);
     B.onclick = () => { if (buyUpgrade(k)) { openGarage('up'); const n = $('gBody').querySelector(`[data-k=${k}]`); (n.disabled ? $('gBack') : n).focus(); } }; B.dataset.k = k; row.append(txt, v, B); body.append(row);
   } else if (tab === 'paint') {
-    const grid = el('div', 'paints'); [[-1, 'Patch gold', visual.gold], ...realmOrder().map(i => [i, ...PARTS[i].paint])].forEach(([i, n, c]) => { const ok = i < 0 || finished(i), B = el('button', 'paint'), w = el('i'); w.style.background = `#${new THREE.Color(c).getHexString()}`; B.append(w, el('b', '', n), el('span', '', driver.paint === i ? 'On the car' : ok ? 'Use this' : `Finish ${REALMS[i].name}`)); B.disabled = !ok; B.setAttribute('aria-pressed', driver.paint === i); B.onclick = () => { driver.paint = i; driver.save(); refit(); openGarage('paint'); $('gBody').querySelector('[aria-pressed=true]').focus(); }; grid.append(B); }); body.append(grid);
+    const grid = el('div', 'paints'); [[-1, 'Patch gold', visual.gold], ...realmOrder().map(i => [i, ...PARTS[i].paint]), [9, ...OUT.paint]].forEach(([i, n, c]) => { const ok = i < 0 || paintOk(i), B = el('button', 'paint'), w = el('i'); w.style.background = `#${new THREE.Color(c).getHexString()}`; B.append(w, el('b', '', n), el('span', '', driver.paint === i ? 'On the car' : ok ? 'Use this' : i === 9 ? 'Find all five echoes' : `Finish ${REALMS[i].name}`)); B.disabled = !ok; B.setAttribute('aria-pressed', driver.paint === i); B.onclick = () => { driver.paint = i; driver.save(); refit(); openGarage('paint'); $('gBody').querySelector('[aria-pressed=true]').focus(); }; grid.append(B); }); body.append(grid);
   } else {
-    body.append(el('p', 'lead', STORY.intro)); const l = el('ol', 'parts'); realmOrder().forEach(i => { const ok = finished(i), P = PARTS[i], li = el('li', ok ? 'on' : ''); li.append(el('b', '', ok ? P.part : 'Missing part'), el('span', 'w', REALMS[i].name), el('span', 'd', ok ? P.text : `Finish ${REALMS[i].name} to bring it home.`)); if (ok) li.append(el('span', 'v', P.gives)); l.append(li); }); body.append(l);
+    body.append(el('p', 'lead', STORY.intro)); const l = el('ol', 'parts'); realmOrder().forEach(i => { const ok = finished(i), P = PARTS[i], li = el('li', ok ? 'on' : ''); li.append(el('b', '', ok ? P.part : 'Missing part'), el('span', 'w', REALMS[i].name), el('span', 'd', ok ? P.text : `Finish ${REALMS[i].name} to bring it home.`)); if (ok) li.append(el('span', 'm', P.memory), el('span', 'v', P.gives)); l.append(li); }); body.append(l);
   }
   show('garage'); $(`gt-${tab}`).focus();
 }
+function openMemory(i, open = '') {          // the story card after a boss: the part, and the memory it carries
+  const P = PARTS[i]; game.state = 'pit'; player.in.gas = player.in.brake = 0; player.boost = false; $('radio').hidden = true; mission.lines = 0;
+  $('mT').textContent = P.part; $('mP').textContent = P.text; $('mV').textContent = P.gives; $('mM').textContent = P.memory; $('mO').textContent = open ? `${open} is open to you now.` : wallOpen() ? 'In the north of Emberfall, the gate in the Wall is opening.' : ''; $('mO').hidden = !$('mO').textContent; show('memory');
+}
 function closeGarage() { if (game.state === 'pit') { game.state = 'play'; cam.snap = true; show(null); document.activeElement?.blur(); } else show(game.state === 'over' ? 'over' : 'menu'); }
+
+/* =====================================================================
+   8c. BEHIND THE WALL  - a dead zone north of Emberfall that opens after the last boss. No police, no roads,
+   lightning that aims where you are going, and a storm that eats a car that stands still. Five echoes to find.
+   ===================================================================== */
+const OUT = {
+  half: 470, depth: 640, gate: { x: 0, z: -EDGE + 14 }, look: { name: 'Behind the Wall', haze: 0x3d374c, k: .95, grip: 1, air: 'ash' }, ruins: [], paint: ['Daybreak', 0xe8733c], reward: 5000, prize: 25000,
+  bolt: { every: 2.1, warn: 1.25, r: 6.5, damage: 11 }, still: { speed: 9, grace: 2.5, damage: 5 },
+  echoes: [[-350, -140, 'A child is counting lighthouses. She gets to forty before the sea takes the sound away.'], [330, -200, 'A train announcer reads the names of stations that are not on any map now.'], [-110, -340, 'Rain on a tin roof, and somebody saying it will be fine by morning.'], [370, -520, 'A crowd singing, a long way off. You know the tune. You do not know why.'], [-320, -560, 'Your own voice: if I forget all of this, give the car to someone who drives too fast.']].map(([x, z, line], i) => ({ x, z: -EDGE - 12 + z, line, i, echo: true })),
+};
+const wallOpen = () => missionsDone() >= MISSIONS.length, echoesLeft = () => OUT.echoes.filter(q => !(store.get('v6.echoes') >> q.i & 1)), wallCalls = () => wallOpen() && !!echoesLeft().length;
+function buildOutside() {
+  let seed = 4711; const rn = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, Z = -EDGE - 12, DZ = CONFIG.dockZ, H = OUT.half, D = OUT.depth;      // its own random numbers, so the city does not change
+  const ground = std(0x3f3b49, { roughness: 1 }); quad(ground, -H, H, Z - D, -EDGE, 0);
+  for (let k = 0; k < 9; k++) place('Road_Straight', 0, .02, -EDGE - 10 - k * 20, 0, rgb(.8, .78, .9));
+  const names = ['Mesa', 'Dune_House', 'Rock_Arch', 'Ice_Crystals', 'Frost_Lodge', 'Basalt_Columns', 'Giant_Tree', 'Temple', 'Scrap_Heap', 'Scrap_Rig', 'Building_Brick', 'Neon_Tower', 'Citadel_Hall', 'Building_Office'];
+  for (let x = -H + 40; x < H - 20; x += 62) for (let z = Z - 50; z > Z - D + 30; z -= 62) {
+    const px = x + (rn() - .5) * 26, pz = z + (rn() - .5) * 26, a = rn(), n = names[rn() * names.length | 0], rot = rn() * 4 | 0; if (a > .66 || Math.abs(px) < 26 && pz > Z - 230 || OUT.echoes.some(q => Math.hypot(q.x - px, q.z - pz) < 34)) continue;
+    const F = FEATURE[n], c = [1, 0, -1, 0][rot], q = [0, 1, 0, -1][rot]; place(n, px, F ? 0 : -9 - rn() * 9, pz, rot * Math.PI / 2, F ? null : rgb(.7, .68, .75));      // city buildings stand half buried
+    if (F?.legs) for (const [u, v] of F.legs) addBox(px + u * c + v * q, pz - u * q + v * c, F.hx, F.hx, 0, F.h, F.hx > 2); else addBox(px, pz, F ? rot % 2 ? F.hz : F.hx : 11, F ? rot % 2 ? F.hx : F.hz : 11, 0, F ? F.h : 12);
+    OUT.ruins.push({ x: px, z: pz, r: F ? F.legs ? 7 : F.hx : 11 });
+  }
+  // the Wall: one segment, drawn many times
+  const seg = [], box = (w, h, d, x, y, z, c) => seg.push({ geo: new THREE.BoxGeometry(w, h, d), matrix: new THREE.Matrix4().makeTranslation(x, y, z), tint: new THREE.Color(...c) });
+  box(36.2, 50, 7, 0, 25, 0, [.055, .05, .075]); box(5, 56, 11, -15.5, 28, 0, [.035, .032, .05]); box(36.2, 3, 10, 0, 50, 0, [.035, .032, .05]); box(26, 1.2, 7.6, 2.5, 14, 0, [.03, .027, .042]); box(26, 1.2, 7.6, 2.5, 34, 0, [.03, .027, .042]);
+  const at = [], add = (x, z, ry) => at.push([x, z, ry]), m = new THREE.Matrix4();
+  for (const s of [-1, 1]) { for (let k = 0; k < 27; k++) add(s * (28.5 + k * 36), -EDGE - 6, 0); for (let z = -EDGE + 12; z < DZ + 20; z += 36) add(s * (EDGE + 6), z, Math.PI / 2); for (let z = Z - 18; z > Z - D; z -= 36) add(s * (H + 5), z, Math.PI / 2); addBox(s * (H + 6), Z - D / 2, 6, D / 2 + 6, 0, 60); }
+  for (let x = -H; x <= H; x += 36) add(x, Z - D - 5, 0); addBox(0, Z - D - 6, H + 12, 6, 0, 60);
+  const wallMat = std(0xffffff, { roughness: .92 }); wallMat.vertexColors = true; const big = new THREE.InstancedMesh(mergeParts(seg), wallMat, at.length), glow = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 34, .5), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, .9, 2.6) }), at.length * 2); let g = 0;
+  at.forEach(([x, z, ry], i) => { big.setMatrixAt(i, setMat(m, x, 0, z, ry)); for (const s of [-1, 1]) { const c = Math.cos(ry), q = Math.sin(ry), u = -15.5, v = s * 5.7; glow.setMatrixAt(g++, setMat(m, x + u * c + v * q, 27, z - u * q + v * c, ry)); } }); big.frustumCulled = glow.frustumCulled = false; big.receiveShadow = true; scene.add(big, glow);
+  OUT.door = new THREE.Mesh(new THREE.BoxGeometry(22, 34, 5), std(0x2b2738, { roughness: .5, metalness: .5 })); OUT.door.position.set(0, 17, -EDGE - 6); OUT.lamp = new THREE.Mesh(new THREE.BoxGeometry(20, 1.4, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3d })); OUT.lamp.position.set(0, 35.5, -EDGE - 6);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(24, 15, 7), std(0x3b374a, { roughness: .92 })); lintel.position.set(0, 44, -EDGE - 6); scene.add(OUT.door, OUT.lamp, lintel); OUT.lock = addBox(0, -EDGE - 6, 11, 6, 0, 60);
+}
+function buildOutsideFx() {
+  const beam = fx.ring.material.clone(); beam.uniforms = { a: { value: .4 }, c: { value: new THREE.Color(.75, .5, 1.3) } }; const gem = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.2, 2.6), fog: false });
+  fx.echoes = OUT.echoes.map(q => { const o = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 80, 28, 1, true).translate(0, 40, 0), beam); c.renderOrder = 7; o.add(c, new THREE.Mesh(new THREE.OctahedronGeometry(1.3).scale(1, 1.6, 1).translate(0, 2.4, 0), gem)); o.position.set(q.x, 0, q.z); o.visible = false; scene.add(o); return o; });
+  fx.bolts = Array.from({ length: 3 }, () => { const ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a3d, fog: false, transparent: true, depthWrite: false })), fill = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a3d, fog: false, transparent: true, opacity: .22, depthWrite: false })), bolt = new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, 90, 6).translate(0, 45, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 3.4), fog: false })); for (const o of [ring, fill, bolt]) { o.visible = false; scene.add(o); } return { ring, fill, bolt, t: 0, hit: 0, on: false, x: 0, z: 0 }; });
+}
+function updateOutside(dt) {                 // true while you are behind the Wall: none of the realm rules apply there
+  const g = game, p = player, K = OUT.bolt, was = g.outside; OUT.lock.y0 = wallOpen() ? 900 : 0;
+  g.outside = was ? p.z < -EDGE - 7 : p.z < -EDGE - 13;
+  if (g.outside && !was) { if (mission.cur) missionFail('You left Emberfall'); g.chase && endChase(); g.pursuit = 'free'; g.bust = 0; police.power = null; for (const c of police.list) c.on = false; Object.assign(OUT, { boltT: 4, slowT: 0, told: false }); mission.odd = null; mission.goalId = -1; feed('Behind the Wall', 'var(--violet)', store.get('v6.echoes') ? 0 : CONFIG.realmBonus); say(echoesLeft().length ? 'No police will follow you here. Watch the ground for red circles, and never stop moving. Five echoes are still out there.' : 'You came back. It is quieter now.'); }
+  if (!g.outside) { if (was) { for (const b of fx.bolts) b.on = false; g.here = realmIndex(p.x, p.z); realm.i = -1; refreshOdd(true); feed('Back in the realms', 'var(--text)'); } return false; }
+  if ((OUT.boltT -= dt) < 0) { const left = echoesLeft().length; OUT.boltT = K.every * (.55 + .09 * left) * rnd(.8, 1.2); const b = fx.bolts.find(b => !b.on), a = rnd(6.28), d = rnd(5); if (b && left) Object.assign(b, { on: true, t: K.warn, hit: 0, x: p.x + p.vx * K.warn * .85 + Math.cos(a) * d, z: p.z + p.vz * K.warn * .85 + Math.sin(a) * d }); }
+  for (const b of fx.bolts) if (b.on) {
+    if (b.hit > 0) { if ((b.hit -= dt) <= 0) b.on = false; continue; }
+    if ((b.t -= dt) <= 0) { b.hit = .16; const x = p.x - b.x, z = p.z - b.z, d = Math.hypot(x, z); sparks(b.x, .4, b.z, 26, 12, .8, .7, 1); audio.burst('lowpass', 2600, 120, .7, clamp(1.1 - d / 90, .15, .8)); shake(clamp(.7 - d / 60, 0, .7)); if (d < K.r) { hurt(K.damage); p.vx += x / (d + .5) * 6; p.vz += z / (d + .5) * 6; p.spin += rnd(-1, 1); if (g.state !== 'play') return true; } else if (d < K.r + 4) { p.nitro = Math.min(1, p.nitro + .16); feed('Close one', 'var(--cyan)', 100); } }
+  }
+  OUT.slowT = Math.hypot(p.vx, p.vz) < OUT.still.speed ? OUT.slowT + dt : 0; if (OUT.slowT > OUT.still.grace && echoesLeft().length) { if (!OUT.told) { OUT.told = true; feed('The storm is eating the car. Move', 'var(--red)'); } OUT.biteT = (OUT.biteT || 0) - dt; if (OUT.biteT < 0) { OUT.biteT = .5; hurt(OUT.still.damage * .5); if (g.state !== 'play') return true; } }
+  for (const q of echoesLeft()) if (Math.hypot(q.x - p.x, q.z - p.z) < 7) {
+    store.set('v6.echoes', store.get('v6.echoes') | 1 << q.i); g.bank += OUT.reward; store.set('bank', g.bank); g.score += OUT.reward; p.health = Math.min(100, p.health + 30); mission.goalId = -1; mission.routeT = 0; audio.star(); sparks(q.x, 2, q.z, 40, 9, .8, .6, 1); feed(`Echo found: ${fmt(OUT.reward)} money`, 'var(--violet)');
+    if (echoesLeft().length) say(q.line, 'Echo'); else { g.bank += OUT.prize; store.set('bank', g.bank); refit(); g.state = 'pit'; p.in.gas = p.in.brake = 0; p.boost = false; $('radio').hidden = true; mission.lines = 0; $('mT').textContent = 'Daybreak'; $('mP').textContent = 'That is the last echo. Behind the Wall, the storm stops.'; $('mV').textContent = `${fmt(OUT.prize)} money and a new paint colour, Daybreak`; $('mM').textContent = `${q.line} Juno plays all five on every radio in every realm. The worlds are still stitched together, but now everybody remembers.`; $('mO').hidden = true; show('memory'); return true; }
+  }
+  return true;
+}
+function drawOutside(now) {
+  const open = wallOpen(); OUT.door.position.y = damp(OUT.door.position.y, open ? 52 : 17, .8, .016); OUT.door.visible = OUT.door.position.y < 50; OUT.lamp.material.color.setHex(open ? 0x3ddc84 : 0xff4a3d); if (Math.abs(player.z + EDGE) > 900 && !game.outside) { for (const o of fx.echoes) o.visible = false; return; }
+  const left = open ? echoesLeft() : []; fx.echoes.forEach((o, i) => { o.visible = left.some(q => q.i === i); if (o.visible) o.children[1].rotation.y = now * 2; });
+  for (const b of fx.bolts) { const w = b.on && b.hit <= 0 && game.outside, k = clamp(1 - b.t / OUT.bolt.warn, 0, 1); b.ring.visible = b.fill.visible = w; b.bolt.visible = b.on && b.hit > 0 && game.outside; if (w) { b.ring.position.set(b.x, .12, b.z); b.ring.scale.setScalar(OUT.bolt.r); b.fill.position.set(b.x, .1, b.z); b.fill.scale.setScalar(Math.max(.01, OUT.bolt.r * k)); } if (b.bolt.visible) b.bolt.position.set(b.x, 0, b.z); }
+}
 
 /* =====================================================================
    8b. THE LAW  - realm borders, chases, police memory and learning
@@ -1377,13 +1454,13 @@ const unlocked = i => missionsDone() >= MISSIONS.length || realmOrder().indexOf(
 const finished = i => MISSIONS.every((M, k) => M.realm !== i || k < missionsDone());
 const missionAway = () => !!mission.cur && mission.cur.realm !== game.here;
 const missionHeat = () => mission.S?.heat && !missionAway() ? mission.S.heat : 1;
-const EXEMPT = { wreck: ['wreck'], lava: ['wreck'], breakers: ['wreck', 'breaker'], stations: ['emp'], gap: ['jump'], jumps: ['jump'] };      // what a job asks for is never held against you
+const EXEMPT = { boss: ['wreck', 'emp'], wreck: ['wreck'], lava: ['wreck'], breakers: ['wreck', 'breaker'], stations: ['emp'], gap: ['jump'], jumps: ['jump'] };      // what a job asks for is never held against you
 const exempt = k => !!EXEMPT[mission.S?.type]?.includes(k);
 function applyHeat(h) { const g = game; g.heat = h; g.heatT = HEAT[h - 1].at; g.maxHeat = Math.max(g.maxHeat, h); for (const c of police.list) if (c.on) tune(c, HEAT[h - 1]); }
 const grudgeHeat = i => Math.min(3, 1 + law.realms[i].grudge);
 function alert() { const g = game, p = player; g.pursuit = 'hot'; g.unseen = 0; g.seenX = p.x; g.seenZ = p.z; g.seenY = p.y; police.spawnT = Math.min(police.spawnT, .3); police.fieldT = 0; fx.safe.visible = false; }
 function startChase(why) {
-  const g = game; if (g.state !== 'play') return; if (g.chase) { alert(); return; }
+  const g = game; if (g.state !== 'play' || g.outside) return; if (g.chase) { alert(); return; }
   g.chase = { wrecks: Array(9).fill(0), used: new Set(), realms: new Set([g.here]), crossed: false }; applyHeat(Math.max(g.heat - 1, grudgeHeat(g.here), missionHeat(), 1)); alert();
   if (why) { feed(why, 'var(--red)'); audio.chirp(0); }
 }
@@ -1404,7 +1481,7 @@ function trick(k, id = '') {                 // you used a trick; where police c
 function provoke(why) { if (game.state === 'play' && !game.chase) startChase(why); }
 const roadAt = v => Math.round((v + HALF) / PITCH) * PITCH - HALF;
 function crossTo(i) {
-  const g = game, p = player, from = g.here;
+  const g = game, p = player, from = g.here; if (i === from) { g.outT = 0; return; }
   if (g.chase) { const vert = i % 3 !== from % 3, L = vert ? (Math.max(i % 3, from % 3) === 1 ? BORDER_A : BORDER_B) : (Math.max(i / 3 | 0, from / 3 | 0) === 1 ? BORDER_A : BORDER_B), o = roadAt(vert ? p.z : p.x); trick('gate', `:${vert ? 'x' : 'z'}:${L}:${o}:${p.y > 3 ? CONFIG.highway.y : 0}`); }
   g.here = i; g.outT = 0; police.fieldT = 0; police.trapT = 0; mission.goalId = -1;
   if (g.chase) {
@@ -1415,7 +1492,7 @@ function crossTo(i) {
   if (unlocked(i) && !mission.cur) pickSafehouse(); refreshOdd();
 }
 function updateBorders(dt) {
-  const g = game, p = player; if (g.state !== 'play') return; introduceSmarts(); const R = realmRect(g.here), m = CONFIG.borderMargin, past = Math.max(R.x0 - p.x, p.x - R.x1, R.z0 - p.z, p.z - R.z1);
+  const g = game, p = player; if (g.state !== 'play') return; if (updateOutside(dt)) return; introduceSmarts(); const R = realmRect(g.here), m = CONFIG.borderMargin, past = Math.max(R.x0 - p.x, p.x - R.x1, R.z0 - p.z, p.z - R.z1);
   g.outT = past > 0 ? g.outT + dt : 0; if (past > m || g.outT > 4) crossTo(realmIndex(p.x, p.z));              // loitering on the line counts as crossing too
   if (g.quiet > 0 && (g.quiet -= dt) <= 0) { alert(); feed(`${REALMS[g.here].name} police are on to you`, 'var(--red)'); audio.chirp(0); }
   if (unlocked(g.here)) g.visit = Math.min(CONFIG.visitTime, g.visit + dt * CONFIG.visitRefill);
@@ -1446,7 +1523,7 @@ const solidAt = (x, z, m = 2.6) => { for (const [a, b] of [[0, 0], [m, 0], [-m, 
    9. POLICE  - pooled AI cars, drawn with instancing
    ===================================================================== */
 const POOL = 22;
-const police = { list: [], skins: {}, spawnT: 0, blockT: 18, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, cork: null, corkT: 0, cut: null, power: null, powerT: 0, backup: 0, backupT: 0, strips: [] };
+const police = { list: [], skins: {}, spawnT: 0, blockT: 18, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, cork: null, corkT: 0, cut: null, power: null, powerT: 0, backup: 0, backupT: 0, strips: [], bossKind: null };
 const forceOf = i => FORCES[REALMS[i].force] || FORCES.cruiser;
 const tune = (c, T, k = 1) => { const F = c.F, P = c.P; P.vmax = T.vmax * F.vmax * k; P.accel = T.accel * F.accel * k; P.nitroVmax = T.vmax * 1.32; };
 function buildSkin(root) {                   // one set of instanced meshes per vehicle model
@@ -1464,23 +1541,26 @@ function buildPolice() {
     const c = makeVehicle({ on: false, i, mass: 1, F: FORCES.cruiser, patrol: false, tired: 0, P: { ...CONFIG.player, accel: 18, vmax: 50, nitroVmax: 70, grip: 8.5, turn: 2.15, reverse: 12 } });
     c.onHit = (imp, x, z, other) => {
       if (c.wreck || !c.on) return; if (!other && ramMiss(c, imp)) return;
-      if (other === player) { c.health -= Math.max(0, imp - 6) * 1.5; c.touch = 1; if (c.patrol && game.chase) enlist(c); } else c.health -= Math.max(0, imp - 13) * (other ? .5 : .85);
+      if (other === player) { c.health -= c.boss ? clamp((imp - 4) * 1.3, 0, 24) * (c.stun > 0 ? 1.8 : 1) : Math.max(0, imp - 6) * 1.5; c.touch = 1; if (c.patrol && game.chase) enlist(c); } else c.health -= Math.min(c.boss ? 14 : 1e3, Math.max(0, imp - 13) * (other ? .5 : .85));
       if (imp > 9) sparks(x, c.y + .6, z, 8); if (c.health <= 0) wreckCop(c, other === player ? 'Takedown' : 'Cop crashed');
     };
     police.list.push(c);
   }
+  for (const car of new Set(BOSSES.map(B => B.car))) { const K = police.skins[`boss_${FORCES[car].model}`] = buildSkin(assets[FORCES[car].model] || assets.police); for (const m of K.body) m.material = m.material.clone(); }
   buildPowerFx();
 }
 const activeCops = () => police.list.filter(c => c.on && !c.wreck && c.mode !== 'block' && c.home === game.here);
 const chasers = () => activeCops().filter(c => !c.patrol);
-const quota = () => Math.min(CONFIG.maxChasers, HEAT[game.heat - 1].cops * (1 - .5 * mission.mercy) + (police.backupT > 0 ? police.backup : 0));      // how many cars dispatch sends after you
+const quota = () => Math.min(CONFIG.maxChasers, (mission.S?.type === 'boss' && !missionAway() ? mission.cur.boss.help + 1 : HEAT[game.heat - 1].cops * (1 - .5 * mission.mercy)) + (police.backupT > 0 ? police.backup : 0));      // how many cars dispatch sends after you
 function enlist(c, max = CONFIG.maxChasers) { c.patrol = true; if (chasers().length < max) { c.patrol = false; c.node = c.next = null; } return !c.patrol; }      // a car joins the chase only while there is room
-function initCop(c, x, y, z, h, mode) {
-  const T = HEAT[game.heat - 1], F = forceOf(game.here); Object.assign(c, { F, mass: F.mass, circ: F.circ, cr: F.cr, patrol: false, tired: 0, on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp * F.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: !F.heavy && smart() >= SKILL.pairs && Math.random() < T.pit, eye: 0, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
+function initCop(c, x, y, z, h, mode, F = forceOf(game.here)) {
+  const T = HEAT[game.heat - 1]; Object.assign(c, { F, boss: null, mass: F.mass, circ: F.circ, cr: F.cr, patrol: false, tired: 0, on: true, wreck: false, home: game.here, role: '', trap: false, gateT: 0, hang: 0, next: null, nextOf: null, reT: 0, armed: false, x, y, z, visY: y, h, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, drift: 0, slip: 0, grounded: true, surf: null, health: T.hp * F.hp, mode, stun: 0, sees: false, seeT: rnd(.2), node: null, prev: null, stuck: 0, back: 0, dead: 0, side: Math.random() < .5 ? 1 : -1, pit: !F.heavy && smart() >= SKILL.pairs && Math.random() < T.pit, eye: 0, near: 99, skid: [null, null], touch: 0, far: 0, phase: rnd(10) });
   tune(c, T); c.P.turn = F.turn; c.P.grip = F.grip; c.in = { gas: 0, brake: 0, steer: 0, hand: false };
 }
 function wreckCop(c, why, blast = null) {
-  if (c.wreck) return; c.wreck = true; c.dead = 0; c.sees = false; game.wrecked++; if (game.chase && !exempt('wreck')) game.chase.wrecks[c.home]++; missionEvent('wreck'); game.heatT += 6; game.score += 500; if (why) feed(why, 'var(--gold)', 500);
+  if (c.wreck) return;
+  if (c.boss) { if (blast && !hitBoss(c, 40, `${c.boss.name} caught the blast`)) { c.vx += blast[0] * .5; c.vz += blast[1] * .5; c.stun = 1.6; return; } if (c.y < CONFIG.waterY && !hitBoss(c, 30, `${c.boss.name} went for a swim`)) return; mission.bossDown = true; mission.bossHp = 0; why = `${c.boss.name} is finished`; game.slow = Math.max(game.slow, .7); }
+  c.wreck = true; c.dead = 0; c.sees = false; game.wrecked++; if (game.chase && !c.boss && !exempt('wreck')) game.chase.wrecks[c.home]++; missionEvent('wreck'); game.heatT += 6; game.score += 500; if (why) feed(why, 'var(--gold)', 500);
   c.spin += rnd(-3, 3); if (blast) { c.vx += blast[0]; c.vz += blast[1]; c.vy = blast[2]; c.grounded = false; } audio.crash(.7); sparks(c.x, c.y + .8, c.z, 24, 10); for (let i = 0; i < 6; i++) fx.fire.add(c.x, c.y + .8, c.z, rnd(-3, 3), rnd(1, 4), rnd(-3, 3), .5, 1, 3, 1, .5, .15, .8, 1);
 }
 function visible(x, z) { const a = wrap(Math.atan2(x - camera.position.x, z - camera.position.z) - cam.h); return Math.abs(a) < 1 && !blocked(camera.position.x, camera.position.z, x, z, 2); }
@@ -1507,7 +1587,7 @@ function think(c, dt) {
   if (c.y < CONFIG.waterY) { wreckCop(c, 'Cop in the drink'); c.on = false; return; }
   if (c.stun > 0) { c.stun -= dt; c.sees = false; I.brake = c.f > .5 ? .4 : 0; I.steer = 0; if (Math.random() < dt * 9) sparks(c.x, c.y + 1.3, c.z, 3, 3, .4, .7, 1); return; }
   // sight: range + cone + clear line
-  if ((c.seeT -= dt) < 0) { c.seeT = .15; const was = c.eye, a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); const view = game.state === 'play' && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); c.eye = view ? was + .15 : 0; c.sees = view && (d < 30 || c.eye > notice()); }
+  if ((c.seeT -= dt) < 0) { c.seeT = .15; const was = c.eye, a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); const view = game.state === 'play' && !game.outside && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); c.eye = view ? was + .15 : 0; c.sees = view && (d < 30 || c.eye > notice()); }
   if (c.home !== game.here) {               // you left: stop at the gate and radio ahead
     if (c.mode !== 'block') c.mode = 'gate'; const R = realmRect(c.home), tx = clamp(p.x, R.x0 + 8, R.x1 - 8), tz = clamp(p.z, R.z0 + 8, R.z1 - 8), q = Math.hypot(tx - c.x, tz - c.z), a = wrap(Math.atan2(tx - c.x, tz - c.z) - c.h);
     c.sees = false; c.gateT += dt; const go = q > 9 && q < 90 && c.gateT < 8 && c.mode === 'gate' && !blocked(c.x, c.z, tx, tz, c.y + 1); I.steer = go ? clamp(a * 2.4, -1, 1) : 0; const want = go ? Math.min(26, q * .7) : 0; if (c.f < want) I.gas = .8; else if (c.f > want + .5) I.brake = 1;
@@ -1517,7 +1597,7 @@ function think(c, dt) {
   if (c.mode === 'block') { I.steer = 0; if (d < 26) c.armed = true; if (c.armed && (c.touch || d > 34)) { enlist(c); c.mode = 'chase'; c.armed = false; } else if (d > (c.trap ? 300 : 260)) { c.on = false; } return; }
   // near miss reward
   if (d < 4.6) { c.nm = c.touch ? 0 : 1; } else if (d > 7) { if (c.nm && !c.touch && Math.hypot(p.vx, p.vz) > 22) { p.nitro = Math.min(1, p.nitro + CONFIG.nitro.nearMiss); feed('Near miss', 'var(--cyan)', 100); } c.nm = 0; c.touch = 0; }
-  if (d > 140 && !c.patrol && !c.sees && game.chase && c.role !== 'cut' && game.unseen < CONFIG.searchTime || d > 480) { if ((c.far += dt) > 2.5 && !visible(c.x, c.z)) { c.on = false; return; } } else c.far = 0;
+  if (!c.boss && (d > 140 && !c.patrol && !c.sees && game.chase && c.role !== 'cut' && game.unseen < CONFIG.searchTime || d > 480)) { if ((c.far += dt) > 2.5 && !visible(c.x, c.z)) { c.on = false; return; } } else c.far = 0;
   if (c.back > 0) { c.back -= dt; I.brake = 1; I.steer = c.backS; return; }
   if (c.patrol && c.sees && game.chase && game.quiet <= 0) enlist(c, quota());
   const Pw = police.power?.c === c ? police.power : null; c.tired = Math.max(0, c.tired - dt);
@@ -1570,7 +1650,7 @@ function think(c, dt) {
 }
 function assignRoles(dt) {                   // from heat 2 the chasers split up, where they have the skill: one behind you, one beside you, the rest ahead of you
   const p = player, g = game, on = r => r.realm === g.here; if (!g.chase) return;
-  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = chasers().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 && smart() >= SKILL.pairs ? 'side' : i > 1 && i % 2 === 0 && smart() >= SKILL.cut ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } if (forceOf(g.here).power === 'spikes' && met('spikes') && (police.powerT < 4 || police.power) && mission.mercy < .6) { const c = police.power?.c || l.find(c => c.sees && c.d < 70 && c.stun <= 0); if (c) c.role = 'lead'; } }
+  if ((police.roleT -= dt) < 0) { police.roleT = .6; const l = chasers().sort((a, b) => a.d - b.d); l.forEach((c, i) => { c.rank = i; c.role = g.heat < 2 ? '' : i === 1 && smart() >= SKILL.pairs ? 'side' : i > 1 && i % 2 === 0 && smart() >= SKILL.cut ? 'cut' : ''; }); if (police.corkT > 0) { const c = l.find(c => c.d > 18); if (c) c.role = 'cut'; } { const b = bossCar(); if (b) b.role = police.bossKind === 'spikes' && (police.powerT < 4 || police.power) && b.stun <= 0 && b.sees ? 'lead' : ''; } if (!bossCar() && forceOf(g.here).power === 'spikes' && met('spikes') && (police.powerT < 4 || police.power) && mission.mercy < .6) { const c = police.power?.c || l.find(c => c.sees && c.d < 70 && c.stun <= 0); if (c) c.role = 'lead'; } }
   if ((police.cutT -= dt) < 0) { police.cutT = .7; const v = Math.hypot(p.vx, p.vz); police.cut = police.corkT > 0 ? police.cork : g.pursuit === 'hot' && v > 10 ? nearestNode(p.x + p.vx * 3.6, p.z + p.vz * 3.6, 0, on) : null; if (police.cut) computeField(police.cut, world.field2, 700, on); }
 }
 function updatePolice(dt) {
@@ -1580,7 +1660,7 @@ function updatePolice(dt) {
   assignRoles(dt); updatePowers(dt);
   for (const c of police.list) if (c.on) think(c, dt);
   for (const c of police.list) if (c.on && !c.wreck) tyreFx(c, dt, false);
-  if (g.state !== 'play') return;
+  if (g.state !== 'play' || g.outside) return;
   if ((police.spawnT -= dt) < 0) {
     police.spawnT = search ? 1 : 2; const all = activeCops().length, n = chasers().length;
     if (search && n < quota()) spawnCop(); else if (all - (g.chase ? n : 0) < (g.chase ? Math.round(CONFIG.chasePatrols * (1 - mission.mercy)) : CONFIG.patrols) && !quiet) spawnCop(true);
@@ -1592,10 +1672,11 @@ function confine(c) {                        // the hard rule: no police car lea
   if (c.x < R.x0 + m) { c.x = R.x0 + m; c.vx = Math.max(0, c.vx); } else if (c.x > R.x1 - m) { c.x = R.x1 - m; c.vx = Math.min(0, c.vx); }
   if (c.z < R.z0 + m) { c.z = R.z0 + m; c.vz = Math.max(0, c.vz); } else if (c.z > R.z1 - m) { c.z = R.z1 - m; c.vz = Math.min(0, c.vz); }
 }
+const VS = new THREE.Vector3();
 function drawPolice(now) {
   let near = null; const c0 = new THREE.Color(), W = police.power?.phase === 'warn' ? police.power.c : null; for (const k in police.skins) police.skins[k].n = 0;
   for (const c of police.list) {
-    if (!c.on) continue; const K = police.skins[c.F.model], n = K.n++; M4.compose(V3.set(c.x, c.visY, c.z), Q.setFromEuler(EU.set(c.gp, c.h, 0, 'YXZ')), ONE); M4b.makeRotationFromEuler(EU.set(c.pitch, 0, c.roll, 'XYZ')); M4c.multiplyMatrices(M4, M4b);
+    if (!c.on) continue; const K = police.skins[c.F.model], n = K.n++; M4.compose(V3.set(c.x, c.visY, c.z), Q.setFromEuler(EU.set(c.gp, c.h, 0, 'YXZ')), VS.setScalar(c.F.scale || 1)); M4b.makeRotationFromEuler(EU.set(c.pitch, 0, c.roll, 'XYZ')); M4c.multiplyMatrices(M4, M4b);
     for (const m of K.body) m.setMatrixAt(n, M4c);
     for (const w of K.wheels) { M4b.compose(w.off, Q.setFromEuler(EU.set(c.wheel * .36 / c.F.wheel, w.front ? c.steerVis : 0, 0, 'YXZ')), ONE).premultiply(M4); for (const m of w.m) m.setMatrixAt(n, M4b); }
     const live = !c.wreck && c.stun <= 0 && !c.patrol, ph = (now * 7 + c.phase) % 2;       // red and blue alternate, each with a double blink. Patrols drive with their lights off
@@ -1605,7 +1686,7 @@ function drawPolice(now) {
   EU.order = 'XYZ';
   for (const K of new Set(Object.values(police.skins))) for (const m of K.all) { m.count = K.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   const f = near ? (now * 7 + near.phase) % 2 < 1 : 0; copLights.forEach((l, i) => { l.intensity = near && (i ? !f : f) ? 42 : 0; if (near) l.position.set(near.x, near.visY + (near.F.heavy ? 3.2 : 2.2), near.z); });
-  drawPowers(now);
+  drawPowers(now); { const b = bossCar(); if (b && !police.power && game.state === 'play') { fx.mark.visible = true; fx.mark.position.set(b.x, b.visY + (b.F.heavy ? 4.8 : 3.3) + Math.sin(now * 4) * .12, b.z); fx.mark.rotation.y = now * 2; } }
 }
 
 /* =====================================================================
@@ -1613,9 +1694,9 @@ function drawPolice(now) {
    police.power = { kind, c, phase: 'warn' | 'act', t, len } while a car is using one. The EMP, wrecking the car or leaving the realm stops it.
    ===================================================================== */
 const met = k => !!(store.get('v2.met') & POWERS[k].bit);
-function endPower(cool = 1) { const q = police.power; if (!q) return; police.power = null; police.powerT = POWERS[q.kind].cool * cool * (1.25 - .08 * game.heat) * (1 + 1.5 * mission.mercy); }
+function endPower(cool = 1) { const q = police.power; if (!q) return; police.power = null; police.bossKind = null; police.powerT = POWERS[q.kind].cool * (q.c.boss ? .75 : 1) * cool * (1.25 - .08 * game.heat) * (1 + 1.5 * mission.mercy); }
 function updatePowers(dt) {
-  const g = game, p = player, kind = forceOf(g.here).power, q = police.power; police.backupT = Math.max(0, police.backupT - dt); updateStrips(dt);
+  const g = game, p = player, boss = bossCar(), kind = boss ? police.bossKind ||= pick(boss.boss.kinds) : forceOf(g.here).power, q = police.power; police.backupT = Math.max(0, police.backupT - dt); updateStrips(dt);
   if (q) {
     const c = q.c, K = POWERS[q.kind], hit = c.wreck || c.stun > 0;
     if (hit || !c.on || c.home !== g.here || !g.chase || g.quiet > 0 || g.state !== 'play') { if (hit && q.phase === 'warn' && g.state === 'play') { feed(q.kind === 'backup' ? 'Backup call stopped' : 'Stopped it in time', 'var(--green)', 250); } endPower(); return; }
@@ -1626,8 +1707,8 @@ function updatePowers(dt) {
     } else if (q.t <= 0) { c.tired = 1.4; endPower(); }
     return;
   }
-  if (!kind || !g.chase || g.pursuit !== 'hot' || g.quiet > 0 || g.state !== 'play' || mission.mercy > .75) return; const K = POWERS[kind], l = chasers().filter(c => c.stun <= 0 && c.mode === 'chase');
-  if (!met(kind)) {                          // Juno explains it the first time you meet this force, once the radio is free
+  if (!kind || !g.chase || g.pursuit !== 'hot' || g.quiet > 0 || g.state !== 'play' || mission.mercy > .75) return; const K = POWERS[kind], l = chasers().filter(c => c.stun <= 0 && c.mode === 'chase' && (!boss || c === boss));
+  if (!met(kind) && !boss) {                          // Juno explains it the first time you meet this force, once the radio is free
     if (mission.lines <= 0 && g.time > 5 && l.some(c => c.sees && c.d < 90)) { store.set('v2.met', store.get('v2.met') | K.bit); say(K.first); police.powerT = 6; } return;
   }
   if ((police.powerT -= dt) > 0) return; const v = Math.hypot(p.vx, p.vz), off = c => Math.abs(wrap(Math.atan2(p.x - c.x, p.z - c.z) - c.h)), ahead = c => Math.abs(wrap(Math.atan2(c.x - p.x, c.z - p.z) - Math.atan2(p.vx, p.vz)));
@@ -1670,7 +1751,7 @@ function drawPowers(now) {
 }
 function updateWarning() {                   // the banner under the heat stars: who, what to do, how long you have
   const q = police.power, p = player, on = q || p.flat > 0; if (hud.warn !== !!on) { hud.warn = !!on; $('warn').hidden = !on; } if (!on) return;
-  const K = q && POWERS[q.kind]; hud.set('warnT', q ? K.title : 'Tyres punctured'); hud.set('warnS', q ? K.tip : 'Less grip and speed'); hud.bar('warnBar', q ? q.t / q.len : p.flat / POWERS.spikes.flat);
+  const K = q && POWERS[q.kind]; hud.set('warnT', q ? q.c.boss ? `${q.c.boss.name}: ${{ backup: 'calling backup', ram: 'charging', spikes: 'dropping spikes' }[q.kind]}` : K.title : 'Tyres punctured'); hud.set('warnS', q ? K.tip : 'Less grip and speed'); hud.bar('warnBar', q ? q.t / q.len : p.flat / POWERS.spikes.flat);
   $('warnArrow').style.visibility = q ? 'visible' : 'hidden'; if (q) $('warnArrow').style.transform = `rotate(${(-wrap(Math.atan2(q.c.x - p.x, q.c.z - p.z) - cam.h)).toFixed(3)}rad)`;
 }
 
@@ -1723,12 +1804,12 @@ function updateHud() {
   const p = player, g = game; hud.set('mph', String(Math.round(Math.abs(p.f) * 2.237))); hud.set('gear', String(p.gear || 1)); hud.bar('barN', p.nitro); hud.set('txtN', Math.round(p.nitro * 100) + '%');
   hud.bar('barE', 1 - p.emp / drive.emp); hud.set('txtE', p.emp > 0 ? Math.ceil(p.emp) + ' s' : 'Ready'); $('rowE').classList.toggle('ready', p.emp <= 0); hud.bar('barH', p.health / 100); hud.set('txtH', Math.ceil(p.health) + '%'); $('rowH').classList.toggle('low', p.health < 30); hud.bar('barT', p.tyre); hud.set('txtT', Math.ceil(p.tyre * 100) + '%'); $('rowT').classList.toggle('low', p.tyre < .3); $('rowN').classList.toggle('tow', p.draft > .4 || p.padT > 0);
   hud.set('lvlN', `Level ${driver.level}`); hud.bar('lvlBar', driver.level >= MAX_LEVEL ? 1 : (driver.xp - xpFor(driver.level)) / (xpFor(driver.level + 1) - xpFor(driver.level)));
-  updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', REALMS[realm.i]?.name || '');
+  updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', g.outside ? OUT.look.name : REALMS[realm.i]?.name || '');
   if (hud.heat !== g.heat) { [...$('stars').children].forEach((s, i) => { s.classList.toggle('on', i < g.heat); if (i === g.heat - 1) { s.classList.add('new'); setTimeout(() => s.classList.remove('new'), 350); } }); hud.heat = g.heat; }
   const bust = g.bust > .15, lock = !unlocked(g.here) && !g.chase, quiet = g.chase && g.quiet > 0, S = bust ? 'hot' : quiet ? 'cool' : lock ? 'lock' : g.pursuit === 'free' ? 'free' : g.pursuit === 'cool' ? 'cool' : 'hot'; if (hud.s !== S) { $('top').dataset.s = S; hud.s = S; }
-  hud.set('status', bust ? 'BUSTED?' : quiet ? 'OVER THE BORDER' : lock ? 'LOCKED REALM' : { hot: 'PURSUIT', cool: 'COOLING DOWN', free: 'NOT WANTED' }[g.pursuit]);
+  const duel = !!bossCar() && !g.outside && !missionAway(); hud.set('status', g.outside ? 'NO POLICE HERE' : duel && !bust ? 'BOSS FIGHT' : bust ? 'BUSTED?' : quiet ? 'OVER THE BORDER' : lock ? 'LOCKED REALM' : { hot: 'PURSUIT', cool: 'COOLING DOWN', free: 'NOT WANTED' }[g.pursuit]);
   const dist = g.safe ? Math.round(Math.hypot(g.safe.x - p.x, g.safe.z - p.z)) : 0, out = !unlocked(g.here) && g.visit <= 0;
-  hud.set('hint', bust ? 'Get moving' : quiet ? `Local police in ${Math.ceil(g.quiet)} s` : lock ? `Police ignore you for ${Math.ceil(g.visit)} s` : g.pursuit === 'free' ? (!mission.cur || mission.S.type === 'safe' ? `Safehouse ${dist} m` : 'Finish the mission') : out ? 'You cannot hide here. Leave' : g.pursuit === 'cool' ? 'Stay out of sight' : 'Break line of sight');
+  hud.set('hint', g.outside ? 'Never stop moving' : duel && !bust ? `Ram ${mission.cur.boss.name}` : bust ? 'Get moving' : quiet ? `Local police in ${Math.ceil(g.quiet)} s` : lock ? `Police ignore you for ${Math.ceil(g.visit)} s` : g.pursuit === 'free' ? (!mission.cur || mission.S.type === 'safe' ? `Safehouse ${dist} m` : 'Finish the mission') : out ? 'You cannot hide here. Leave' : g.pursuit === 'cool' ? 'Stay out of sight' : 'Break line of sight');
   const col = bust ? 'var(--red)' : lock ? 'var(--gold)' : g.pursuit === 'free' ? 'var(--green)' : 'var(--cyan)'; if (hud.col !== col) { $('statusBar').style.background = col; hud.col = col; }
   hud.bar('statusBar', bust ? g.bust / CONFIG.bustTime : quiet ? g.quiet / CONFIG.quietTime : lock ? g.visit / CONFIG.visitTime : g.pursuit === 'free' ? 1 : g.unseen / CONFIG.coolTime);
   const L = law.realms[g.here]; hud.set('lawN', [L.grudge ? `Grudge ${L.grudge} of 3` : '', L.lessons.length ? `${L.lessons.length} ${L.lessons.length > 1 ? 'habits' : 'habit'} learned` : ''].filter(Boolean).join(', '));
@@ -1758,11 +1839,11 @@ function drawAtlas() {                     // full world map, north up; the chas
 function toggleAtlas() { if (game.state === 'play') { game.state = 'atlas'; show('atlas'); drawAtlas(); } else if (game.state === 'atlas') { game.state = 'play'; show(null); } }
 function drawRadar(now) {
   const c = $('radar'), px = Math.round(c.clientWidth * Math.min(devicePixelRatio, 2)); if (!px) return; if (c.width !== px) c.width = c.height = px; const g = c.getContext('2d'), R = px / 2, range = 150, s = R / range, p = player;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#17323b'; g.fillRect(0, 0, px, px); g.translate(R, R); g.rotate(p.h + Math.PI); g.scale(s, s); g.translate(-p.x, -p.z); g.drawImage(radar.cv, -EDGE, -EDGE, radar.cv.width / radar.k, radar.cv.height / radar.k); drawRoute(g, 6);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = p.z < 0 ? '#23252b' : '#17323b'; g.fillRect(0, 0, px, px); g.translate(R, R); g.rotate(p.h + Math.PI); g.scale(s, s); g.translate(-p.x, -p.z); g.drawImage(radar.cv, -EDGE, -EDGE, radar.cv.width / radar.k, radar.cv.height / radar.k); if (p.z < -700) { g.fillStyle = '#55506a'; g.fillRect(-OUT.half, -EDGE - 12 - OUT.depth, OUT.half * 2, OUT.depth); g.fillRect(-10, -EDGE - 12, 20, 12); g.fillStyle = '#2f2c3b'; for (const q of OUT.ruins) g.fillRect(q.x - q.r, q.z - q.r, q.r * 2, q.r * 2); } drawRoute(g, 6);
   for (const b of world.breakers) if (b.alive) { g.fillStyle = '#ff7a2e'; g.save(); g.translate(b.x, b.z); g.rotate(-p.h - Math.PI + Math.PI / 4); g.fillRect(-4.5, -4.5, 9, 9); g.restore(); }
   const fl = now * 4 % 1 < .5; g.strokeStyle = '#ff4a3d'; g.lineWidth = 3; for (const q of police.strips) { const a = Math.cos(q.h) * 5, b = -Math.sin(q.h) * 5; g.beginPath(); g.moveTo(q.x - a, q.z - b); g.lineTo(q.x + a, q.z + b); g.stroke(); }
   if (police.power) { const c = police.power.c; g.beginPath(); g.arc(c.x, c.z, 9 + now * 3 % 1 * 9, 0, 7); g.stroke(); }
-  for (const q of police.list) if (q.on && !q.wreck) { if (q.stun <= 0 && q.mode !== 'block') { const a = Math.PI / 2 - q.h; g.fillStyle = q.sees ? 'rgba(255,74,61,.26)' : 'rgba(91,155,255,.18)'; g.beginPath(); g.moveTo(q.x, q.z); g.arc(q.x, q.z, 62, a - .6, a + .6); g.fill(); } g.fillStyle = q.stun > 0 ? '#9aa0aa' : !q.patrol && (q.i % 2 ? fl : !fl) ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(q.x, q.z, 5.5, 0, 7); g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.stroke(); }
+  for (const q of police.list) if (q.on && !q.wreck) { if (q.stun <= 0 && q.mode !== 'block') { const a = Math.PI / 2 - q.h; g.fillStyle = q.sees ? 'rgba(255,74,61,.26)' : 'rgba(91,155,255,.18)'; g.beginPath(); g.moveTo(q.x, q.z); g.arc(q.x, q.z, 62, a - .6, a + .6); g.fill(); } if (q.boss) { g.beginPath(); g.arc(q.x, q.z, 12, 0, 7); g.fillStyle = '#ff4a3d'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); continue; } g.fillStyle = q.stun > 0 ? '#9aa0aa' : !q.patrol && (q.i % 2 ? fl : !fl) ? '#ff4a3d' : '#5b9bff'; g.beginPath(); g.arc(q.x, q.z, 5.5, 0, 7); g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.stroke(); }
   if (game.safe && (!mission.cur || mission.S.type === 'safe')) { let dx = game.safe.x - p.x, dz = game.safe.z - p.z; const d = Math.hypot(dx, dz), m = range - 13; if (d > m) { dx *= m / d; dz *= m / d; } const on = game.pursuit === 'free'; g.beginPath(); g.arc(p.x + dx, p.z + dz, on ? 9 + Math.sin(now * 6) * 1.5 : 7, 0, 7); g.lineWidth = 3; g.strokeStyle = '#3ddc84'; if (on) { g.fillStyle = '#3ddc84'; g.fill(); } else g.stroke(); }
   g.fillStyle = '#7fdcf5'; for (const q of world.pads) g.fillRect(q.x - (q.axis === 'x' ? 5 : 4), q.z - (q.axis === 'x' ? 4 : 5), q.axis === 'x' ? 10 : 8, q.axis === 'x' ? 8 : 10);
   drawPitMark(g, 8, range - 14, -p.h - Math.PI); drawMarks(g, 8, range - 12); g.setTransform(s, 0, 0, s, R, R); g.fillStyle = '#fff'; g.strokeStyle = '#15161a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8); g.lineTo(0, 4); g.lineTo(-7.5, 8); g.closePath(); g.stroke(); g.fill();
@@ -1781,7 +1862,7 @@ function pickSafehouse(fixed = false) {      // always in a realm that is open t
   const away = o.filter(q => !world.pits.includes(q)), q = pick(away.length ? away : o); game.safe = q; fx.safe.position.set(q.x, .15, q.z);
 }
 function resetRun() {
-  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false, towed: false, pitReady: true, pitTold: false, tyreTold: false, guessed: false }); driver.seen = 0; refit(); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
+  Object.assign(game, { pursuit: 'hot', heat: 1, heatT: 0, maxHeat: 1, time: 0, score: 0, wrecked: 0, unseen: 0, bust: 0, driftT: 0, slow: 0, timeScale: 1, booms: [], realms: new Set(), chase: null, quiet: 0, visit: CONFIG.visitTime, outT: 0, alleyT: 0, inAlley: false, towed: false, pitReady: true, pitTold: false, tyreTold: false, guessed: false, outside: false }); driver.seen = 0; refit(); realm.i = -1; streamT = 0; hud.heat = 0; $('feed').textContent = '';
   Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, tyre: 1, padT: 0, draft: 0, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
   for (const c of police.list) c.on = false; for (const p of props.active) if (p.spare) { p.hit = false; p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); } else restoreProp(p); props.active.length = 0; for (const p of props.spare) if (!p.free) { p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); }
   for (const b of world.breakers) if (!b.alive) { b.alive = true; drawBreaker(b); }
@@ -1792,7 +1873,7 @@ function startRun(M = null) {                 // M: jump straight into that miss
   audio.start(); const again = M && M === game.retry && mission.snap; if (again) law.restore(mission.snap); resetRun(); game.state = 'play'; show(null); const next = MISSIONS[missionsDone()];
   if (M?.steps) { const n = giverOf(M); placeAt(n); mission.offer = M; mission.giver = n; mission.odd = null; mission.retrying = !!again; } else if (next && next.realm !== HARBOR) placeAt(spotIn(next.realm, [giverOf(next)], 160));      // carry on where the story is
   if (!M?.steps && mission.odd && mission.odd.M.realm !== game.here) refreshOdd(); pickSafehouse(); startChase(); [[-2, 34], [2.5, 46]].forEach(([o, d], i) => { initCop(police.list[i], player.x + o + 2, 0, player.z + d, Math.PI, 'chase'); confine(police.list[i]); }); $('view').focus?.(); document.activeElement?.blur();
-  if (!M && !missionsDone() && !store.get('v3.met')) { store.set('v3.met', 1); say('That car is called Patch. The Warden took it apart and hid the pieces, one in every realm. Finish a realm and we bring one home.'); }
+  if (!M && !missionsDone() && !store.get('v3.met')) { store.set('v3.met', 1); say('That car is called Patch. The Warden took it apart and hid the pieces, one in every realm. Beat the boss of a realm and we bring one home.'); }
 }
 function endGame(win, why, busted = false) {
   if (game.state !== 'play') return; endChase(busted); driver.save(); game.state = 'over'; game.slow = 0; if (win) { game.bank += Math.round(game.score); store.set('bank', game.bank); audio.star(); } else audio.tone('sawtooth', 300, 70, .9, .25); if (game.score > game.best) { game.best = Math.round(game.score); store.set('best', game.best); }
@@ -1810,8 +1891,8 @@ function updatePursuit(dt) {
     if (g.unseen >= CONFIG.coolTime) { g.pursuit = 'free'; endChase(); if (!mission.cur) { if (!g.safe || !unlocked(realmIndex(g.safe.x, g.safe.z))) pickSafehouse(); feed('Lost them. Get to the safehouse', 'var(--green)'); audio.star(); } else if (mission.S.type !== 'lose') feed('Lost them', 'var(--green)'); }
   }
   if (g.pursuit === 'hot') { g.heatT += dt; g.score += 10 * g.heat * dt; const h = HEAT.filter(l => g.heatT >= l.at).length; if (h > g.heat) { g.heat = h; g.maxHeat = Math.max(g.maxHeat, h); feed(`Heat ${h}`, 'var(--gold)'); audio.star(); for (const c of police.list) if (c.on) tune(c, HEAT[h - 1]); } }
-  const boxed = Math.hypot(p.vx, p.vz) < 4 && police.list.some(c => c.on && !c.wreck && c.stun <= 0 && c.home === g.here && Math.abs(c.y - p.y) < 3 && Math.hypot(c.x - p.x, c.z - p.z) < CONFIG.bustRadius) && !!g.chase;
-  g.bust = boxed ? g.bust + dt : Math.max(0, g.bust - dt * 1.5); if (g.bust >= CONFIG.bustTime) endGame(false, 'The police boxed you in.', true);
+  const boxed = Math.hypot(p.vx, p.vz) < 4 && police.list.some(c => c.on && !c.wreck && !c.boss && c.stun <= 0 && c.home === g.here && Math.abs(c.y - p.y) < 3 && Math.hypot(c.x - p.x, c.z - p.z) < CONFIG.bustRadius) && !!g.chase;
+  g.bust = boxed ? g.bust + dt * (mission.S?.type === 'boss' ? .55 : 1) : Math.max(0, g.bust - dt * 1.5); if (g.bust >= CONFIG.bustTime) endGame(false, 'The police boxed you in.', true);
   if (g.pursuit === 'free' && !mission.cur && Math.hypot(g.safe.x - p.x, g.safe.z - p.z) < 8) endGame(true, 'Score banked. The city has already put out another call.');
 }
 /* =====================================================================
@@ -1822,6 +1903,7 @@ function updatePursuit(dt) {
      rings    { n, pace }                      drive through n rings, clock starts at the first
      collect  { n, time?, from? }              pick up n things scattered over the realm (or at the temples or seals)
      wreck { n, time }   breakers { n, time }   lava { n, time }   stations { n, time }   jumps { n, time }
+     boss {}                                  wreck the realm's boss, see BOSSES below
      gap {}   survive { time }   lose { noEmp? }   safe { fixed? }
    Any step can set `heat` (minimum police heat), `ease` (0 to 1, softer police), `text` (objective) and `say` (radio line).
    Every job must be possible without leaving its realm.
@@ -1873,8 +1955,23 @@ const MISSIONS = [
     { type: 'lose', heat: 4, ease: .3, text: 'Lose the police', say: 'You have it! Everything he owns is coming for you. Run!' },
     { type: 'safe', fixed: true, text: 'Reach the safehouse', say: 'You lost them. I left the door open. Bring it home.' }] },
 ];
-const mission = { cur: null, S: null, step: 0, count: 0, total: 0, time: 0, armed: false, cargo: 1, targets: [], goal: null, goalId: -1, field: null, route: [], routeT: 0, offer: null, giver: null, odd: null, snap: '', retrying: false, away: 0, last: null, over: false, lines: 0, mercy: 0, ready: true };
-const missionsDone = () => Math.min(store.get('v1.missions'), MISSIONS.length);
+// One boss closes every realm. `car`: which police body it drives   paint: body, stripe   kinds: powers it uses, one at a time   hp: how much it takes   help: police beside it
+const BOSSES = [
+  { realm: HARBOR, name: 'Captain Brine', car: 'harbor', paint: [0x5c0d12, 0xf2b01e], kinds: ['backup'], hp: 75, help: 1, reward: 2000, line: 'He runs the docks, and he has the starter coil in his boot. Ram him until he stops. Stun him with the EMP first and every hit hurts more.', half: 'He is leaking oil. Keep at him.' },
+  { realm: SCRAP, name: 'Mother Rust', car: 'truck', paint: [0x7a2a0c, 0x101012], kinds: ['ram'], hp: 135, help: 1, reward: 2600, line: 'She built this whole heap, one stolen car at a time. Let her charge, then get out of the way. Walls hurt her more than you do.', half: 'She is shedding plates. Do not stop now.' },
+  { realm: METRO, name: 'The Conductor', car: 'metro', paint: [0xd8d2c4, 0xc4161c], kinds: ['spikes'], hp: 125, help: 1, reward: 3200, line: 'He used to run the trains on time. Now he likes to be in front and drop spikes. When he pulls ahead, that is your chance to hit him from behind.', half: 'He is running late. First time ever.' },
+  { realm: DUNE, name: 'Sheriff Mirage', car: 'metro', paint: [0xc58a45, 0x1b5a66], kinds: ['ram'], hp: 150, help: 1, reward: 3800, line: 'Fast, and hard to see in the sun. When he lines up to charge, turn late.', half: 'I can see him clearly now. He is limping.' },
+  { realm: EMBER, name: 'Cinder Jack', car: 'harbor', paint: [0x141214, 0xff5a12], kinds: ['spikes'], hp: 155, help: 2, reward: 4600, line: 'He thinks the fire likes him. Show him that lava burns everybody.', half: 'He is smoking, and it is not the lava.' },
+  { realm: FROST, name: 'Lady Rime', car: 'truck', paint: [0x9fc6d8, 0x20406a], kinds: ['ram'], hp: 150, help: 1, reward: 5400, line: 'She is heavy and the road is ice, so she cannot stop. Use that.', half: 'Cracks everywhere. One more push.' },
+  { realm: NEON, name: 'Static', car: 'metro', paint: [0x2a0a4a, 0x19f0e0], kinds: ['spikes', 'backup'], hp: 140, help: 1, reward: 6400, line: 'Nobody has seen the driver. Cut the backup calls short with your EMP.', half: 'The signal is breaking up. Good.' },
+  { realm: MAW, name: 'Thornback', car: 'truck', paint: [0x23451c, 0xd9d13a], kinds: ['ram', 'backup'], hp: 150, help: 2, reward: 7600, line: 'The jungle grew around that truck and it still runs. It charges, and it has friends.', half: 'Bark is coming off. Keep hitting.' },
+  { realm: CITADEL, name: 'The Warden', car: 'harbor', paint: [0x0c0a14, 0xb08cff], kinds: ['ram', 'spikes', 'backup'], hp: 165, help: 2, reward: 20000, line: 'That is him. Two cars left beside him, and nowhere to hide. Everything the others could do, he can do. Finish it.', half: 'He is slowing down. He was never as strong as he looked.' },
+];
+for (const B of BOSSES) MISSIONS.splice(MISSIONS.findLastIndex(M => M.realm === B.realm) + 1, 0, { title: B.name, realm: B.realm, reward: B.reward, boss: B, brief: `Boss. Wreck ${B.name} to finish ${REALMS[B.realm].name}.`, steps: [{ type: 'boss', heat: 2, ease: .3, text: `Wreck ${B.name}`, say: B.line }] });
+const JOBS = MISSIONS.filter(M => !M.boss);
+const fromOld = d => MISSIONS.filter(M => M.boss ? JOBS.findLastIndex(q => q.realm === M.realm) < d : JOBS.indexOf(M) < d).length;      // saves from before the bosses counted 19 missions; finished realms stay finished
+const mission = { boss: null, bossHp: 0, bossMax: 0, bossHalf: false, bossDown: false, farT: 0, cur: null, S: null, step: 0, count: 0, total: 0, time: 0, armed: false, cargo: 1, targets: [], goal: null, goalId: -1, field: null, route: [], routeT: 0, offer: null, giver: null, odd: null, snap: '', retrying: false, away: 0, last: null, over: false, lines: 0, mercy: 0, ready: true };
+const missionsDone = () => { if (store.json('v6.missions') === null) store.set('v6.missions', fromOld(store.get('v1.missions'))); return Math.min(store.get('v6.missions'), MISSIONS.length); };
 
 /* ---- places ---- */
 const nodeUsable = n => n.kind === 'cross' && Math.abs(n.x) < HALF - 60 && Math.abs(n.z) < HALF - 60 && Math.abs(n.x - CONFIG.highway.nsX) > 20 && Math.abs(n.z - CONFIG.highway.ewZ) > 20 && Math.abs(Math.abs(n.x) - HALF / 3) > 50 && Math.abs(Math.abs(n.z) - HALF / 3) > 50;
@@ -1908,7 +2005,7 @@ function oddJob(a) {                       // endless jobs, one realm at a time,
     { brief: 'Four police cars too many.', steps: [{ type: 'wreck', n: 4, time: 140, heat, text: 'Wreck police cars', say: 'Four of them. You know how this works.' }] },
   ]) };
 }
-const giverOf = M => M.odd ? spotIn(M.realm, [player, world.pits[M.realm]], 180) : spotIn(M.realm, [], 0, MISSIONS.indexOf(M) * 3 + 1);
+const giverOf = M => M.odd ? spotIn(M.realm, [player, world.pits[M.realm]], 180) : spotIn(M.realm, [], 0, M.boss ? M.realm * 5 + 70 : JOBS.indexOf(M) * 3 + 1);
 function offerMission() { const k = missionsDone(); mission.offer = MISSIONS[k] || null; mission.giver = mission.offer && giverOf(mission.offer); mission.goalId = -1; refreshOdd(true); }
 function refreshOdd(force = false) {         // the second beacon, in the finished realm you are in
   const m = mission, i = game.here; if (m.cur) return; if (!finished(i)) { m.odd = null; return; } if (!force && m.odd?.M.realm === i) return;
@@ -1927,7 +2024,8 @@ function setStep(k) {
   if (S.type === 'jumps') m.targets = CONFIG.channels.filter(c => c > BORDER_A + 40 && c < BORDER_B - 40).sort((a, b) => b - a).map(c => ({ x: c, z: HALF + 50, y: 0 }));
   if (S.type === 'stations') m.targets = world.stations.map(t => ({ x: t.x, z: t.z, done: false }));
   if (S.type === 'gap') m.targets = [{ x: CONFIG.highway.nsX, y: CONFIG.highway.y, z: 30 }];
-  if (/lose|wreck|survive|lava/.test(S.type)) startChase();
+  if (/lose|wreck|survive|lava|boss/.test(S.type)) startChase();
+  if (S.type === 'boss') { const B = m.cur.boss; Object.assign(m, { boss: null, bossHp: B.hp, bossMax: B.hp, bossHalf: false, bossDown: false, farT: 0 }); police.bossKind = null; police.powerT = 5; paintBoss(B); }
   if (S.type === 'safe') pickSafehouse(S.fixed);
   if (S.heat) setHeat(S.heat);
   updateGoal(); if (S.type === 'goto' && S.pace) m.time = Math.max(20, m.field[nearestNode(p.x, p.z, p.y).id] / S.pace + 9);
@@ -1937,9 +2035,11 @@ function spread(l, n) { const o = [l[Math.random() * l.length | 0]]; while (o.le
 function stepDone() {
   const m = mission; audio.star(); if (m.step + 1 < m.cur.steps.length) { player.health = Math.min(100, player.health + 25); setStep(m.step + 1); return; }
   const M = m.cur, story = MISSIONS.indexOf(M), end = m.S.type === 'safe', done = missionsDone(), pay = Math.round(M.reward * (story >= 0 && story < done ? CONFIG.replayPay : 1)); m.cur = m.S = null; m.targets = []; m.mercy = 0;
-  if (story >= 0) store.set('v1.missions', Math.max(done, story + 1));
+  if (story >= 0) store.set('v6.missions', Math.max(done, story + 1));
   game.bank += pay; store.set('bank', game.bank); game.score += pay; const open = story === done && MISSIONS[story + 1] && MISSIONS[story + 1].realm !== M.realm ? REALMS[MISSIONS[story + 1].realm].name : ''; player.health = Math.min(100, player.health + 40); player.nitro = 1; player.tyre = Math.min(1, player.tyre + .5); const part = story === done && finished(M.realm) ? PARTS[M.realm] : null; if (part) { refit(); feed(`Part found: ${part.part}`, 'var(--violet)'); }
-  feed(`Mission complete +${fmt(pay)}`, 'var(--gold)'); say(story < 0 ? 'Paid and forgotten. There is always another one.' : part ? `${part.text} ${part.gives}.${open ? ` ${open} is open to you now.` : ''}` : story + 1 < MISSIONS.length ? 'Nice work. Money is in your account, and I patched the car up a little.' : ''); if (open) feed(`${open} unlocked`, 'var(--green)'); offerMission();
+  if (M.boss) { for (const c of police.list) if (c.on && !c.wreck) c.stun = 7; endChase(); game.pursuit = 'free'; }      // with the boss gone, the rest lose heart for a moment
+  feed(`Mission complete +${fmt(pay)}`, 'var(--gold)'); say(story < 0 ? 'Paid and forgotten. There is always another one.' : part ? '' : story + 1 < MISSIONS.length ? 'Nice work. Money is in your account, and I patched the car up a little.' : ''); if (open) feed(`${open} unlocked`, 'var(--green)'); offerMission();
+  if (part) openMemory(M.realm, open);
   if (end) endGame(true, `${M.title} complete. The crown is yours, and ${fmt(pay)} is in the bank.`);
 }
 function missionFail(why) { const m = mission; m.last = m.cur; m.cur = m.S = null; m.mercy = 0; m.targets = []; feed(why, 'var(--red)'); audio.tone('sawtooth', 240, 90, .5, .22); m.ready = false; say(m.last?.realm === game.here ? 'That did not work. Press T to try again, or come back to the gold beacon.' : 'You left the realm, so the job is off. Press T and I will take you back to the beacon.'); offerMission(); }
@@ -1954,11 +2054,33 @@ function missionEvent(type, v = 1) {
   if (type === 'damage') { if (S.cargo) { m.cargo -= v * .016; if (m.cargo <= 0) missionFail('The cargo broke'); } return; }
   if (S.type !== type) return; m.count += v; if (m.count >= m.total) stepDone(); else { audio.chirp(1); m.goalId = -1; }
 }
+/* ---- bosses ---- */
+const bossCar = () => { const c = mission.boss; return mission.S?.type === 'boss' && c?.on && c.boss && !c.wreck ? c : null; };
+const BOSS_PAINT = { harbor: ['Paint_Navy', 'Stripe_Teal'], truck: ['Armour_Olive', 'Hazard_Yellow'], metro: ['Paint_Graphite', 'Stripe_Acid'] }, bossForces = {};
+function bossForce(B) {                     // the realm's own kind of car, a size up and a little faster
+  return bossForces[B.name] ||= (F => ({ ...F, model: `boss_${F.model}`, scale: 1.16, mass: F.mass * 1.3, vmax: F.vmax * (F.heavy ? 1.1 : 1.04), accel: F.accel * 1.1, circ: F.circ.map(o => o * 1.16), cr: F.cr * 1.12, gap: F.gap * 1.15, wheel: F.wheel * 1.16 }))(FORCES[B.car]);
+}
+function paintBoss(B) { const [a, b] = BOSS_PAINT[B.car]; for (const m of police.skins[bossForce(B).model].body) { if (m.material.name === a) m.material.color.setHex(B.paint[0]); if (m.material.name === 'Paint_White' || m.material.name === 'Armour_Plate') m.material.color.setHex(B.paint[0]).multiplyScalar(.55); if (m.material.name === b) { m.material.color.setHex(B.paint[1]); m.material.emissive?.setHex(B.paint[1]); m.material.emissiveIntensity = .5; } } }
+function spawnBoss() {
+  const m = mission, p = player, B = m.cur.boss, l = world.nodes.filter(n => n.realm === B.realm && (n.kind === 'mid' || n.kind === 'cross') && n.y < 1).map(n => ({ n, d: Math.hypot(n.x - p.x, n.z - p.z) })).filter(q => q.d > 70 && q.d < 260 && !police.list.some(o => o.on && Math.hypot(o.x - q.n.x, o.z - q.n.z) < 12)), hid = l.filter(q => !visible(q.n.x, q.n.z)), q = (hid.length ? hid : l).sort((a, b) => a.d - b.d)[0]; if (!q) return;
+  const c = police.list.find(c => !c.on) || police.list.find(c => c !== m.boss && c.wreck) || police.list.filter(c => !c.sees).sort((a, b) => b.d - a.d)[0]; if (!c) return; const e = q.n.e.map(e => world.nodes[e[0]]).filter(k => k.realm === B.realm && k.kind !== 'alley')[0]; if (!e) return; const h = Math.atan2(e.x - q.n.x, e.z - q.n.z);
+  initCop(c, q.n.x - Math.cos(h) * 3.2, 0, q.n.z + Math.sin(h) * 3.2, h, 'chase', bossForce(B)); Object.assign(c, { boss: B, pit: false, health: m.bossHp, vx: Math.sin(h) * 20, vz: Math.cos(h) * 20 }); m.boss = c; m.farT = 0;
+}
+function updateBoss(dt) {                    // true once the boss is beaten
+  const m = mission, B = m.cur.boss, c = m.boss; if (m.bossDown) { missionEvent('boss'); return true; }
+  if (!c || !c.on || c.boss !== B) { spawnBoss(); return false; } m.bossHp = Math.max(0, c.health);
+  if (c.d > 170 && !visible(c.x, c.z)) { if ((m.farT += dt) > 3) { c.on = false; spawnBoss(); } } else m.farT = 0;      // it never loses you for long
+  if (!m.bossHalf && m.bossHp < m.bossMax * .5) { m.bossHalf = true; say(B.half); } return false;
+}
+function hitBoss(c, d, why) {                // damage that would wreck a normal car only hurts a boss
+  c.health -= d; mission.bossHp = Math.max(0, c.health); if (c.health > 0) { feed(why, 'var(--gold)', 250); return false; } return true;
+}
+
 function updateMission(dt) {
   const m = mission, p = player, S = m.S, at = (t, r, h = 5) => Math.hypot(t.x - p.x, t.z - p.z) < r && Math.abs((t.y || 0) - p.y) < h;
   if (m.lines > 0 && (m.lines -= dt) <= 0) $('radio').hidden = true;
   if (game.state !== 'play') return;
-  if (!m.cur) { const g = m.giver; if (!m.ready) m.ready = !(g && at(g, 22)) && !(m.odd && at(m.odd, 22)); else if (g && at(g, 9)) startMission(m.offer); else if (m.odd && at(m.odd, 9)) startMission(m.odd.M); }   // leave the beacon before it can start again
+  if (game.outside) { /* no jobs out there */ } else if (!m.cur) { const g = m.giver; if (!m.ready) m.ready = !(g && at(g, 22)) && !(m.odd && at(m.odd, 22)); else if (g && at(g, 9)) startMission(m.offer); else if (m.odd && at(m.odd, 9)) startMission(m.odd.M); }   // leave the beacon before it can start again
   else if (missionAway()) {                  // ten seconds to come back; surviving and hiding only count at home
     const w = Math.ceil(CONFIG.leaveTime - m.away); m.away += dt; if (Math.ceil(CONFIG.leaveTime - m.away) !== w) audio.tone('square', 660, 660, .07, .1);
     if (m.away >= CONFIG.leaveTime) { missionFail(`You left ${REALMS[m.cur.realm].name}`); return; }
@@ -1973,7 +2095,8 @@ function updateMission(dt) {
     if (S.type === 'lose') m.mercy = Math.min(1, m.mercy + dt / 80);                 // patrols lose interest: shorter sight, weaker search
     if (S.type === 'lose' && game.pursuit === 'free') { stepDone(); return; }
     if (S.type === 'safe' && game.pursuit === 'free' && Math.hypot(game.safe.x - p.x, game.safe.z - p.z) < 8) { stepDone(); return; }
-    if (/wreck|survive|lava/.test(S.type) && (!game.chase || game.pursuit !== 'hot' && game.unseen > 4)) startChase();   // dispatch finds you again
+    if (S.type === 'boss' && updateBoss(dt)) return;
+    if (/wreck|survive|lava|boss/.test(S.type) && (!game.chase || game.pursuit !== 'hot' && game.unseen > 4)) startChase();   // dispatch finds you again
     if (m.limit && m.armed) { const w = Math.ceil(m.time); m.time -= dt; if (S.type !== 'survive' && m.time < 5.5 && Math.ceil(m.time) !== w) audio.tone('square', 880, 880, .07, .1); if (m.time <= 0) { if (S.type === 'survive') stepDone(); else missionFail('Out of time'); return; } }
   }
   if ((m.routeT -= dt) < 0) { m.routeT = .25; updateGoal(); }
@@ -1982,18 +2105,20 @@ function updateMission(dt) {
 /* ---- navigation: a route from the car to whatever comes next ---- */
 const okFor = f => { const a = REALMS.map((_, i) => f({ realm: i })); return q => a[q.realm]; };      // one answer per realm, asked once
 function updateGoal() {
+  if (game.outside) { const m = mission, l = echoesLeft().sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z)), g = l[0] || { x: 0, z: -EDGE }; m.goal = g; m.goalId = -1; m.col = '#c9a5ff'; m.route = [g]; m.dist = Math.hypot(g.x - player.x, g.z - player.z); return; }
   const m = mission, S = m.S, p = player, near = l => l.reduce((a, b) => !a || Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a, null); let g = null, col = '#f7b516';
   if (S) {
     if (S.type === 'goto' || S.type === 'gap') g = m.targets[0]; else if (S.type === 'rings' || S.type === 'jumps') g = m.targets[m.count];
     else if (S.type === 'lava') g = m.goal && m.goalId >= 0 && Math.hypot(m.goal.x - p.x, m.goal.z - p.z) < 120 ? m.goal : near(world.pools.filter(t => realmIndex(t.x, t.z) === EMBER));
+    else if (S.type === 'boss') g = bossCar();
     else if (S.type === 'collect' || S.type === 'stations') g = m.goal && m.goal.done === false && m.targets.includes(m.goal) ? m.goal : near(m.targets.filter(t => !t.done));
     else if (S.type === 'breakers') g = m.goal?.alive && m.goalId >= 0 ? m.goal : near(world.breakers.filter(b => b.alive && realmIndex(b.x, b.z) === m.cur.realm));
     else if (S.type === 'safe') { g = game.safe; col = '#3ddc84'; }
-  } else if (game.pursuit === 'free') { g = game.safe; col = '#3ddc84'; } else g = m.giver && m.odd && Math.hypot(m.odd.x - p.x, m.odd.z - p.z) < Math.hypot(m.giver.x - p.x, m.giver.z - p.z) && m.offer.realm !== game.here ? m.giver : m.giver || m.odd;
+  } else if (game.pursuit === 'free') { g = game.safe; col = '#3ddc84'; } else g = m.giver && m.odd && Math.hypot(m.odd.x - p.x, m.odd.z - p.z) < Math.hypot(m.giver.x - p.x, m.giver.z - p.z) && m.offer.realm !== game.here ? m.giver : m.giver || (wallCalls() ? OUT.gate : m.odd);
   m.goal = g; m.col = col; if (!g) { m.route = []; m.goalId = -1; return; }
   const n = S?.type === 'gap' ? world.nodes[world.ids[p.z > 30 ? 'D140' : 'D10']] : S?.type === 'jumps' ? world.nodes[world.ids[`Q${Math.round((g.x + 120 + HALF) / PITCH)}`]] : nearestNode(g.x, g.z, g.y || 0);
   const home = m.cur && !missionAway() ? m.cur.realm : -1, ok = q => home >= 0 ? q.realm === home : q.realm === game.here || unlocked(q.realm);
-  if (n.id !== m.goalId) { m.goalId = n.id; m.field ||= new Float32Array(world.nodes.length); computeField(n, m.field, 1e8, okFor(ok)); if (m.field[nearestNode(p.x, p.z, p.y).id] > 1e8) computeField(n, m.field, 1e8); }
+  if (n.id !== m.goalId && !(S?.type === 'boss' && m.goalId >= 0 && (m.chaseT = (m.chaseT || 0) + 1) % 4)) { m.goalId = n.id; m.field ||= new Float32Array(world.nodes.length); computeField(n, m.field, 1e8, okFor(ok)); if (m.field[nearestNode(p.x, p.z, p.y).id] > 1e8) computeField(n, m.field, 1e8); }
   let c = nearestNode(p.x, p.z, p.y); const r = [], F = m.field;
   for (let i = 0; c && i < 300; i++) { r.push(c); if (F[c.id] === 0) break; let b = null, bs = 1e9; for (const [q, w] of c.e) if (F[q] + w < bs) { bs = F[q] + w; b = world.nodes[q]; } c = b; }
   if (r.length > 1 && Math.hypot(r[1].x - p.x, r[1].z - p.z) < Math.hypot(r[1].x - r[0].x, r[1].z - r[0].z)) r.shift();      // already past the first point
@@ -2004,8 +2129,8 @@ function drawRoute(g, w) {
   const m = mission; if (!m.route.length) return; g.strokeStyle = m.col; g.globalAlpha = m.cur || game.pursuit === 'free' ? .95 : .5; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(player.x, player.z); for (const n of m.route) g.lineTo(n.x, n.z); g.stroke(); g.globalAlpha = 1;
 }
 function drawMarks(g, r, lim = 1e9) {       // gold diamonds for targets; clamped to the rim of the radar
-  const m = mission, p = player, list = m.cur ? (/collect|stations/.test(m.S.type) ? m.targets.filter(t => !t.done) : /rings|jumps/.test(m.S.type) ? m.targets.slice(m.count, m.count + 2) : m.S.type === 'lava' ? [m.goal] : m.targets) : [m.giver, m.odd];
-  for (const t of list) { if (!t) continue; let dx = t.x - p.x, dz = t.z - p.z; const d = Math.hypot(dx, dz); if (d > lim) { dx *= lim / d; dz *= lim / d; } g.beginPath(); g.arc(p.x + dx, p.z + dz, r, 0, 7); g.fillStyle = t === m.odd ? '#7fdcf5' : '#f7b516'; g.fill(); g.lineWidth = r * .32; g.strokeStyle = '#15161a'; g.stroke(); }
+  const m = mission, p = player, list = m.cur ? (/collect|stations/.test(m.S.type) ? m.targets.filter(t => !t.done) : /rings|jumps/.test(m.S.type) ? m.targets.slice(m.count, m.count + 2) : /lava|boss/.test(m.S.type) ? [m.goal] : m.targets) : game.outside ? echoesLeft() : [m.giver, m.odd, wallCalls() && OUT.gate];
+  for (const t of list) { if (!t) continue; let dx = t.x - p.x, dz = t.z - p.z; const d = Math.hypot(dx, dz); if (d > lim) { dx *= lim / d; dz *= lim / d; } g.beginPath(); g.arc(p.x + dx, p.z + dz, r, 0, 7); g.fillStyle = t === m.odd ? '#7fdcf5' : t.echo || t === OUT.gate ? '#c9a5ff' : '#f7b516'; g.fill(); g.lineWidth = r * .32; g.strokeStyle = '#15161a'; g.stroke(); }
 }
 
 /* ---- world markers ---- */
@@ -2020,7 +2145,7 @@ function buildMissionFx() {
 }
 function drawMission(now) {
   const m = mission, S = m.S, on = game.state === 'play', beam = on && (!m.cur ? m.giver : S.type === 'goto' ? m.targets[0] : /gap|lava/.test(S.type) ? m.goal : S.type === 'jumps' ? m.targets[m.count] : /collect|stations/.test(S.type) ? m.goal : null);
-  const odd = on && !m.cur && m.odd; fx.odd.visible = !!odd; if (odd) fx.odd.position.set(odd.x, 0, odd.z);
+  const odd = on && !m.cur && !game.outside && m.odd; fx.odd.visible = !!odd; if (odd) fx.odd.position.set(odd.x, 0, odd.z);
   for (const t of world.stations) { const dead = S?.type === 'stations' && m.targets.some(q => q.done && q.x === t.x && q.z === t.z); t.glow.color.setRGB(...(dead ? [.05, .05, .07] : [.5, 1.5 + Math.sin(now * 5) * .4, 2.6])); }
   fx.goal.visible = !!beam; if (beam) fx.goal.position.set(beam.x, beam.y || 0, beam.z);
   fx.hoops.forEach((h, i) => { const t = on && S?.type === 'rings' && m.targets[m.count + i]; h.visible = !!t; if (t) { h.position.set(t.x, 4.6, t.z); h.rotation.y = t.ry; h.scale.setScalar(i ? 1 : 1 + Math.sin(now * 6) * .03); } });
@@ -2028,11 +2153,11 @@ function drawMission(now) {
   fx.safe.visible = on && game.pursuit === 'free' && (!m.cur || S.type === 'safe');
 }
 function updateMissionHud() {
-  const m = mission, S = m.S, M = m.cur, p = player; const away = M && missionAway(); hud.set('jobT', M ? M.title : m.offer ? `Next: ${m.offer.title}` : m.odd ? 'Odd job on offer' : 'Story finished');
-  hud.set('jobO', away ? `Back to ${REALMS[M.realm].name} in ${Math.max(0, Math.ceil(CONFIG.leaveTime - m.away))} s` : M ? (m.total > 1 ? `${S.text} ${m.count}/${m.total}` : S.text) : m.offer ? `Gold beacon in ${REALMS[m.offer.realm].name}` : m.odd ? 'Follow the line to the blue beacon' : 'Odd jobs wait in every realm'); $('jobO').style.color = away ? 'var(--red)' : '';
-  const showDist = m.goal && (M || game.pursuit !== 'free'); hud.set('jobD', showDist ? `${Math.round(m.dist / 10) * 10} m` : '');
+  const m = mission, S = m.S, M = m.cur, p = player; const away = M && missionAway(); hud.set('jobT', M ? M.title : game.outside ? 'Behind the Wall' : m.offer ? `Next: ${m.offer.title}` : wallCalls() ? 'The Wall is open' : m.odd ? 'Odd job on offer' : 'Story finished');
+  hud.set('jobO', away ? `Back to ${REALMS[M.realm].name} in ${Math.max(0, Math.ceil(CONFIG.leaveTime - m.away))} s` : M ? (m.total > 1 ? `${S.text} ${m.count}/${m.total}` : S.text) : game.outside ? (echoesLeft().length ? `Find the echoes ${OUT.echoes.length - echoesLeft().length}/${OUT.echoes.length}` : 'Drive home through the gate') : m.offer ? `${m.offer.boss ? 'Boss at the gold beacon' : 'Gold beacon'} in ${REALMS[m.offer.realm].name}` : wallCalls() ? 'Gate in the north of Emberfall' : m.odd ? 'Follow the line to the blue beacon' : 'Odd jobs wait in every realm'); $('jobO').style.color = away ? 'var(--red)' : '';
+  const showDist = m.goal && (M || game.outside || game.pursuit !== 'free'); hud.set('jobD', showDist ? `${Math.round(m.dist / 10) * 10} m` : '');
   const timed = M && m.limit > 0; hud.set('jobC', timed ? clock(Math.max(0, Math.ceil(m.time))) : ''); $('jobC').classList.toggle('low', timed && m.time < 10 && S.type !== 'survive');
-  $('jobBar').hidden = !S?.cargo; if (S?.cargo) hud.bar('barC', m.cargo);
+  const boss = S?.type === 'boss'; $('jobBar').hidden = !S?.cargo && !boss; if (S?.cargo || boss) { hud.set('barCN', boss ? 'Boss' : 'Cargo'); hud.bar('barC', boss ? m.bossHp / m.bossMax : m.cargo); $('jobBar').classList.toggle('boss', boss); }
   $('jobArrow').style.visibility = showDist ? 'visible' : 'hidden';
   if (showDist && m.route.length) { const t = m.route.find(n => Math.hypot(n.x - p.x, n.z - p.z) > 38) || m.goal; $('jobArrow').style.transform = `rotate(${(-wrap(Math.atan2(t.x - p.x, t.z - p.z) - cam.h)).toFixed(3)}rad)`; }
 }
@@ -2042,7 +2167,7 @@ function openJobs() {
   const done = missionsDone(), l = $('jobList'); l.textContent = '';
   MISSIONS.forEach((M, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), add = (c, t) => { const e = document.createElement('span'); e.className = c; e.textContent = t; b.append(e); };
-    b.className = 'job'; b.disabled = i > done; add('n', i + 1); add('t', M.title); add('w', i > done ? 'Locked' : i < done ? 'Done' : 'Next'); add('b', i > done ? `Finish mission ${i} first` : `${REALMS[M.realm].name}. ${M.brief} Pays ${fmt(M.reward)}.`);
+    b.className = 'job'; b.disabled = i > done; add('n', i + 1); add('t', M.title); if (M.boss) b.classList.add('boss'); add('w', i > done ? 'Locked' : i < done ? 'Done' : 'Next'); add('b', i > done ? `Finish mission ${i} first` : `${REALMS[M.realm].name}. ${M.brief} Pays ${fmt(M.reward)}.`);
     if (i === done) b.classList.add('next'); b.onclick = () => startRun(M); li.append(b); l.append(li);
   });
   $('jobSum').textContent = done >= MISSIONS.length ? 'Story finished. Odd jobs wait at the blue beacons, and replaying a mission pays a quarter of its reward.' : `${done} of ${MISSIONS.length} done. Finish a realm’s missions to unlock the next realm. Replays pay a quarter.`;
@@ -2065,7 +2190,7 @@ function tick(raw, now) {
   if (game.state === 'play' && (envT += dt) > 20) { envT = 0; setSky(Math.min(1, sky.t + .055)); }
   if (game.state === 'menu') updateRealm(0); updateStreaming(raw);
   drawPlayer(dt || 1e-3); drawPolice(now); updateFx(dt, now); if (game.state !== 'pause' && game.state !== 'atlas') updateCamera(dt, raw, now);
-  drawMission(now); { const q = world.pits[game.here]; fx.pit.visible = game.state === 'play' && !!q && pitOpen(); if (q) fx.pit.position.set(q.x, 0, q.z); fx.pads.material.opacity = .62 + .25 * Math.sin(now * 5); }
+  drawMission(now); drawOutside(now); { const q = world.pits[game.here]; fx.pit.visible = game.state === 'play' && !!q && pitOpen(); if (q) fx.pit.position.set(q.x, 0, q.z); fx.pads.material.opacity = .62 + .25 * Math.sin(now * 5); }
   skyMesh.position.copy(camera.position);
   const D = sky.u.sunD.value, q = 160 / sun.shadow.mapSize.x * 4, ax = Math.round((player.x + Math.sin(cam.h) * 38) / q) * q, az = Math.round((player.z + Math.cos(cam.h) * 38) / q) * q; sun.target.position.set(ax, 0, az); sun.position.set(ax + D.x * 300, D.y * 300, az + D.z * 300);
   audio.update(dt, game.state === 'play');
@@ -2074,22 +2199,22 @@ function tick(raw, now) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const play = game.state === 'play';
   if (e.code === 'Tab' && (play || game.state === 'atlas') || game.state === 'atlas' && e.code === 'Escape') { e.preventDefault(); if (!e.repeat) toggleAtlas(); return; } if (play && /^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } keys[e.code] = true;   // a held handbrake must not press Restart
-  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'Escape' && !$('garage').hidden) { closeGarage(); return; } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
+  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'Escape' && !($('garage').hidden && $('memory').hidden)) { closeGarage(); return; } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pauseGame(true); });
 $('play').onclick = $('fresh').onclick = $('quit').onclick = () => startRun(); $('again').onclick = () => startRun(game.retry);
 $('jobsBtn').onclick = $('overJobs').onclick = openJobs; $('jobsBack').onclick = () => { if (game.state === 'over') show('over'); else show('menu'); };
-$('garageBtn').onclick = $('overGarage').onclick = () => openGarage(); $('gBack').onclick = closeGarage;
+$('garageBtn').onclick = $('overGarage').onclick = () => openGarage(); $('gBack').onclick = $('mGo').onclick = closeGarage;
 for (const t of document.querySelectorAll('#gTabs button')) { t.onclick = () => { openGarage(t.dataset.t); t.focus(); }; t.onkeydown = e => { const l = [...document.querySelectorAll('#gTabs button')], d = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0; if (d) { const n = l[(l.indexOf(t) + d + l.length) % l.length]; openGarage(n.dataset.t); n.focus(); } }; }
 $('giveUp').onclick = () => { pauseGame(false); if (mission.cur) missionFail('Mission dropped'); }; $('resume').onclick = () => pauseGame(false);
 
 async function boot() {
   const bar = (v, m) => { $('loadBar').style.transform = `scaleX(${v})`; if (m) $('loadMsg').textContent = m; }, rest = () => new Promise(r => setTimeout(r, 20));
-  quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildPlayer(); buildPolice(); buildDriver(); buildRadar(); law.load(); driver.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
+  quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildMissionFx(); buildOutsideFx(); buildPlayer(); buildPolice(); buildDriver(); buildRadar(); law.load(); driver.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
   game.state = 'menu'; updateCamera(0, 0, 0); renderer.compile(scene, camera); bar(1); await rest(); show('menu');
   if (assets.failed.length) { const local = location.protocol === 'file:'; $('toast').textContent = `Could not load ${assets.failed.join(', ')}. Using simple built-in models instead.${local ? ' Run a local server from this folder to see the real ones.' : ''}`; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 9000); }
-  window.lastExit = { SMARTS, SKILL, ranks, smart, lessonsMax, lessonAfter, notice, giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
+  window.lastExit = { BOSSES, JOBS, fromOld, bossCar, spawnBoss, OUT, EDGE, wallOpen, echoesLeft, openMemory, paintOk, SMARTS, SKILL, ranks, smart, lessonsMax, lessonAfter, notice, giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, quota, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); $('loadMsg').textContent = 'The game could not start. Check that WebGL is enabled and you are online, then reload.'; });
