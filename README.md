@@ -32,6 +32,7 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `T` | Retry a failed mission |
 | `R` | Reset car |
 | `P` / `M` | Pause / mute |
+| `V` | Rain on or off |
 
 ## Rules
 
@@ -87,6 +88,25 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
   | 9 | The Citadel | React almost at once, and learn after two uses |
 
   They forget a habit after three chases in which you do not use it.
+
+## Graphics, rain and tuning
+The pause screen has **Graphics** (Auto, High, Medium, Low) and **Weather** (Clear, Rain). Auto starts lower on weak graphics chips and steps down if the game runs slowly. Only High draws real reflections in puddles and the sea.
+
+Rain makes the road slippery for you **and** the police: less grip, and about 60% longer to stop.
+
+All the numbers sit in `CONFIG`, at the top of the script in `index.html`:
+
+| To change | Edit | Try |
+| --- | --- | --- |
+| Your Blender files | `CONFIG.models` | the path of each `.glb` |
+| Shadow distance | `graphics.shadowDistance` (now 80) | 50 is sharper and faster, 120 reaches further but is softer |
+| Glow | `graphics.bloom.threshold` (now 1.5) | 2.5 for less glow, 1.3 for more. Keep it above 1.2 or the sky glows |
+| Fog | `graphics.fog` (now 0.0019), `fogRain`, `fogWall` | 0.001 is clear, 0.004 is thick |
+| Drift grip | `player.driftGrip` (now 1.7) | 1.2 slides more, 2.5 slides less |
+| Rain grip and braking | `rain.grip`, `rain.brake`, `rain.drift` | 1 is the same as a dry road |
+| Body lean | `body.dive`, `body.squat`, `body.roll` | 0 switches one off |
+| Camera spring | `chase.lag` (now 0.026) | 0 is a stiff camera |
+| Edge blur and speed lines | `graphics.motionBlur`, `graphics.speedLines` | 0 switches one off |
 
 ## What is in here
 
