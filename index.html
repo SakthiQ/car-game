@@ -40,10 +40,10 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #score b{display:block;font:italic 800 40px/1 var(--font)}
 #score span{display:block;font-size:18px;line-height:1.25;color:var(--text)}
 #score #realmN{margin-top:2px;font:italic 700 22px/1.15 var(--font)}
-#score #lawN{font-size:16px;color:var(--red)} #score #lawN:empty{display:none}
+#score #skyN{color:var(--muted);font-variant-numeric:tabular-nums} #score #lawN{font-size:16px;color:var(--red)} #score #lawN:empty{display:none}
 #score .lvl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2);align-items:center;margin-top:var(--s1);font-weight:600} #score .lvl .bar{height:6px;border-radius:3px;--c:var(--violet)} #score .lvl .bar>i{border-radius:3px}
 .row.tow span,.row.tow em{color:var(--cyan)}
-#job{position:absolute;top:204px;left:var(--s5);width:296px;padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)}
+#job{position:absolute;top:228px;left:var(--s5);width:296px;padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel)}
 #job .h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font:italic 800 23px/1.1 var(--font);color:var(--gold)}
 #job #jobC{color:var(--text)} #job #jobC.low{color:var(--red)}
 #job .o{display:grid;grid-template-columns:22px 1fr auto;gap:var(--s2);align-items:center;margin-top:6px;font-size:18px;line-height:1.2}
@@ -118,7 +118,7 @@ dt{font-size:18px;color:var(--muted)} dd{margin:0;font:italic 800 42px/1 var(--f
 #load p{font-size:18px;color:var(--muted);margin-top:var(--s2)}
 p.touch{display:none}
 @media (hover:none) and (pointer:coarse){p.touch{display:block;color:var(--gold)}}
-@media (max-width:760px){dl{grid-template-columns:repeat(2,auto)}.screen{background:linear-gradient(0deg,rgba(15,15,19,.94) 0,rgba(15,15,19,.8) 55%,rgba(15,15,19,0) 90%)}#map{width:140px;height:140px}#dash{width:196px}#speed b{font-size:52px}#score{top:132px}#job{top:290px;width:236px}#garage{background:rgba(15,15,19,.88)}.up{grid-template-columns:minmax(0,1fr) 104px;gap:0 var(--s3)}.up .v{grid-area:2/1}.up button{grid-area:1/2/3/3}.who{grid-template-columns:auto minmax(0,1fr) auto}#radio{bottom:216px;width:calc(100vw - 48px)}#top{width:260px}}
+@media (max-width:760px){dl{grid-template-columns:repeat(2,auto)}.screen{background:linear-gradient(0deg,rgba(15,15,19,.94) 0,rgba(15,15,19,.8) 55%,rgba(15,15,19,0) 90%)}#map{width:140px;height:140px}#dash{width:196px}#speed b{font-size:52px}#score{top:132px}#job{top:324px;width:236px}#garage{background:rgba(15,15,19,.88)}.up{grid-template-columns:minmax(0,1fr) 104px;gap:0 var(--s3)}.up .v{grid-area:2/1}.up button{grid-area:1/2/3/3}.who{grid-template-columns:auto minmax(0,1fr) auto}#radio{bottom:216px;width:calc(100vw - 48px)}#top{width:260px}}
 @media (max-height:820px){#menu h1{font-size:76px}#menu .keys{gap:6px var(--s5)}#menu p{margin-top:var(--s2)}#menu .diff{margin-top:var(--s4)}#menu .btns{margin-top:var(--s3)}#menu .keys{margin-top:var(--s4)}#menu .offline{margin-top:var(--s3)}#over dl{margin-top:var(--s4)}}
 @media (max-height:640px){.keys{margin-top:var(--s4)}h1{font-size:72px}#map{width:150px;height:150px}}
 @media (prefers-reduced-motion:reduce){#feed div{animation-timing-function:step-end}#stars svg{transition:none}}
@@ -135,7 +135,7 @@ p.touch{display:none}
 <canvas id="view" aria-label="Game view"></canvas>
 
 <div id="hud" aria-hidden="true">
-  <div id="score"><b class="num" id="scoreN">0</b><span class="num" id="timeN">0:00</span><span id="realmN"></span><span id="lawN"></span><span class="lvl"><span id="lvlN"></span><span class="bar"><i id="lvlBar"></i></span></span></div>
+  <div id="score"><b class="num" id="scoreN">0</b><span class="num" id="timeN">0:00</span><span id="realmN"></span><span id="skyN"></span><span id="lawN"></span><span class="lvl"><span id="lvlN"></span><span class="bar"><i id="lvlBar"></i></span></span></div>
   <div id="top" data-s="hot">
     <div id="stars"></div>
     <div id="status">PURSUIT</div>
@@ -171,15 +171,15 @@ p.touch{display:none}
     <li><kbd>W</kbd><kbd>S</kbd> Gas, brake</li><li><kbd>A</kbd><kbd>D</kbd> Steer</li>
     <li><kbd>Space</kbd> Handbrake drift</li><li><kbd>Shift</kbd> Boost</li>
     <li><kbd>E</kbd> EMP pulse</li><li><kbd>C</kbd> Look back</li>
-    <li><kbd>Tab</kbd> World map</li><li><kbd>R</kbd> Reset car</li>
-    <li><kbd>T</kbd> Retry mission</li><li><kbd>P</kbd> Pause, <kbd>M</kbd> mute, <kbd>V</kbd> rain</li>
+    <li><kbd>Tab</kbd> World map</li><li><kbd>P</kbd> Pause, <kbd>M</kbd> mute</li>
+    <li><kbd>R</kbd> Reset, <kbd>T</kbd> retry</li><li><kbd>V</kbd> Weather, <kbd>N</kbd> time</li>
   </ul>
   <a class="offline" href="car-game-offline.html" download>Download the offline version (4 MB)</a></div>
 </section>
 
 <section class="screen" id="pause" hidden><div><h2>Paused</h2>
   <div class="diff" role="radiogroup" aria-label="Difficulty"></div><p class="diffT" aria-live="polite"></p>
-  <div class="opts"><b id="gfxT">Graphics</b><div class="seg" id="gfx" role="radiogroup" aria-labelledby="gfxT"></div><b id="skyT">Weather</b><div class="seg" id="wth" role="radiogroup" aria-labelledby="skyT"></div></div>
+  <div class="opts"><b id="gfxT">Graphics</b><div class="seg" id="gfx" role="radiogroup" aria-labelledby="gfxT"></div><b id="skyT">Weather</b><div class="seg" id="wth" role="radiogroup" aria-labelledby="skyT"></div><b id="dayT">Time</b><div class="seg" id="tod" role="radiogroup" aria-labelledby="dayT"></div></div>
   <div class="btns"><button id="resume">Resume</button><button class="quiet" id="giveUp">Drop mission</button><button class="quiet" id="quit">Restart chase</button></div></div>
 </section>
 
@@ -246,12 +246,14 @@ const CONFIG = {
     exposure: 1.12,                                  // filmic tone mapping
     shadowDistance: 80, shadowMap: 2048,             // metres of soft shadow around the car, and its sharpness
     bloom: { strength: .34, radius: .5, threshold: 1.5 },      // only things brighter than the threshold glow. The sky is capped below it
-    fog: .0019, fogRain: .0034, fogWall: .0046,      // horizon haze: clear, rain, behind the Wall
+    fog: .0019, fogWall: .0046,                      // horizon haze: clear day, behind the Wall. Bad weather adds its own, see WEATHER
     paint: { flake: .055, rim: .42, clearcoat: 1, coatRoughness: .07 },
     road: { grain: .26, cracks: .5 }, leafGlow: .8,  // asphalt bumps, crack darkness, sun through leaves
     contact: .62, cones: .16, motionBlur: .026, speedLines: .5, skidLife: 16,       // shadow under the cars, headlight beams, edge blur, lines, seconds a tyre mark lasts
   },
   rain: { grip: .74, brake: .62, drift: .85, drops: 1500 },    // tyre grip and braking power on a wet road (1 = dry), grip in a wet drift
+  day: { minutes: 12, night: 1.5, start: 15 },                 // real minutes for one full day, how much faster the night passes, hour of the very first chase
+  climate: { min: 65, max: 130, nightSight: .88 },             // seconds between weather changes, how far police see at night (1 = same as day)
   body: { spring: 150, damping: 9.5, dive: .0019, squat: .0015, roll: .0030, slide: .010, limit: [.062, .15] },   // how the car leans on its springs
   chase: { spring: 46, damping: 10, lag: .026, limit: 1.25 },  // springy camera
   seed: 20,
@@ -333,7 +335,7 @@ let seed = CONFIG.seed;
 const srand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
-const M4 = new THREE.Matrix4(), M4b = new THREE.Matrix4(), M4c = new THREE.Matrix4(), V3 = new THREE.Vector3(), V3b = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1), ZERO = new THREE.Vector3(0, 0, 0), COL = new THREE.Color();
+const COL2 = new THREE.Color(), M4 = new THREE.Matrix4(), M4b = new THREE.Matrix4(), M4c = new THREE.Matrix4(), V3 = new THREE.Vector3(), V3b = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1), ZERO = new THREE.Vector3(0, 0, 0), COL = new THREE.Color();
 const setMat = (m, x, y, z, ry = 0, sx = 1, sy = sx, sz = sx) => m.compose(V3.set(x, y, z), Q.setFromEuler(EU.set(0, ry, 0)), V3b.set(sx, sy, sz));
 
 /* =====================================================================
@@ -349,31 +351,39 @@ scene.fog = new THREE.FogExp2(0xe0a070, CONFIG.graphics.fog);
 const camera = new THREE.PerspectiveCamera(64, 1, .3, 3000);
 
 const sky = {
-  t: .3,
-  keys: [   // golden day, sunset, dusk
-    { t: 0,  zen: 0x2f72b8, mid: 0x8fc0dc, hor: 0xffdca6, sun: 0xffedc4, el: .52, dir: 3.4, amb: 1.15, win: .55, fog: 0xe6d2b4 },
-    { t: .5, zen: 0x2a4a88, mid: 0xc98582, hor: 0xffad60, sun: 0xffbd74, el: .27, dir: 3.1, amb: .95, win: 1.1, fog: 0xdba080 },
-    { t: 1,  zen: 0x131a3a, mid: 0x5e3d68, hor: 0xf07a50, sun: 0xff9058, el: .11, dir: 1.9, amb: 1.05, win: 1.9, fog: 0x8a5568 },
+  t: .3, shade: 1, night: 0,
+  keys: [   // the day, hour by hour.   dir: sun or moon strength   amb: soft light   win: windows   k: lights on   s: how bright the air is   n: night
+    { h: 4.8,  zen: 0x060a1c, mid: 0x121a3e, hor: 0x2c3364, sun: 0xa4baf0, dir: 1.15, amb: .60, win: 2.1, fog: 0x1c2342, k: 1, s: .17, n: 1 },
+    { h: 5.7,  zen: 0x1e2c5c, mid: 0x6d628e, hor: 0xd98a78, sun: 0xffa27a, dir: 1.5,  amb: .85, win: 1.7, fog: 0x705e7c, k: .85, s: .45, n: .25 },
+    { h: 6.6,  zen: 0x3c60a4, mid: 0xc49fb6, hor: 0xffbd92, sun: 0xffc492, dir: 2.5,  amb: 1,   win: 1.1, fog: 0xcfa9a6, k: .4, s: .8, n: 0 },
+    { h: 8.5,  zen: 0x3578c2, mid: 0x98c4de, hor: 0xfbe2c0, sun: 0xffe8c6, dir: 3.2,  amb: 1.1, win: .5,  fog: 0xd9d2c2, k: .05, s: 1, n: 0 },
+    { h: 12,   zen: 0x2468bc, mid: 0x84bce2, hor: 0xd4e5ea, sun: 0xfff4e0, dir: 3.4,  amb: 1.15, win: .3,  fog: 0xc4d3da, k: 0, s: 1, n: 0 },
+    { h: 15.5, zen: 0x2f72b8, mid: 0x8fc0dc, hor: 0xffdca6, sun: 0xffedc4, dir: 3.4,  amb: 1.15, win: .55, fog: 0xe6d2b4, k: 0, s: 1, n: 0 },
+    { h: 18,   zen: 0x2a4a88, mid: 0xc98582, hor: 0xffad60, sun: 0xffbd74, dir: 3.1,  amb: .95, win: 1.1, fog: 0xdba080, k: .5, s: .78, n: 0 },
+    { h: 19,   zen: 0x131a3a, mid: 0x5e3d68, hor: 0xf07a50, sun: 0xff9058, dir: 1.9,  amb: .95, win: 1.9, fog: 0x8a5568, k: 1, s: .5, n: .15 },
+    { h: 20.4, zen: 0x060a1c, mid: 0x121a3e, hor: 0x2c3364, sun: 0xa4baf0, dir: 1.15, amb: .60, win: 2.1, fog: 0x1c2342, k: 1, s: .17, n: 1 },
   ],
-  u: { zen: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() }, cap: { value: 1.2 }, wet: { value: 0 } },
+  u: { zen: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() }, cap: { value: 1.2 }, wet: { value: 0 }, glow: { value: 1 }, night: { value: 0 }, thick: { value: 0 } },
+  base: { sun: 3, amb: 2, zen: new THREE.Color(), mid: new THREE.Color(), hor: new THREE.Color(), fog: new THREE.Color(), hemi: new THREE.Color() },
 };
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, uniforms: sky.u,
   vertexShader: `varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-  fragmentShader: `varying vec3 d; uniform vec3 zen,mid,hor,sunC,sunD; uniform float cap,wet;
+  fragmentShader: `varying vec3 d; uniform vec3 zen,mid,hor,sunC,sunD; uniform float cap,wet,glow,night,thick;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){ vec3 v=normalize(d); float y=max(v.y,0.); float s=max(dot(v,sunD),0.);
       vec3 c=mix(hor,mid,smoothstep(0.,.22,y)); c=mix(c,zen,smoothstep(.12,.75,y));
+      if(night>.01){ vec3 g=v*150., f=fract(g)-.5; float st=fract(sin(dot(floor(g),vec3(12.99,78.23,37.72)))*43758.55); c+=vec3(.75,.83,1.)*smoothstep(.34,.0,length(f))*smoothstep(.985,.999,st)*night*smoothstep(.03,.3,y)*(1.-wet); }
       vec2 q=v.xz/(y+.12); float cl=n(q*vec2(.7,2.2))*.55+n(q*vec2(1.7,5.))*.3+n(q*vec2(4.,11.))*.15;
       cl=smoothstep(.52-.34*wet,.78-.2*wet,cl)*smoothstep(.02,.16,y)*(1.-smoothstep(.5,.95,y));
-      c=mix(c,mix(mid*1.05,sunC,.35+.65*pow(s,3.)),cl*.75);
-      c+=sunC*(pow(s,9.)*.22+pow(s,90.)*.35+smoothstep(.9991,.9996,s)*3.)*(1.-.85*wet);
+      c=mix(c,mix(mid*1.05,sunC,(.35+.65*pow(s,3.))*(1.-.8*max(night,wet))),cl*.75);
+      c+=sunC*(pow(s,9.)*mix(.22,.05,night)+pow(s,90.)*mix(.35,.22,night)+smoothstep(mix(.9991,.9982,night),mix(.9996,.9985,night),s)*3.)*(1.-.92*wet)*glow;
       vec3 pc=normalize(vec3(.42,.36,-.83)); float k=dot(v,pc); vec3 w=(v-pc*k)/.30; float r=length(w);      // a dead world, cracked through
-      if(k>0.&&r<1.){ vec3 nn=normalize(w-pc*sqrt(1.-r*r)); float li=clamp(dot(nn,normalize(sunD+vec3(-.5,.3,0.)))*1.1+.1,0.,1.);
+      if(k>0.&&r<1.){ vec3 nn=normalize(w-pc*sqrt(1.-r*r)); float li=mix(.35,clamp(dot(nn,normalize(sunD+vec3(-.5,.3,0.)))*1.1+.1,0.,1.),glow);
         float band=n(vec2(nn.y*7.+n(nn.xy*5.),nn.x*2.)); vec3 pcol=mix(hor*.55,mid*.75,band)*(.25+li);
         float cr=smoothstep(.035,.0,abs(n(w.xy*4.+3.)-.5))*smoothstep(1.,.6,r); pcol+=vec3(.75,.35,1.4)*cr*.7;
-        c=mix(c,pcol+c*.25,smoothstep(1.,.985,r)*smoothstep(-.02,.16,v.y)*.92); }
+        c=mix(c,pcol+c*.25,smoothstep(1.,.985,r)*smoothstep(-.02,.16,v.y)*.92*(1.-.94*thick)*(1.-.5*wet)); }
       gl_FragColor=vec4(c*min(1.,cap/max(max(c.r,c.g),max(c.b,.001))),1.); }`,      // the visible sky never reaches the bloom threshold
 });
 const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(950, 32, 20), skyMat);
@@ -398,25 +408,36 @@ scene.add(headlight, headlight.target, ...copLights, boomLight);
 
 const lampMats = [];         // headlamps, brighter as it gets dark
 const windowMats = [];       // facades whose glow follows the time of day
-function setSky(t, env = true) {
-  sky.t = t;
-  const k = sky.keys, i = t < .5 ? 0 : 1, a = k[i], b = k[i + 1], f = clamp((t - a.t) / (b.t - a.t), 0, 1);
+const day = { h: 15, mode: 0, frozen: false, to: null, envT: 0, envH: -9, saveT: 0, mats: -1 };       // mode: 0 the clock runs, 1 Day, 2 Sunset, 3 Night
+const DAY_AT = [0, 11, 18.2, 23], PARTS_OF_DAY = [[6.5, 'Sunrise'], [11, 'Day'], [18, 'Sunset'], [22, 'Night']];
+const RISE = 5.35, SET = 19.45;
+function setHour(h, env = false) {           // everything the sky and the light do at one moment of the day
+  h = ((h % 24) + 24) % 24; day.h = h; const k = sky.keys, n = k.length; let i = n - 1; for (let q = 0; q < n; q++) if (h >= k[q].h) i = q; if (h < k[0].h) i = n - 1;
+  const a = k[i], b = k[(i + 1) % n], span = ((b.h - a.h) + 24) % 24, f = clamp((((h - a.h) + 24) % 24) / span, 0, 1), B = sky.base;
   const mix = (out, key) => out.setHex(a[key]).lerp(COL.setHex(b[key]), f), num = key => lerp(a[key], b[key], f);
-  mix(sky.u.zen.value, 'zen'); mix(sky.u.mid.value, 'mid'); mix(sky.u.hor.value, 'hor'); mix(sky.u.sunC.value, 'sun');
-  const el = num('el'), az = -.17;
-  sky.u.sunD.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  mix(scene.fog.color, 'fog'); mix(sun.color, 'sun'); sun.intensity = num('dir');
-  hemi.color.copy(sky.u.mid.value).lerp(COL.setHex(0xffffff), .35); hemi.intensity = num('amb') * 2.1;
-  for (const m of windowMats) m.emissiveIntensity = num('win') * m.userData.base;
-  for (const m of lampMats) m.emissiveIntensity = lerp(1.2, 9, clamp(t * 1.6, 0, 1));
-  headlight.userData.k = clamp((t - .15) * 380, 0, 300);
-  sky.base = { sun: sun.intensity, zen: sky.u.zen.value.clone(), fog: scene.fog.color.clone(), hor: sky.u.hor.value.clone(), mid: sky.u.mid.value.clone(), hemi: hemi.color.clone() };
-  sky.dirty = true;
-  if (env) { sky.u.cap.value = 60; const rt = pmrem.fromScene(envScene, .02); sky.u.cap.value = 1.2; scene.environment = rt.texture; scene.environmentIntensity = 1.25; envRT?.dispose(); envRT = rt; }
+  sky.t = num('k'); sky.shade = num('s'); sky.night = num('n'); mix(B.zen, 'zen'); mix(B.mid, 'mid'); mix(B.hor, 'hor'); mix(B.fog, 'fog'); mix(sky.u.sunC.value, 'sun'); sun.color.copy(sky.u.sunC.value);
+  const up = h > RISE && h < SET, q = up ? (h - RISE) / (SET - RISE) : (((h - SET) + 24) % 24) / (24 - SET + RISE), el = up ? .06 + .92 * Math.sin(Math.PI * q) : .22 + .6 * Math.sin(Math.PI * q), az = up ? lerp(1.25, -1.25, q) : lerp(1.05, -1.05, q);      // the sun rises in the east and sets in the west, then the moon does the same
+  const glow = clamp(Math.min(Math.abs(h - RISE), Math.abs(h - SET)) / .32, 0, 1); sky.u.glow.value = glow; sky.u.night.value = sky.night; sky.u.sunD.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  B.sun = num('dir') * glow; B.amb = num('amb') * 2.1; B.hemi.copy(B.mid).lerp(COL.setHex(0xffffff), .35); if (sky.night) B.hemi.lerp(COL.setHex(0x6f86c8), sky.night * .7);
+  sky.u.zen.value.copy(B.zen); sky.u.mid.value.copy(B.mid); sky.u.hor.value.copy(B.hor); scene.fog.color.copy(B.fog); sun.intensity = B.sun; hemi.color.copy(B.hemi); hemi.intensity = B.amb; headlight.userData.k = clamp((sky.t - .15) * 380, 0, 300);
+  const w = num('win'); if (Math.abs(w - day.mats) > .012 || env) { day.mats = w; for (const m of windowMats) m.emissiveIntensity = w * m.userData.base; for (const m of lampMats) m.emissiveIntensity = lerp(1.2, 9, clamp(sky.t * 1.6, 0, 1)); }
+  if (env) { day.envH = h; day.envT = 0; const U = sky.u, wet = U.wet.value, th = U.thick.value; U.cap.value = 60; U.wet.value = U.thick.value = 0; const rt = pmrem.fromScene(envScene, .02); U.cap.value = 1.2; U.wet.value = wet; U.thick.value = th; scene.environment = rt.texture; scene.environmentIntensity = 1.25; envRT?.dispose(); envRT = rt; }
 }
+function setSky(t) { day.frozen = true; setHour(t < .5 ? lerp(15.5, 18, t * 2) : lerp(18, 19, t * 2 - 1), true); }      // 0 golden day, .5 sunset, 1 dusk: holds that moment
+function startDay() { day.frozen = false; day.to = null; const h = store.get('v9.hour'); setHour(day.mode ? DAY_AT[day.mode] : h ? h - 1 : CONFIG.day.start, true); }
+function updateDay(dt) {
+  if (day.frozen || dt <= 0) return; const D = CONFIG.day; let h = day.h, fast = false; if (day.mode && day.to === null && Math.abs(h - DAY_AT[day.mode]) > .01) day.to = DAY_AT[day.mode];
+  if (day.to !== null) { const left = ((day.to - h) + 24) % 24, go = Math.min(left, dt * 4.5); fast = true; h += go; if (left - go < .001) { h = day.to; day.to = null; fast = false; } }       // time-lapse to the moment you asked for
+  else if (!day.mode) h += dt * 24 / (D.minutes * 60) * (h > 20.4 || h < 4.8 ? D.night : 1); else if (day.envH === h) return;
+  day.envT += dt; setHour(h, Math.abs(h - day.envH) > .04 && day.envT > (fast ? .5 : quality.level > 1 ? 10 : 6) || !fast && day.mode && h !== day.envH);
+  if (!day.mode && game.state === 'play' && (day.saveT += dt) > 5) { day.saveT = 0; store.set('v9.hour', day.h + 1); }
+}
+function setTime(mode) { day.mode = mode; day.frozen = false; day.to = null; store.set('v9.time', mode); syncOptions(); }
+function skipTime() { const n = PARTS_OF_DAY.find(q => q[0] > day.h + .3) || PARTS_OF_DAY[0]; setTime(0); day.to = n[0]; feed(n[1], 'var(--gold)'); }
+const clock24 = () => { const m = Math.floor(day.h * 6) * 10; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 /* ---- shared surface shaders: one small texture made here in code, and a few uniforms every road, wall and car paint can read ---- */
-const G = { tex: { value: null }, wet: { value: 0 }, detail: { value: 1 }, rim: { value: new THREE.Color() }, leaf: { value: CONFIG.graphics.leafGlow }, mir: { value: null }, mirM: { value: new THREE.Matrix4() }, mirK: { value: 0 }, mirH: { value: 0 }, t: { value: 0 } };
+const G = { tex: { value: null }, wet: { value: 0 }, detail: { value: 1 }, far: { value: .74 }, coat: { value: 0 }, coatC: { value: new THREE.Color(1, 1, 1) }, rim: { value: new THREE.Color() }, leaf: { value: CONFIG.graphics.leafGlow }, mir: { value: null }, mirM: { value: new THREE.Matrix4() }, mirK: { value: 0 }, mirH: { value: 0 }, t: { value: 0 } };
 function patch(mat, key, fn) {              // add to a standard material without losing what is already there
   const old = Object.hasOwn(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null, was = mat.userData.patched || ''; mat.userData.patched = was + key; mat.onBeforeCompile = (sh, r) => { old?.call(mat, sh, r); fn(sh); }; const id = was + key; mat.customProgramCacheKey = () => id; mat.needsUpdate = true; return mat;
 }
@@ -434,8 +455,8 @@ function buildDetail(n = 256) {             // red, green: bumps   blue: grain a
   const t = new THREE.DataTexture(D, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 const WORLD_POS = sh => { sh.vertexShader = inject(inject(sh.vertexShader, '#include <common>', 'varying vec3 vWp;'), '#include <begin_vertex>', 'vWp=(modelMatrix*vec4(transformed,1.)).xyz;'); };
-const FRAG_HEAD = 'varying vec3 vWp; uniform sampler2D gTex; uniform sampler2D gMir; uniform mat4 gMirM; uniform float gWet,gDetail,gMirK,gMirH,gT;';
-const shareG = sh => Object.assign(sh.uniforms, { gTex: G.tex, gMir: G.mir, gMirM: G.mirM, gWet: G.wet, gDetail: G.detail, gMirK: G.mirK, gMirH: G.mirH, gT: G.t });
+const FRAG_HEAD = 'varying vec3 vWp; uniform sampler2D gTex; uniform sampler2D gMir; uniform mat4 gMirM; uniform float gWet,gDetail,gMirK,gMirH,gT,gCoat; uniform vec3 gCoatC;';
+const shareG = sh => Object.assign(sh.uniforms, { gTex: G.tex, gMir: G.mir, gMirM: G.mirM, gWet: G.wet, gDetail: G.detail, gMirK: G.mirK, gMirH: G.mirH, gT: G.t, gCoat: G.coat, gCoatC: G.coatC });
 const MIRROR = (mask, bend) => `if(gMirK>0.&&abs(vWp.y-gMirH)<.5){ vec4 mp=gMirM*vec4(vWp,1.); vec3 nw=inverseTransformDirection(normal,viewMatrix); vec2 mu=mp.xy/mp.w+nw.xz*${bend}; float mf=.10+.90*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.); outgoingLight=mix(outgoingLight,texture2D(gMir,mu).rgb,clamp(mf*gMirK*(${mask}),0.,1.)); }`;
 // Asphalt, pavement and bare ground: micro grain, cracks in patches, uneven sheen. In the rain it darkens, shines and collects puddles.
 function finishGround(mat, hard = 1) {
@@ -445,6 +466,7 @@ function finishGround(mat, hard = 1) {
       if(gDetail>0.){ gA=texture2D(gTex,vWp.xz*.19); vec4 gB=texture2D(gTex,vWp.xz*.017+.37); gCr=${hard ? 'gA.a*smoothstep(.50,.62,gB.b)*gNear' : '0.'};
         diffuseColor.rgb*=mix(1.,.80+.40*gA.b,gNear)*(.86+.28*gB.b)*(1.-gCr*${R.cracks.toFixed(2)}); gPud=gWet*smoothstep(${hard ? '.55,.64' : '.62,.70'},gB.b+(gA.b-.5)*.12)*step(.35,1.-abs(vWp.y-gMirH)); }
       diffuseColor.rgb*=1.-${hard ? '.42' : '.25'}*gWet;`);
+    f = inject(f, '#include <color_fragment>', `if(gCoat>.01&&gDetail>0.){ float cv=texture2D(gTex,vWp.xz*.031).b*.6+gA.b*.4; diffuseColor.rgb=mix(diffuseColor.rgb,gCoatC*(.85+.25*gA.b),smoothstep(1.-gCoat*${hard ? '.72' : '1.05'},1.12-gCoat*.55,cv+.22)*${hard ? '.7' : '.9'}); }`);
     f = inject(f, '#include <roughnessmap_fragment>', `roughnessFactor=clamp(roughnessFactor+(gA.b-.5)*.34,.35,1.); roughnessFactor=mix(roughnessFactor,${hard ? '.26' : '.55'}+.22*gA.b,gWet*.9); roughnessFactor=mix(roughnessFactor,.04,gPud);`);
     f = inject(f, '#include <normal_fragment_maps>', `{ vec2 gn=(gA.rg*2.-1.)*${(R.grain * (hard ? 1 : 1.3)).toFixed(2)}*gNear*(1.-gPud)*(1.-.45*gWet); vec2 rp=vec2(sin(vWp.x*9.+gT*7.)+sin(vWp.z*13.-gT*9.),cos(vWp.z*10.+gT*8.)+sin(vWp.x*14.+gT*6.))*.012*gPud; normal=normalize(normal+(viewMatrix*vec4(gn.x+rp.x,0.,gn.y+rp.y,0.)).xyz); }`);
     sh.fragmentShader = inject(f, '#include <opaque_fragment>', MIRROR(hard ? '.13*gWet+.62*gPud' : '.8*gPud', '.05'), true);
@@ -467,7 +489,7 @@ const finishLeaf = mat => patch(mat, 'leaf', sh => {
     { vec3 sl=directionalLights[0].direction; float th=pow(clamp(dot(normalize(vViewPosition),-normalize(sl+normal*.35)),0.,1.),3.), wr=clamp(-dot(normal,sl),0.,1.)*.4; reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.85,1.1,.4)*(th+wr)*gLeaf*.32; }
   #endif`);
 });
-const thinHaze = m => patch(m, 'far', sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, (1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .74);\n#endif'); });      // far things keep a visible outline in the haze
+const thinHaze = m => patch(m, 'far', sh => { sh.uniforms.gFar = G.far; sh.fragmentShader = inject(sh.fragmentShader, '#include <common>', 'uniform float gFar;').replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, (1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * gFar);\n#endif'); });      // far things keep a visible outline in the haze
 const LEAF = /^(Leaf|Canopy|Canopy_Light|Pine|Moss)$/;
 function finishCar(root) {                   // called once for every car model that loads
   const done = new Map(); root.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material; if (!done.has(m)) done.set(m, /^(Paint_|Armour_)/.test(m.name) ? finishPaint(m) : /^(Stripe_|Trim_|Hazard_)/.test(m.name) ? finishPaint(m, false) : m); o.material = done.get(m); if (m.name === 'Headlight' && !lampMats.includes(m)) lampMats.push(m); });
@@ -493,7 +515,7 @@ const mirror = {
     V.position.set(e[12], 2 * y - e[13], e[14]); V.up.set(e[4], -e[5], e[6]).negate(); V.up.set(0, 1, 0); V.lookAt(V.position.x + f.x, V.position.y - f.y, V.position.z + f.z); V.near = C.near; V.far = 520; V.fov = C.fov; V.aspect = C.aspect; V.updateProjectionMatrix(); V.updateMatrixWorld();
     G.mirM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(V.projectionMatrix).multiply(V.matrixWorldInverse);
     this.plane.setComponents(0, 1, 0, -y).applyMatrix4(V.matrixWorldInverse); const p = V.projectionMatrix.elements, c = this.v.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant), q = this.q.set((Math.sign(c.x) + p[8]) / p[0], (Math.sign(c.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]); c.multiplyScalar(2 / c.dot(q)); p[2] = c.x; p[6] = c.y; p[10] = c.z + 1 - .003; p[14] = c.w;      // cut away everything under the surface
-    const sh = renderer.shadowMap.autoUpdate, hid = [weather.lines, fx.cones, ...fx.ao || []].filter(o => o?.visible); for (const o of hid) o.visible = false; G.mirK.value = 0; G.mir.value = this.blank; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, V); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; for (const o of hid) o.visible = true;
+    const sh = renderer.shadowMap.autoUpdate, hid = [...weather.fall, weather.boltMesh, fx.cones, ...fx.ao || []].filter(o => o?.visible); for (const o of hid) o.visible = false; G.mirK.value = 0; G.mir.value = this.blank; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, V); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; for (const o of hid) o.visible = true;
     G.mir.value = this.rt.texture; G.mirK.value = 1;
   },
 };
@@ -523,21 +545,68 @@ const quality = {
   render() { mirror.update(); this.bloom ? composer.render() : renderer.render(scene, camera); },
 };
 
-/* ---- weather: V turns the rain on and off. Wet roads are slippery for you and for the police ---- */
-const weather = { on: false, k: 0, lines: null };
-function setRain(on, now = false) { weather.on = !!on; store.set('v8.rain', +weather.on); if (now) weather.k = +weather.on; syncOptions(); }
+/* ---- weather. Every region has its own climate, and the sky changes by itself.
+   cover: clouds   tint: their colour   fog: haze added   rain, dust, flakes: what falls   wet: slippery road   grip: tyres   sight: how far police see   coat: what settles on the ground ---- */
+const WEATHER = {
+  clear:    { name: 'Clear', say: 'The sky clears' },
+  cloud:    { name: 'Cloudy', say: 'Clouds roll in', cover: .6, tint: 0x7d8791 },
+  fog:      { name: 'Fog', say: 'Fog. Police see less far', cover: .75, tint: 0xa4adb3, fog: .0075, sight: .65 },
+  rain:     { name: 'Rain', say: 'Rain. The road is slippery', cover: 1, tint: 0x4d565f, fog: .0015, rain: .65, wet: 1, wind: .25, sight: .92 },
+  storm:    { name: 'Storm', say: 'Storm. Slippery road, police see less far', cover: 1, tint: 0x272d38, fog: .0032, rain: 1, wet: 1, wind: .8, bolt: 1, sight: .8 },
+  snow:     { name: 'Snow', say: 'Snow is falling', cover: .7, tint: 0x9fb0c0, fog: .002, flakes: .55, wind: .2, coat: .45, dust0: 0xc0ccda, grip: .96, sight: .9 },
+  blizzard: { name: 'Blizzard', say: 'Blizzard. Less grip, police see less far', cover: 1, tint: 0xb4c3d0, fog: .0075, flakes: 1, wind: 1, coat: .75, dust0: 0xc0ccda, grip: .88, sight: .6 },
+  sand:     { name: 'Sandstorm', say: 'Sandstorm. Less grip, police see less far', cover: .9, tint: 0xb98550, fog: .008, dust: 1, wind: .95, coat: .4, dust0: 0xb98a55, grip: .9, sight: .6 },
+  ash:      { name: 'Ash storm', say: 'Ash storm. Police see less far', cover: .95, tint: 0x43332f, fog: .0045, flakes: .6, wind: .5, bolt: .5, coat: .6, dust0: 0x38322f, grip: .95, sight: .8 },
+};
+// one per region, in the order of REALMS.   odds: how often each weather comes   soft, hard: what "Rain" and "Storm" on the pause screen mean there
+const CLIMATE = [
+  { odds: { clear: 3, cloud: 1, snow: 4, blizzard: 2 }, soft: 'snow', hard: 'blizzard' },          // Frosthold
+  { odds: { clear: 3, cloud: 2, ash: 4 }, soft: 'rain', hard: 'ash' },                             // Emberfall
+  { odds: { clear: 6, cloud: 1, sand: 3 }, soft: 'rain', hard: 'sand' },                           // Dune Sea
+  { odds: { clear: 2, cloud: 1, rain: 4, storm: 2, fog: 1 }, soft: 'rain', hard: 'storm' },        // Neon Ward
+  { odds: { clear: 3, cloud: 2, storm: 2, fog: 2 }, soft: 'rain', hard: 'storm' },                 // The Citadel
+  { odds: { clear: 4, cloud: 2, rain: 2, fog: 1 }, soft: 'rain', hard: 'storm' },                  // Old Metro
+  { odds: { clear: 2, fog: 2, rain: 4, storm: 2 }, soft: 'rain', hard: 'storm' },                  // Greenmaw
+  { odds: { clear: 4, cloud: 2, fog: 2, rain: 2 }, soft: 'rain', hard: 'storm' },                  // Harbor City
+  { odds: { clear: 4, cloud: 2, sand: 2, rain: 2 }, soft: 'rain', hard: 'sand' },                  // The Scrapyard
+], CLIMATE_OUT = { odds: { ash: 3, cloud: 1, storm: 1 }, soft: 'ash', hard: 'storm' };             // behind the Wall
+const weather = { mode: 0, force: null, type: 'clear', t: 60, k: 0, cover: 0, fog: 0, rain: 0, dust: 0, flakes: 0, wind: 0, bolt: 0, coat: 0, grip: 1, sight: 1, tint: new THREE.Color(0x7d8791), flash: 0, boltT: 5, thunder: [], lines: null, fall: [] };      // mode: 0 changes by itself, 1 Clear, 2 Rain, 3 Storm
+const SKY_NAMES = ['Changing', 'Clear', 'Rain', 'Storm'];
+const climateHere = () => game.outside ? CLIMATE_OUT : CLIMATE[game.here] || CLIMATE[HARBOR];
+function pickWeather() { const o = Object.entries(climateHere().odds).filter(q => q[0] !== weather.type); let n = Math.random() * o.reduce((a, q) => a + q[1], 0); return (o.find(q => (n -= q[1]) < 0) || o[0])[0]; }
+function turnTo(type, tell = true) { if (type === weather.type) return; weather.type = type; if (tell && game.state === 'play') feed(WEATHER[type].say, 'var(--cyan)'); }
+function setWeather(mode, tell = false) { const w = weather; w.mode = mode; w.force = null; w.t = mode ? 0 : 4; store.set('v9.weather', mode); if (mode) turnTo(mode === 1 ? 'clear' : climateHere()[mode === 2 ? 'soft' : 'hard'], tell); syncOptions(); }
+function setRain(on, now = false) { weather.force = on ? 'rain' : 'clear'; weather.type = weather.force; if (now) snapWeather(); }      // for the tests: rain anywhere, at once
+function snapWeather() { const w = weather, W = WEATHER[w.type]; for (const k of ['cover', 'fog', 'rain', 'dust', 'flakes', 'wind', 'bolt', 'coat']) w[k] = W[k] || 0; w.k = W.wet || 0; w.grip = W.grip || 1; w.sight = W.sight || 1; if (W.tint) w.tint.setHex(W.tint); if (W.dust0) G.coatC.value.setHex(W.dust0); w.flash = 0; w.thunder.length = 0; G.wet.value = w.k; }
+function startWeather() { const w = weather; w.t = rnd(CONFIG.climate.min, CONFIG.climate.max) * .7; if (w.force) return; if (w.mode) w.type = w.mode === 1 ? 'clear' : climateHere()[w.mode === 2 ? 'soft' : 'hard']; else if (!store.get('v9.seen')) { w.type = 'clear'; store.set('v9.seen', 1); } else w.type = pickWeather(); snapWeather(); }
+const sightNow = () => weather.sight * lerp(1, CONFIG.climate.nightSight, sky.night);                 // police see less far at night and in bad weather
 function buildRain() {
-  const n = CONFIG.rain.drops, P = new Float32Array(n * 6), E = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const q = [Math.random(), Math.random(), Math.random()]; P.set([...q, ...q], i * 6); E[i * 2 + 1] = 1; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('e', new THREE.BufferAttribute(E, 1));
-  const m = weather.lines = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: G.t, c: { value: new THREE.Vector3() }, v: { value: new THREE.Vector3() }, k: { value: 0 } },
-    vertexShader: 'attribute float e; uniform float t; uniform vec3 c,v; varying float a; const vec3 B=vec3(44.,22.,44.); void main(){ vec3 p=mod(position*B+vec3(2.5,-27.,1.)*t*(.85+.3*position.x)-c,B)-B*.5; p+=c+(vec3(2.5,-27.,1.)-v)*e*.024; a=smoothstep(26.,6.,length(p-c)); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
-    fragmentShader: 'varying float a; uniform float k; void main(){ gl_FragColor=vec4(.72,.8,.9,a*.34*k); }' })); m.frustumCulled = false; m.visible = false; m.renderOrder = 8; scene.add(m);
+  const n = CONFIG.rain.drops, P = new Float32Array(n * 6), E = new Float32Array(n * 2), F = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const q = [Math.random(), Math.random(), Math.random()]; P.set([...q, ...q], i * 6); F.set(q, i * 3); E[i * 2 + 1] = 1; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('e', new THREE.BufferAttribute(E, 1)); const pts = new THREE.BufferGeometry(); pts.setAttribute('position', new THREE.BufferAttribute(F, 3));
+  const vec = () => ({ value: new THREE.Vector3() }), box = 'uniform vec3 o,f,c,v; varying float a; const vec3 B=vec3(44.,22.,44.); vec3 at(){ return mod(position*B+o*(.85+.3*position.x)-c,B)-B*.5+c; }';
+  const make = (M, geo, key, col, len, vs, fs) => { const m = new M(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: G.t, o: vec(), f: vec(), c: vec(), v: vec(), k: { value: 0 }, col: { value: col }, len: { value: len } }, vertexShader: vs, fragmentShader: fs })); m.frustumCulled = false; m.visible = false; m.renderOrder = 8; m.userData.key = key; scene.add(m); weather.fall.push(m); return m; };
+  const lv = 'attribute float e; uniform float len; ' + box + ' void main(){ vec3 p=at(); a=smoothstep(26.,6.,length(p-c)); p+=(f-v)*e*len; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', lf = 'varying float a; uniform float k; uniform vec3 col; void main(){ gl_FragColor=vec4(col,a*.42*k); }';
+  weather.lines = make(THREE.LineSegments, g, 'rain', new THREE.Color(.72, .8, .9), .024, lv, lf); make(THREE.LineSegments, g, 'dust', new THREE.Color(.62, .42, .22), .03, lv, lf);
+  make(THREE.Points, pts, 'flakes', new THREE.Color(1, 1, 1), 0, box + ' uniform float t; void main(){ vec3 p=at(); p.x+=sin(t*1.3+position.y*40.)*.5; p.z+=cos(t*1.1+position.x*40.)*.5; vec4 q=viewMatrix*vec4(p,1.); float d=-q.z; a=smoothstep(26.,8.,length(p-c))*smoothstep(.6,2.5,d); gl_PointSize=clamp((60.+70.*position.z)/max(d,.5),1.,16.); gl_Position=projectionMatrix*q; }', 'varying float a; uniform float k; uniform vec3 col; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(col,smoothstep(.5,.15,r)*a*k*.9); }');
+  const bolt = weather.boltMesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(26 * 6 * 3), 3)), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5.6, 8), transparent: true, fog: false, side: THREE.DoubleSide, depthWrite: false })); bolt.frustumCulled = false; bolt.visible = false; scene.add(bolt);
 }
+function strike() {                          // one lightning bolt, far off, and its thunder a moment later
+  const w = weather, a = cam.h + rnd(-.8, .8), d = rnd(230, 460), P = w.boltMesh.geometry.attributes.position, sx = Math.cos(a), sz = -Math.sin(a); let i = 0;
+  const run = (x, y, n, wide, lean) => { for (let q = 0; q < n && i < 26; q++) { const X = x + rnd(-9, 9) + lean, Y = y - rnd(9, 15), at = (u, v, o) => [player.x + Math.sin(a) * d + sx * (u + o), v, player.z + Math.cos(a) * d + sz * (u + o)]; [at(x, y, -wide), at(x, y, wide), at(X, Y, wide), at(x, y, -wide), at(X, Y, wide), at(X, Y, -wide)].forEach((c, j) => P.setXYZ(i * 6 + j, ...c)); i++; if (wide > .6 && q > 2 && Math.random() < .3) run(X, Y, 5, .35, rnd(-7, 7)); x = X; y = Y; if (y < 0) break; } };
+  run(0, 185, 18, .8, 0); w.boltMesh.geometry.setDrawRange(0, i * 6); P.needsUpdate = true; w.flash = 1; w.thunder.push(d / 340);
+}
+const WIND = { rain: [2.5, -27, 1], dust: [27, -1.5, 9], flakes: [2, -2.8, .8] };
 function updateWeather(dt) {
-  const w = weather, u = w.lines.material.uniforms; w.k = Math.abs(w.k - w.on) < .002 ? +w.on : damp(w.k, +w.on, .9, dt); G.wet.value = w.k; sky.u.wet.value = w.k; w.lines.visible = w.k > .02; u.k.value = w.k; u.c.value.copy(camera.position); u.v.value.set(player.vx, 0, player.vz);
-  G.rim.value.copy(sky.u.mid.value).lerp(sky.u.sunC.value, .35).multiplyScalar(CONFIG.graphics.paint.rim * (1 - .3 * w.k));
+  const w = weather, C = CONFIG.climate, here = climateHere(); if (w.force) w.type = w.force;
+  else if (game.state === 'play' && dt > 0) { if (w.mode > 1) turnTo(here[w.mode === 2 ? 'soft' : 'hard']); else if (!w.mode) { if (!(w.type in here.odds)) w.t = Math.min(w.t, 3); if ((w.t -= dt) < 0) { w.t = rnd(C.min, C.max); turnTo(pickWeather()); } } }
+  const W = WEATHER[w.type], go = (k, to, r = .55) => { w[k] = Math.abs(w[k] - to) < .002 * Math.max(Math.abs(to), .02) ? to : damp(w[k], to, r, dt); };
+  for (const k of ['cover', 'fog', 'rain', 'dust', 'flakes', 'wind', 'bolt']) go(k, W[k] || 0); go('coat', W.coat || 0, W.coat ? .16 : .1); go('k', W.wet || 0, W.wet ? .6 : .13); go('grip', W.grip || 1); go('sight', W.sight || 1); if (W.tint) w.tint.lerp(COL.setHex(W.tint), 1 - Math.exp(-.7 * dt)); if (W.dust0) { if (w.coat < .05) G.coatC.value.setHex(W.dust0); else G.coatC.value.lerp(COL.setHex(W.dust0), 1 - Math.exp(-.4 * dt)); }
+  const thick = clamp(w.fog / .007, 0, 1), lit = .25 + .75 * sky.shade; G.wet.value = w.k; G.coat.value = w.coat; G.far.value = lerp(.74, 1, thick); sky.u.wet.value = w.cover; sky.u.thick.value = thick; w.thick = thick;
+  for (const m of w.fall) { const key = m.userData.key, k = w[key], u = m.material.uniforms; m.visible = k > .02; if (!m.visible) continue; const [x, y, z] = WIND[key], g = key === 'flakes' ? w.wind * 13 : key === 'rain' ? w.wind * 7 : 0; u.f.value.set(x + g, y, z + g * .3); u.o.value.addScaledVector(u.f.value, dt); u.c.value.copy(camera.position); u.v.value.set(player.vx, 0, player.vz); u.k.value = k; if (key === 'flakes') u.col.value.copy(G.coatC.value).multiplyScalar(lit * 1.7); else if (key === 'dust') u.col.value.setRGB(.72, .5, .28).multiplyScalar(lit); else u.col.value.setRGB(.72, .8, .9).multiplyScalar(.45 + .55 * sky.shade); }
+  if (w.bolt > .4 && game.state === 'play' && (w.boltT -= dt * w.bolt) < 0) { w.boltT = rnd(5, 13); strike(); } w.flash = Math.max(0, w.flash - dt * 2.6); w.boltMesh.visible = w.flash > .25; w.boltMesh.material.opacity = clamp(w.flash * 1.4 - .3, 0, 1);
+  for (let i = w.thunder.length; i--;) if ((w.thunder[i] -= dt) < 0) { w.thunder.splice(i, 1); audio.burst('lowpass', 320, 45, 2.2, .5); audio.burst('lowpass', 900, 120, .5, .16); }
+  G.rim.value.copy(sky.u.mid.value).lerp(sky.u.sunC.value, .35 * (1 - sky.night * .5)).multiplyScalar(CONFIG.graphics.paint.rim * (1 - .3 * w.cover));
 }
-const RAIN_GREY = new THREE.Color(0x4d565f);
 
 addEventListener('resize', () => quality.apply());
 
@@ -1230,7 +1299,7 @@ const audio = {
     for (const [o, m] of this.eng.o) set(o.frequency, f * m, .03);
     set(this.eng.f.frequency, 240 + rpm * 1500 + (p.in.gas ? 700 : 0)); set(this.eng.g.gain, on ? .15 + rpm * .12 + (p.in.gas ? .07 : 0) : 0, .08);
     set(this.skid.g.gain, on && p.grounded ? clamp((p.slip - .16) * 1.3, 0, 1) * clamp(sp / 14, 0, 1) * .42 : 0); set(this.skid.f.frequency, 1150 + p.slip * 900 + Math.sin(t * 31) * 60);
-    set(this.wind.g.gain, on ? (sp / 84) ** 2 * .35 : 0); set(this.nos.g.gain, on && p.boost ? .26 : 0); set(this.rain.g.gain, this.muted ? 0 : weather.k * .055, .3); set(this.scr.g.gain, on ? (p.scrapeK || 0) * .3 : 0, .02); set(this.scr.f.frequency, 2500 + sp * 22 + Math.sin(t * 47) * 300);
+    set(this.wind.g.gain, this.muted ? 0 : (on ? (sp / 84) ** 2 * .35 : 0) + (on || game.state === 'menu' ? weather.wind * .11 : 0)); set(this.nos.g.gain, on && p.boost ? .26 : 0); set(this.rain.g.gain, this.muted ? 0 : weather.rain * .07, .3); set(this.scr.g.gain, on ? (p.scrapeK || 0) * .3 : 0, .02); set(this.scr.f.frequency, 2500 + sp * 22 + Math.sin(t * 47) * 300);
     const near = police.list.filter(c => c.on && !c.wreck && c.stun <= 0 && c.mode !== 'block' && !c.patrol).map(c => [Math.hypot(c.x - p.x, c.z - p.z), c]).sort((a, b) => a[0] - b[0]);
     for (const s of this.sirens) { const n = near[s.i]; const wail = s.i ? 760 + 330 * Math.sin(t * 13) : 880 + 420 * Math.sin(t * 2.1); set(s.o.frequency, wail * (.6 + .4 * ts), .02); set(s.g.gain, on && n ? .16 / (1 + (n[0] / 26) ** 1.7) : 0, .12); if (n) { const a = wrap(Math.atan2(n[1].x - p.x, n[1].z - p.z) - cam.h); set(s.p.pan, clamp(-Math.sin(a), -.85, .85), .1); } }
   },
@@ -1246,7 +1315,7 @@ function makeVehicle(o) {
 }
 function stepVehicle(v, P, dt) {
   const sh = Math.sin(v.h), ch = Math.cos(v.h), I = v.in;
-  let f = v.vx * sh + v.vz * ch, l = v.vx * ch - v.vz * sh; const f0 = f, W = weather.k, wetB = 1 - (1 - CONFIG.rain.brake) * W, wetG = 1 - (1 - (v.drift > .3 ? CONFIG.rain.drift : CONFIG.rain.grip)) * W;
+  let f = v.vx * sh + v.vz * ch, l = v.vx * ch - v.vz * sh; const f0 = f, W = weather.k, wetB = 1 - (1 - CONFIG.rain.brake) * W, wetG = 1 - (1 - (v.drift > .3 ? CONFIG.rain.drift : CONFIG.rain.grip)) * W, airG = v.surf ? 1 : weather.grip;
   if (v.grounded) {
     const vmax = v.boost ? P.nitroVmax : P.vmax;
     if (I.gas) f += (f < 0 ? P.brake : (P.accel + (v.boost ? P.nitroAccel : 0)) * Math.max(0, 1 - (f / vmax) ** 2)) * I.gas * dt;
@@ -1257,7 +1326,7 @@ function stepVehicle(v, P, dt) {
     v.slip = Math.abs(f) > 3 || Math.abs(l) > 3 ? Math.abs(Math.atan2(l, Math.abs(f) + .01)) : 0;
     const hold = v.slip > .22 && I.gas && Math.abs(I.steer) > .1;                       // power keeps a slide alive
     v.drift = I.hand && Math.abs(f) > 7 ? Math.min(1, v.drift + 6 * dt) : Math.max(0, v.drift - (hold ? .55 : 2.6) * dt);
-    const land = v.surf ? 1 : realmAt(v.x, v.z).grip, grip = lerp(P.grip, P.driftGrip, v.drift) * (land + (1 - land) * (P.terrain || 0)) * (1 + (P.down || 0) * Math.abs(f) / 60) * wetG, l1 = l * Math.exp(-grip * dt);
+    const land = v.surf ? 1 : realmAt(v.x, v.z).grip, grip = lerp(P.grip, P.driftGrip, v.drift) * (land + (1 - land) * (P.terrain || 0)) * (1 + (P.down || 0) * Math.abs(f) / 60) * wetG * airG, l1 = l * Math.exp(-grip * dt);
     if (I.gas && f > 0) f = Math.min(Math.hypot(f, l), f + Math.abs(l - l1) * .42); l = l1;                            // carry speed out of a drift
     const sp = Math.abs(f), turn = Math.min(sp * .17, P.turn - sp * .0125) * (1 + .5 * v.drift) * (1 + (P.trail || 0) * I.brake * clamp(sp / 30, 0, 1));      // braking into a corner turns the nose in
     v.yaw = damp(v.yaw, I.steer * turn * (f < -1 ? -1 : 1), v.drift > .3 ? 6 : 10, dt);
@@ -1379,7 +1448,7 @@ function buildDiff() {                       // the same switch on the start, pa
 let syncOptions = () => {};
 function buildOptions() {                    // graphics and weather, on the pause screen
   const make = (id, names, get, set) => { const q = $(id); names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = n; b.onclick = () => { set(i); syncOptions(); }; b.onkeydown = e => { const d = /Arrow(Right|Down)/.test(e.code) ? 1 : /Arrow(Left|Up)/.test(e.code) ? -1 : 0; if (!d) return; e.preventDefault(); const k = (i + d + names.length) % names.length; set(k); syncOptions(); q.children[k].focus(); }; q.append(b); }); return () => [...q.children].forEach((b, k) => { b.setAttribute('aria-checked', k === get()); b.tabIndex = k === get() ? 0 : -1; }); };
-  const a = make('gfx', ['Auto', 'High', 'Medium', 'Low'], () => quality.mode, i => quality.set(i)), b = make('wth', ['Clear', 'Rain'], () => +weather.on, i => setRain(i)); syncOptions = () => { a(); b(); }; quality.set(store.get('v8.graphics'), false); setRain(store.get('v8.rain'), true);
+  const a = make('gfx', ['Auto', 'High', 'Medium', 'Low'], () => quality.mode, i => quality.set(i)), b = make('wth', SKY_NAMES, () => weather.mode, i => setWeather(i)), c = make('tod', ['Moving', 'Day', 'Sunset', 'Night'], () => day.mode, i => setTime(i)); syncOptions = () => { a(); b(); c(); }; quality.set(store.get('v8.graphics'), false); weather.mode = clamp(Math.floor(store.get('v9.weather')), 0, 3); day.mode = clamp(Math.floor(store.get('v9.time')), 0, 3); syncOptions();
 }
 const duelFair = k => k > 1 && mission.S?.type === 'boss' ? 1 + (k - 1) * .4 : k;      // bosses are already a step harder each time, so Experienced adds less there
 function hurt(d) { if (game.state !== 'play' || d <= 0) return; d *= drive.damage * duelFair(tough().hurt); player.health = Math.max(0, player.health - d); missionEvent('damage', d); $('flash').animate([{ opacity: clamp(d / 14, .15, .8) }, { opacity: 0 }], 380); if (player.health <= 0) { explodeFx(player.x, player.y, player.z, .7); endGame(false, 'Your car was wrecked.'); } }
@@ -1415,9 +1484,11 @@ const realm = { i: -1, c: new THREE.Color(0xe0a878), k: 0, lavaT: 0 };
 function updateRealm(dt) {                 // haze, weather, hazards and discovery for the realm you are in
   const p = player, i = game.here, R = game.outside ? OUT.look : REALMS[i], dock = p.z > HALF + 20;
   if (i !== realm.i) { realm.i = i; if (game.state === 'play') { const first = !game.realms.has(i) && game.realms.size, open = unlocked(i); game.realms.add(i); feed(open ? first ? `${R.name} discovered` : R.name : `${R.name} is locked`, open ? 'var(--text)' : 'var(--gold)', open && first ? CONFIG.realmBonus : 0); } }
-  realm.c.lerp(COL.setHex(R.haze).multiplyScalar(1 - sky.t * .45), 1 - Math.exp(-1.3 * dt)); realm.k = damp(realm.k, dock ? R.k * .4 : R.k, 1.3, dt); const F = CONFIG.graphics; scene.fog.density = damp(scene.fog.density, game.outside ? F.fogWall : lerp(F.fog, F.fogRain, weather.k), 1.3, dt);
+  realm.c.lerp(COL.setHex(R.haze).multiplyScalar(sky.shade), 1 - Math.exp(-(day.to === null ? 1.3 : 6) * dt)); realm.k = damp(realm.k, dock ? R.k * .4 : R.k, 1.3, dt); const F = CONFIG.graphics; scene.fog.density = damp(scene.fog.density, Math.max(game.outside ? F.fogWall : 0, F.fog + weather.fog), 1.3, dt);
   const b = sky.base; scene.fog.color.copy(b.fog).lerp(realm.c, realm.k); sky.u.hor.value.copy(b.hor).lerp(realm.c, realm.k * .85); sky.u.mid.value.copy(b.mid).lerp(realm.c, realm.k * .4); hemi.color.copy(b.hemi).lerp(realm.c, realm.k * .3);
-  { const w = weather.k; sky.u.zen.value.copy(b.zen).lerp(RAIN_GREY, w * .8); if (w) { COL.copy(RAIN_GREY).multiplyScalar(1 - sky.t * .45); scene.fog.color.lerp(COL, w * .7); sky.u.hor.value.lerp(COL, w * .7); sky.u.mid.value.lerp(COL, w * .8); } sun.intensity = b.sun * (1 - .72 * w); scene.environmentIntensity = 1.25 * (1 - .3 * w); headlight.intensity = 0; headlight.userData.w = 170 * w; }
+  { const w = weather.cover, th = weather.thick || 0, fl = REDUCED ? 0 : weather.flash ** 2 * .8; sky.u.zen.value.copy(b.zen).lerp(COL2.copy(weather.tint).multiplyScalar(sky.shade), Math.max(w * .8, th * .95)); if (w) { scene.fog.color.lerp(COL2, Math.max(w * .7, th * .9)); sky.u.hor.value.lerp(COL2, Math.max(w * .7, th * .97)); sky.u.mid.value.lerp(COL2, Math.max(w * .8, th * .97)); }
+    if (fl > .01) { COL2.setRGB(.55, .62, .85).multiplyScalar(fl * .5); sky.u.zen.value.add(COL2); sky.u.mid.value.add(COL2); sky.u.hor.value.add(COL2); }
+    sun.intensity = b.sun * (1 - .74 * w); hemi.intensity = b.amb * (1 + .12 * w) + fl * 2.2; scene.environmentIntensity = 1.25 * (1 - .3 * w); headlight.intensity = 0; headlight.userData.w = 170 * Math.max(weather.k, th * .8); }
   const c = camera.position, n = R.air && !dock && dt > 0 ? (R.air === 'snow' ? 150 : R.air === 'sand' ? 60 : R.air === 'ash' ? 110 : 40) * dt : 0;
   for (let q = n > Math.random() ? Math.ceil(n) : 0; q > 0; q--) {
     const a = cam.h + rnd(-1, 1), d = rnd(4, 42), x = c.x + Math.sin(a) * d + p.vx * .5, z = c.z + Math.cos(a) * d + p.vz * .5;
@@ -1444,7 +1515,7 @@ function drawPlayer(dt) {
     for (let t = Math.min(dt, .06), h; t > 1e-5; t -= h) { h = Math.min(t, .012); u.pv += ((tp - u.p) * B.spring - u.pv * B.damping) * h; u.p = clamp(u.p + u.pv * h, -LP * 1.3, LP * 1.3); u.rv += ((tr - u.r) * B.spring - u.rv * B.damping) * h; u.r += u.rv * h; u.yv += (-u.y * B.spring * 1.6 - u.yv * B.damping) * h; u.y = clamp(u.y + u.yv * h, -.1, .12); }
   }
   visual.chassis.rotation.set(u.p, 0, u.r); visual.chassis.position.y = u.y + Math.abs(u.r) * .2 + Math.abs(u.p) * .5;
-  { const lift = clamp(p.visY - groundAt(p.x, p.z, p.visY + .3), 0, 9), k = clamp(1 - lift / 2.2, 0, 1); fx.aoMe.visible = k > .02; fx.aoMe.material.opacity = CONFIG.graphics.contact * k; fx.aoMe.position.set(p.x, p.visY - lift + .045, p.z); fx.aoMe.rotation.set(p.gp, p.h, 0, 'YXZ'); fx.beam.value = CONFIG.graphics.cones * clamp((sky.t - .35) * 1.6 + weather.k * .7, 0, 1); fx.cones.visible = fx.beam.value > .005; }
+  { const lift = clamp(p.visY - groundAt(p.x, p.z, p.visY + .3), 0, 9), k = clamp(1 - lift / 2.2, 0, 1); fx.aoMe.visible = k > .02; fx.aoMe.material.opacity = CONFIG.graphics.contact * k; fx.aoMe.position.set(p.x, p.visY - lift + .045, p.z); fx.aoMe.rotation.set(p.gp, p.h, 0, 'YXZ'); fx.beam.value = CONFIG.graphics.cones * clamp((sky.t - .35) * 1.6 + Math.max(weather.k, weather.thick || 0) * .7, 0, 1); fx.cones.visible = fx.beam.value > .005; }
   for (const w of visual.wheels) w.o.rotation.set(p.wheel, w.front ? p.steerVis : 0, 0);
   const br = p.in.brake && p.f > 0 || p.in.hand; for (const m of visual.tail) m.emissiveIntensity = damp(m.emissiveIntensity, br ? 8.5 : 1.3 + sky.t, 20, dt);
   for (const f of fx.flames) { f.visible = p.boost; f.scale.set(rnd(.8, 1.3), rnd(.8, 1.3), rnd(.9, 1.9)); }
@@ -1790,7 +1861,7 @@ function think(c, dt) {
   if (c.y < CONFIG.waterY) { wreckCop(c, 'Cop in the drink'); c.on = false; return; }
   if (c.stun > 0) { c.stun -= dt; c.sees = false; I.brake = c.f > .5 ? .4 : 0; I.steer = 0; if (Math.random() < dt * 9) sparks(c.x, c.y + 1.3, c.z, 3, 3, .4, .7, 1); return; }
   // sight: range + cone + clear line
-  if ((c.seeT -= dt) < 0) { c.seeT = .15; const was = c.eye, a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); const view = game.state === 'play' && !game.outside && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); c.eye = view ? was + .15 : 0; c.sees = view && (d < 30 || c.eye > notice()); }
+  if ((c.seeT -= dt) < 0) { c.seeT = .15; const was = c.eye, a = Math.abs(wrap(Math.atan2(dx, dz) - c.h)), dy = Math.abs(p.y - c.y); const view = game.state === 'play' && !game.outside && c.home === game.here && (game.chase || unlocked(game.here)) && d < T.sight * sightNow() * (1 + .1 * law.realms[c.home].grudge) * (dy > 4 ? .45 : 1) * (1 - .5 * mission.mercy) && (a < 1.15 || d < 30) && !blocked(c.x, c.z, p.x, p.z, Math.max(p.y, c.y) + 1); c.eye = view ? was + .15 : 0; c.sees = view && (d < 30 || c.eye > notice()); }
   if (c.home !== game.here) {               // you left: stop at the gate and radio ahead
     if (c.mode !== 'block') c.mode = 'gate'; const R = realmRect(c.home), tx = clamp(p.x, R.x0 + 8, R.x1 - 8), tz = clamp(p.z, R.z0 + 8, R.z1 - 8), q = Math.hypot(tx - c.x, tz - c.z), a = wrap(Math.atan2(tx - c.x, tz - c.z) - c.h);
     c.sees = false; c.gateT += dt; const go = q > 9 && q < 90 && c.gateT < 8 && c.mode === 'gate' && !blocked(c.x, c.z, tx, tz, c.y + 1); I.steer = go ? clamp(a * 2.4, -1, 1) : 0; const want = go ? Math.min(26, q * .7) : 0; if (c.f < want) I.gas = .8; else if (c.f > want + .5) I.brake = 1;
@@ -2012,7 +2083,7 @@ function updateHud() {
   const p = player, g = game; hud.set('mph', String(Math.round(Math.abs(p.f) * 2.237))); hud.set('gear', String(p.gear || 1)); hud.bar('barN', p.nitro); hud.set('txtN', Math.round(p.nitro * 100) + '%');
   hud.bar('barE', 1 - p.emp / drive.emp); hud.set('txtE', p.emp > 0 ? Math.ceil(p.emp) + ' s' : 'Ready'); $('rowE').classList.toggle('ready', p.emp <= 0); hud.bar('barH', p.health / 100); hud.set('txtH', Math.ceil(p.health) + '%'); $('rowH').classList.toggle('low', p.health < 30); hud.bar('barT', p.tyre); hud.set('txtT', Math.ceil(p.tyre * 100) + '%'); $('rowT').classList.toggle('low', p.tyre < .3); $('rowN').classList.toggle('tow', p.draft > .4 || p.padT > 0);
   hud.set('lvlN', `Level ${driver.level}`); hud.bar('lvlBar', driver.level >= MAX_LEVEL ? 1 : (driver.xp - xpFor(driver.level)) / (xpFor(driver.level + 1) - xpFor(driver.level)));
-  updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', g.outside ? OUT.look.name : REALMS[realm.i]?.name || '');
+  updateMissionHud(); updateWarning(); hud.set('scoreN', fmt(g.score)); hud.set('timeN', clock(g.time)); hud.set('realmN', g.outside ? OUT.look.name : REALMS[realm.i]?.name || ''); hud.set('skyN', `${clock24()} ${WEATHER[weather.type].name}`);
   if (hud.heat !== g.heat) { [...$('stars').children].forEach((s, i) => { s.classList.toggle('on', i < g.heat); if (i === g.heat - 1) { s.classList.add('new'); setTimeout(() => s.classList.remove('new'), 350); } }); hud.heat = g.heat; }
   const bust = g.bust > .15, lock = !unlocked(g.here) && !g.chase, quiet = g.chase && g.quiet > 0, S = bust ? 'hot' : quiet ? 'cool' : lock ? 'lock' : g.pursuit === 'free' ? 'free' : g.pursuit === 'cool' ? 'cool' : 'hot'; if (hud.s !== S) { $('top').dataset.s = S; hud.s = S; }
   const duel = !!bossCar() && !g.outside && !missionAway(); hud.set('status', g.outside ? 'NO POLICE HERE' : duel && !bust ? 'BOSS FIGHT' : bust ? 'BUSTED?' : quiet ? 'OVER THE BORDER' : lock ? 'LOCKED REALM' : { hot: 'PURSUIT', cool: 'COOLING DOWN', free: 'NOT WANTED' }[g.pursuit]);
@@ -2074,7 +2145,7 @@ function resetRun() {
   Object.assign(player, { x: -3, y: 0, z: 742, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, f: 0, l: 0, drift: 0, slip: 0, health: 100, nitro: 1, emp: 0, flat: 0, boost: false, tyre: 1, padT: 0, draft: 0, grounded: true, surf: null, landed: 0, airBest: 0, skid: [null, null], gp: 0, roll: 0, pitch: 0 });
   for (const c of police.list) c.on = false; for (const p of props.active) if (p.spare) { p.hit = false; p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); } else restoreProp(p); props.active.length = 0; for (const p of props.spare) if (!p.free) { p.free = true; writeProp(p, M4.makeScale(0, 0, 0)); }
   for (const b of world.breakers) if (!b.alive) { b.alive = true; drawBreaker(b); }
-  Object.assign(police, { spawnT: 2, blockT: 14, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, corkT: 0, cut: null, power: null, powerT: 7, backup: 0, backupT: 0, strips: [] }); game.here = realmIndex(player.x, player.z); pickSafehouse(); fx.safe.visible = false; resetMissions(); cam.snap = true; cam.trauma = 0; setSky(.3); const R = realmAt(player.x, player.z); realm.c.setHex(R.haze); realm.k = R.k;
+  Object.assign(police, { spawnT: 2, blockT: 14, fieldT: 0, cutT: 0, roleT: 0, trapT: 0, corkT: 0, cut: null, power: null, powerT: 7, backup: 0, backupT: 0, strips: [] }); game.here = realmIndex(player.x, player.z); pickSafehouse(); fx.safe.visible = false; resetMissions(); cam.snap = true; cam.trauma = 0; startDay(); startWeather(); const R = realmAt(player.x, player.z); realm.c.setHex(R.haze); realm.k = R.k;
 }
 function placeAt(n) { Object.assign(player, { x: n.x - 3, z: n.z + 4, y: 0, visY: 0, h: Math.PI, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, drift: 0, grounded: true, surf: null, skid: [null, null] }); game.here = realmIndex(n.x, n.z); const R = REALMS[game.here]; realm.c.setHex(R.haze); realm.k = R.k; cam.snap = true; }
 function startRun(M = null) {                 // M: jump straight into that mission
@@ -2386,7 +2457,7 @@ function openJobs() {
   show('jobs'); (l.querySelector('.next') || l.querySelector('button')).focus();
 }
 
-let last = 0, hudT = 0, envT = 0;
+let last = 0, hudT = 0;
 function simulate(raw) {
   const g = game; g.slow = Math.max(0, g.slow - raw); g.timeScale = damp(g.timeScale, g.slow > 0 ? .22 : 1, g.slow > 0 ? 14 : 5, raw); const dt = raw * g.timeScale;
   readInput(dt); updateBorders(dt); if (g.state === 'play') updatePursuit(dt); updatePolice(dt);
@@ -2398,8 +2469,8 @@ function frame(t) {
   requestAnimationFrame(frame); if (game.manual) return; const now = t / 1000, ms = t - last; last = t; if (document.hidden) return; quality.tick(ms); tick(Math.min(ms / 1000, .05), now); quality.render();
 }
 function tick(raw, now) {
+  if (/play|over|menu/.test(game.state)) updateDay(raw * (game.state === 'menu' ? 1.5 : 1));
   let dt = 0; if (game.state === 'play' || game.state === 'over') dt = simulate(raw); else if (game.state === 'menu') dt = raw;
-  if (game.state === 'play' && (envT += dt) > 20) { envT = 0; setSky(Math.min(1, sky.t + .055)); }
   if (game.state === 'menu') updateRealm(0); updateStreaming(raw);
   drawPlayer(dt || 1e-3); drawPolice(now); updateFx(dt, now); if (game.state !== 'pause' && game.state !== 'atlas') updateCamera(dt, raw, now);
   drawMission(now); drawOutside(now); { const q = world.pits[game.here]; fx.pit.visible = game.state === 'play' && !!q && pitOpen(); if (q) fx.pit.position.set(q.x, 0, q.z); fx.pads.material.opacity = .62 + .25 * Math.sin(now * 5); }
@@ -2411,7 +2482,7 @@ function tick(raw, now) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const play = game.state === 'play';
   if (e.code === 'Tab' && (play || game.state === 'atlas') || game.state === 'atlas' && e.code === 'Escape') { e.preventDefault(); if (!e.repeat) toggleAtlas(); return; } if (play && /^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } keys[e.code] = true;   // a held handbrake must not press Restart
-  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyV' && play) { setRain(!weather.on); feed(weather.on ? 'Rain. The road is slippery' : 'The rain stops', 'var(--cyan)'); } if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'Escape' && !($('garage').hidden && $('memory').hidden)) { closeGarage(); return; } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
+  if (e.code === 'KeyE') fireEmp(); if (e.code === 'KeyT') retryMission(); if (e.code === 'KeyM') { audio.muted = !audio.muted; } if (e.code === 'KeyV' && play) { const m = (weather.mode + 1) % 4; setWeather(m); feed(m ? `Weather: ${WEATHER[weather.type].name}` : 'Weather changes by itself', 'var(--cyan)'); } if (e.code === 'KeyN' && play) skipTime(); if (e.code === 'KeyR' && play) { rescue(); hurt(5); } if (e.code === 'Escape' && !($('garage').hidden && $('memory').hidden)) { closeGarage(); return; } if (e.code === 'KeyP' || e.code === 'Escape') pauseGame(play);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pauseGame(true); });
@@ -2426,7 +2497,7 @@ async function boot() {
   G.tex.value = buildDetail(); G.mir.value = mirror.blank; mirror.blank.needsUpdate = true; quality.apply(); bar(.02, 'Loading cars and city'); await loadAssets(v => bar(v * .7)); bar(.74, 'Building the city'); await rest(); buildWorld(); bar(.88, 'Fuelling up'); await rest(); buildFx(); buildGrounding(); buildRain(); buildMissionFx(); buildOutsideFx(); buildPlayer(); buildPolice(); buildDiff(); buildOptions(); buildDriver(); buildRadar(); law.load(); driver.load(); resetRun(); bar(.95, 'Warming up the engine'); await rest();
   game.state = 'menu'; updateCamera(0, 0, 0); renderer.compile(scene, camera); bar(1); await rest(); show('menu');
   if (assets.failed.length) { const local = location.protocol === 'file:'; $('toast').textContent = `Could not load ${assets.failed.join(', ')}. Using simple built-in models instead.${local ? ' Run a local server from this folder to see the real ones.' : ''}`; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 9000); }
-  window.lastExit = { weather, setRain, visual, cam, fx, G, mirror, composer, bloom, blur, audio, stepVehicle, DIFFS, tough, setDiff, runPay, quota, BOSSES, JOBS, fromOld, bossCar, spawnBoss, OUT, EDGE, wallOpen, echoesLeft, openMemory, paintOk, SMARTS, SKILL, ranks, smart, lessonsMax, lessonAfter, notice, giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
+  window.lastExit = { weather, WEATHER, CLIMATE, setWeather, setRain, turnTo, snapWeather, sightNow, strike, day, setHour, setTime, skipTime, startDay, visual, cam, fx, G, mirror, composer, bloom, blur, audio, stepVehicle, DIFFS, tough, setDiff, runPay, quota, BOSSES, JOBS, fromOld, bossCar, spawnBoss, OUT, EDGE, wallOpen, echoesLeft, openMemory, paintOk, SMARTS, SKILL, ranks, smart, lessonsMax, lessonAfter, notice, giverOf, driver, drive, UPGRADES, UP_COST, UP_LEVEL, PARTS, refit, buyUpgrade, openGarage, closeGarage, xpFor, levelAt, pitOpen, endGame, FORCES, POWERS, forceOf, chasers, enlist, initCop, dropStrip, met, law, unlocked, finished, realmRect, realmIndex, startChase, endChase, trick, provoke, pickSafehouse, retryMission, solidAt, setTraps, placeAt, applyHeat, missionHeat, updateGoal, MISSIONS, mission, startMission, stepDone, missionFail, openJobs, store, REALMS, realm, drawAtlas, toggleAtlas, scene_: scene, game, player, police, world, CONFIG, HEAT, keys, tick, quality, renderer, sky, setSky, props, startRun, fireEmp, triggerBreaker, camera, scene };   // handy in the console
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { console.error(e); $('loadMsg').textContent = 'The game could not start. Check that WebGL is enabled and you are online, then reload.'; });

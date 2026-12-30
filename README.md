@@ -32,7 +32,8 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 | `T` | Retry a failed mission |
 | `R` | Reset car |
 | `P` / `M` | Pause / mute |
-| `V` | Rain on or off |
+| `V` | Next weather: clear, rain, storm, changing |
+| `N` | Skip to the next part of the day |
 
 ## Rules
 
@@ -89,8 +90,26 @@ Both need an internet connection, because Three.js loads from a CDN. You need a 
 
   They forget a habit after three chases in which you do not use it.
 
+## Day, night and climate
+A full day takes about 11 minutes: sunrise, day, sunset, then a night with a moon and stars. The clock carries on in your next chase.
+
+The weather changes every one to two minutes, and each region has its own climate:
+
+| Region | Weather besides clear and cloudy |
+| --- | --- |
+| Frosthold | Snow, blizzard |
+| Emberfall | Ash storm |
+| Dune Sea | Sandstorm |
+| Neon Ward | Rain, storm, fog |
+| The Citadel | Storm, fog |
+| Old Metro, Harbor City | Rain, fog |
+| Greenmaw | Rain, storm, fog |
+| The Scrapyard | Rain, sandstorm |
+
+Rain, snow, ice, sand and ash cut the grip of every car. In fog, storms and at night the police see less far, so it is easier to lose them. A road stays wet for a while after the rain.
+
 ## Graphics, rain and tuning
-The pause screen has **Graphics** (Auto, High, Medium, Low) and **Weather** (Clear, Rain). Auto starts lower on weak graphics chips and steps down if the game runs slowly. Only High draws real reflections in puddles and the sea.
+The pause screen has **Graphics** (Auto, High, Medium, Low), **Weather** (Changing, Clear, Rain, Storm) and **Time** (Moving, Day, Sunset, Night). Auto starts lower on weak graphics chips and steps down if the game runs slowly. Only High draws real reflections in puddles and the sea.
 
 Rain makes the road slippery for you **and** the police: less grip, and about 60% longer to stop.
 
@@ -101,7 +120,10 @@ All the numbers sit in `CONFIG`, at the top of the script in `index.html`:
 | Your Blender files | `CONFIG.models` | the path of each `.glb` |
 | Shadow distance | `graphics.shadowDistance` (now 80) | 50 is sharper and faster, 120 reaches further but is softer |
 | Glow | `graphics.bloom.threshold` (now 1.5) | 2.5 for less glow, 1.3 for more. Keep it above 1.2 or the sky glows |
-| Fog | `graphics.fog` (now 0.0019), `fogRain`, `fogWall` | 0.001 is clear, 0.004 is thick |
+| Fog | `graphics.fog` (now 0.0019), `fogWall`; `fog` of each entry in `WEATHER` | 0.001 is clear, 0.004 is thick |
+| Length of a day | `day.minutes` (now 12), `day.night` | 24 is twice as slow |
+| How often the weather changes | `climate.min`, `climate.max` | seconds |
+| Climate of a region | `odds` in `CLIMATE` | a bigger number comes more often |
 | Drift grip | `player.driftGrip` (now 1.7) | 1.2 slides more, 2.5 slides less |
 | Rain grip and braking | `rain.grip`, `rain.brake`, `rain.drift` | 1 is the same as a dry road |
 | Body lean | `body.dive`, `body.squat`, `body.roll` | 0 switches one off |
